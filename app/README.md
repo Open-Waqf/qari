@@ -6,19 +6,55 @@ Vite, Lit and TypeScript. The same build is the installable web app and, through
 
 ```bash
 npm install
-npm run dev          # development server, http://localhost:5173
-npm run build        # generates the language pages, type-checks, builds into dist/
-npm run test:unit    # Vitest: features parity, decision rule, resampler, accuracy on 62 phone recordings (about 3 minutes)
-npm run test:e2e     # Playwright on the built app, with a fake microphone
-npm run test:full    # all of the above
+npm run dev              # development server, http://localhost:5173
+npm run check            # everything before a commit: typecheck, unit tests, build, browser tests (about 4 minutes)
 ```
 
-Android:
+| Command                   | What it does                                                                                   |
+|---------------------------|------------------------------------------------------------------------------------------------|
+| `npm run build`           | Generates the language pages, type-checks, builds into `dist/`                                 |
+| `npm run test:unit`       | Vitest: features parity, decision rule, resampler, accuracy on 62 phone recordings             |
+| `npm run test:e2e`        | Playwright on the built app, with a fake microphone (run `npm run build` first)                |
+| `npm run android:run`     | Builds, installs and opens the test app "Qari Finder Dev" on the plugged-in phone              |
+| `npm run android:live`    | Same, but the phone loads from this computer and updates when you save a file                  |
+| `npm run android:build`   | Builds the debug and release apps (`android/app/build/outputs/apk/`)                           |
+| `npm run check:android`   | Checks the release app: only the expected permissions, no trackers. GitHub runs it on every push |
+| `npm run android:release` | Builds the signed bundle (.aab) for Google Play                                                |
+| `npm run release`         | Releases a new version (see below)                                                             |
+
+Node 24 (`.nvmrc`). A JDK 21 and the Android SDK for the Android commands; the scripts find them in
+`$JAVA_HOME`, `~/.jdks`, `$ANDROID_HOME` or `~/Android/Sdk`.
+
+## Run on a phone
+
+1. On the phone: Settings, About phone, tap "Build number" 7 times. Then Developer options, turn on
+   "USB debugging".
+2. Plug in the cable and tap "Allow" on the phone.
+3. `npm run android:run`.
+
+The test app has its own id (`org.openwaqf.qari.dev`) and name, so it installs next to the Play Store app and
+never touches its data.
+
+## Release
 
 ```bash
-npm run build && npx cap sync android
-cd android && ./gradlew assembleDebug      # test build, app id org.openwaqf.qari.dev
+npm run release -- --dry-run    # see what would happen, change nothing
+npm run release                 # next version (0.1.0 -> 0.2.0); the first release keeps the current version
+npm run release -- 1.0.0        # an exact version
 ```
+
+It checks the repository (on `develop`, nothing uncommitted, not behind GitHub), asks for an optional
+"What's new" note, sets the version in `package.json`, `package-lock.json` and `android/app/build.gradle`, runs
+`npm run check` and the Android build and check, commits "Release X", tags `vX` and pushes both. If a check fails,
+every file is put back and nothing is committed.
+
+The tag makes GitHub run the check again and deploy the website. Pushes to `develop` without a tag only run the
+check.
+
+Then it builds the signed bundle for Google Play (`npm run android:release`, also usable on its own). Signing reads
+`android/keystore.properties` (git-ignored: `storeFile`, `storePassword`, `keyAlias`, `keyPassword`), or the
+`QARI_KEYSTORE`, `QARI_KS_PASS`, `QARI_KEY_ALIAS` variables, or asks in the terminal. The script refuses a bundle
+signed with another key than the Open Waqf upload key.
 
 ## Layout
 

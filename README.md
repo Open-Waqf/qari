@@ -65,10 +65,10 @@ Known limits, stated plainly:
 cd app
 npm install
 npm run dev        # http://localhost:5173
-npm run test:full  # build, unit tests (with the accuracy gate), browser tests
+npm run check      # typecheck, unit tests (with the accuracy gate), build, browser tests
 ```
 
-Tested with Node 24.
+Needs Node 24. Phone, Android and release commands: see `app/README.md`.
 
 ## Privacy
 
