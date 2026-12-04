@@ -42,6 +42,20 @@ Also needed: `ffmpeg` (and `ffplay` for the recording rig).
 - The app's TypeScript features are checked against this Python code with `golden.json`
   (`app/tests/unit/fbank.test.ts`).
 
+## Measured and not kept
+
+Both were tested on held-out audio of every source through the simulated phone path (December 2026).
+
+- **Listening longer.** 16, 20 and 30 seconds, fixed or "keep listening until sure". With the 0.60 limit, right
+  names go from 90% to 93% (normal pace), but wrong names double (0.8% to 1.8%) and a removed reciter is named
+  10% of the time instead of 3.8%: a longer average makes every score rise, also for the wrong reciter. With the
+  limit raised to keep false names equal, the gain is about 2 points for three times the waiting.
+- **Several voiceprints per source** (2, 3 or 5 clusters, or every chunk). Never better than one mean per source
+  at the same false-name rate, and clearly worse at a strict one.
+- **Mujawwad** stays hard in every variant: the right reciter is ranked first in only about 60% of 10-second
+  listens. Pauses are not the cause (1.2% of listens are mostly pause). A model trained on recitation or singing
+  would be the real fix.
+
 ## Record with another phone
 
 ```bash
