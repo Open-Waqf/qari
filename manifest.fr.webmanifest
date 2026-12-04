@@ -1,0 +1,30 @@
+{
+  "lang": "fr",
+  "dir": "ltr",
+  "name": "Qari Finder",
+  "short_name": "Qari Finder",
+  "description": "Approchez votre téléphone d'une récitation du Coran et découvrez qui récite. Gratuit, privé, fonctionne hors ligne : le son ne quitte jamais votre appareil.",
+  "start_url": "/fr/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0077ff",
+  "background_color": "#02040a",
+  "icons": [
+    {
+      "src": "/pwa/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa/manifest-icon-512.maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
