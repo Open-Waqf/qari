@@ -15,6 +15,10 @@ class VoiceEngine {
     private loading: Promise<void> | null = null;
     /** True once the model is in memory: a listen then starts at once. */
     ready = false;
+    /** Size of the one-time download (voice model and its runtime), in megabytes. */
+    readonly downloadMb = Math.round(__ASSET_BYTES__ / 1e6);
+    /** Called with 0..1 while the model is downloaded for the first time. Never called once it is on the device. */
+    onDownload: ((fraction: number) => void) | null = null;
     private calls = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
     private nextId = 1;
     private cancelCurrent: (() => void) | null = null;
@@ -47,6 +51,7 @@ class VoiceEngine {
         if (!this.worker) {
             this.worker = new Worker(new URL('./voice-worker.ts', import.meta.url), {type: 'module'});
             this.worker.onmessage = e => {
+                if (e.data.type === 'progress') return void this.onDownload?.(Math.min(1, e.data.loaded / __ASSET_BYTES__));
                 const call = this.calls.get(e.data.id);
                 if (!call) return;
                 this.calls.delete(e.data.id);

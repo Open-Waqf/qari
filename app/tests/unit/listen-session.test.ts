@@ -1,4 +1,7 @@
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {describe, expect, it} from 'vitest';
+import {FIXTURES, readWav} from './helpers';
 import {SAMPLE_RATE} from '../../src/voice/fbank';
 import {DEFAULT_LISTEN, ListenSession} from '../../src/voice/listen-session';
 import {unitMean, type VoiceprintFile, Voiceprints} from '../../src/voice/voiceprints';
@@ -46,13 +49,16 @@ describe('Voiceprints.decide', () => {
 describe('ListenSession', () => {
     const vp = new Voiceprints(file());
     const tone = (n: number, amp: number) => Float32Array.from({length: n}, (_, i) => amp * Math.sin(i / 5));
+    // a tone that swells and stops four times a second, like syllables
+    const voiceLike = (n: number, amp: number) => Float32Array.from({length: n}, (_, i) => amp * Math.sin(i / 5) * Math.max(0, Math.sin(2 * Math.PI * 4 * i / SAMPLE_RATE)));
 
     it('embeds four 4 s chunks, 2 s apart, over a 10 s listen fed in small blocks', async () => {
         const lengths: number[] = [];
         const s = new ListenSession(async c => (lengths.push(c.length), Float32Array.of(0, 1, 0)), vp);
+        const voice = voiceLike(11 * SAMPLE_RATE, 0.1);
         let full = false, fed = 0;
         while (!full) {
-            full = s.push(tone(4096, 0.1));
+            full = s.push(voice.subarray(fed, fed + 4096));
             fed += 4096;
         }
         expect(fed).toBeGreaterThanOrEqual(10 * SAMPLE_RATE);
@@ -60,7 +66,7 @@ describe('ListenSession', () => {
         const r = await s.finish();
         expect(lengths).toEqual([4, 4, 4, 4].map(x => x * SAMPLE_RATE));
         expect(r.match?.id).toBe('b');
-        expect(r.tooQuiet).toBe(false);
+        expect(r.noVoice).toBe(false);
     });
 
     it('ignores audio after the listen is full', () => {
@@ -70,20 +76,53 @@ describe('ListenSession', () => {
         expect(s.progress).toBe(1);
     });
 
-    it('reports "too quiet" only when there is no match and the level is very low', async () => {
+    describe('"I do not hear a recitation" (noVoice)', () => {
         const noMatch = async () => Float32Array.of(0.5, 0.5, Math.SQRT1_2); // best score 0.85 < 0.9
         const strict = new Voiceprints(file(0.9));
-        const quiet = new ListenSession(noMatch, strict);
-        quiet.push(tone(10 * SAMPLE_RATE, 0.0001));
-        expect((await quiet.finish()).tooQuiet).toBe(true);
-        const loud = new ListenSession(noMatch, strict);
-        loud.push(tone(10 * SAMPLE_RATE, 0.05));
-        const r = await loud.finish();
-        expect(r.match).toBeNull();
-        expect(r.tooQuiet).toBe(false);
-        const quietButMatched = new ListenSession(async () => Float32Array.of(0, 1, 0), vp);
-        quietButMatched.push(tone(10 * SAMPLE_RATE, 0.0001));
-        expect((await quietButMatched.finish()).tooQuiet).toBe(false);
+        const result = async (audio: Float32Array, embed = noMatch, prints = strict) => {
+            const s = new ListenSession(embed, prints);
+            s.push(audio);
+            return s.finish();
+        };
+
+        it('is reported for almost no sound', async () => {
+            expect((await result(tone(10 * SAMPLE_RATE, 0.0001))).noVoice).toBe(true);
+        });
+        it('is reported for a loud but steady sound (a fan, a hum): the old rule called this "not in my list"', async () => {
+            const r = await result(tone(10 * SAMPLE_RATE, 0.05));
+            expect(r.match).toBeNull();
+            expect(r.noVoice).toBe(true);
+        });
+        it('is not reported for a sound that rises and falls like a voice', async () => {
+            const r = await result(voiceLike(10 * SAMPLE_RATE, 0.05));
+            expect(r.match).toBeNull();
+            expect(r.noVoice).toBe(false);
+        });
+        const perfectScore = async () => Float32Array.of(0, 1, 0);
+        it('gives no name for almost no sound, even with a perfect score', async () => {
+            const r = await result(tone(10 * SAMPLE_RATE, 0.0001), perfectScore, vp);
+            expect(r.match).toBeNull();
+            expect(r.noVoice).toBe(true);
+        });
+        it('gives no name for the room noise of a real phone: the old rule named a reciter (score 0.605)', async () => {
+            const r = await result(readWav(resolve(FIXTURES, 'phone/room-noise.wav')).samples, perfectScore, vp);
+            expect(r.match).toBeNull();
+            expect(r.noVoice).toBe(true);
+        });
+        it('still names the reciter when a voice is heard', async () => {
+            const r = await result(voiceLike(10 * SAMPLE_RATE, 0.05), perfectScore, vp);
+            expect(r.match).not.toBeNull();
+            expect(r.noVoice).toBe(false);
+        });
+        it('is not reported for any of the real phone recordings, near or far', async () => {
+            const manifest = JSON.parse(readFileSync(resolve(FIXTURES, 'phone/manifest.json'), 'utf-8'));
+            const flagged: string[] = [];
+            for (const clip of manifest.clips) {
+                if ((await result(readWav(resolve(FIXTURES, clip.file)).samples)).noVoice) flagged.push(clip.file);
+            }
+            expect(manifest.clips.length).toBe(62);
+            expect(flagged).toEqual([]);
+        });
     });
 
     it('reports provisional candidates while listening', async () => {

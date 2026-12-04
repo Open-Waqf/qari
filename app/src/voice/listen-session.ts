@@ -5,12 +5,14 @@ export interface ListenOptions {
     listenSeconds: number; // how long one listen lasts
     chunkSeconds: number;  // audio per embedding
     hopSeconds: number;    // distance between chunk starts
-    quietRms: number;      // under this level a "no match" is reported as "too quiet"
+    quietRms: number;      // under this level there is nothing to hear
+    steadyRatio: number;   // loud/soft ratio under which the sound is a steady noise, not a voice
 }
 
-export const DEFAULT_LISTEN: ListenOptions = {listenSeconds: 10, chunkSeconds: 4, hopSeconds: 2, quietRms: 0.0004};
+export const DEFAULT_LISTEN: ListenOptions = {listenSeconds: 10, chunkSeconds: 4, hopSeconds: 2, quietRms: 0.0005, steadyRatio: 2.5};
 
-export type ListenResult = Decision & { tooQuiet: boolean; rms: number };
+/** noVoice: what was heard is too quiet or too steady to be a recitation. Then no reciter is named, whatever the score. */
+export type ListenResult = Decision & { noVoice: boolean; rms: number };
 
 /**
  * One listen: takes 16 kHz audio as it arrives, embeds overlapping chunks while listening
@@ -64,8 +66,28 @@ export class ListenSession {
         let sum = 0;
         for (let i = 0; i < this.filled; i++) sum += this.buf[i] * this.buf[i];
         const rms = Math.sqrt(sum / Math.max(1, this.filled));
-        if (!embeddings.length) return {match: null, ranked: [], tooQuiet: true, rms};
+        if (!embeddings.length) return {match: null, ranked: [], noVoice: true, rms};
         const d = this.voiceprints.decide(unitMean(embeddings));
-        return {...d, tooQuiet: !d.match && rms < this.opts.quietRms, rms};
+        // Checked before any name is given: on a real phone, plain room noise once scored 0.605 for a reciter.
+        const noVoice = rms < this.opts.quietRms || this.loudSoftRatio() < this.opts.steadyRatio;
+        return noVoice ? {match: null, ranked: d.ranked, noVoice, rms} : {...d, noVoice, rms};
+    }
+
+    /**
+     * A voice goes up and down many times a second; room noise, a fan or a hum does not.
+     * Level of the loud moments (95th percentile of 25 ms frames) over the soft ones (10th).
+     * Measured on the phone recordings: recitation 3.4 or more, room noise about 2.
+     */
+    private loudSoftRatio(): number {
+        const frame = Math.round(0.025 * SAMPLE_RATE);
+        const levels: number[] = [];
+        for (let start = 0; start + frame <= this.filled; start += frame) {
+            let sum = 0;
+            for (let i = start; i < start + frame; i++) sum += this.buf[i] * this.buf[i];
+            levels.push(Math.sqrt(sum / frame));
+        }
+        if (levels.length < 20) return Infinity;
+        levels.sort((a, b) => a - b);
+        return levels[Math.floor(levels.length * 0.95)] / Math.max(levels[Math.floor(levels.length * 0.1)], 1e-9);
     }
 }

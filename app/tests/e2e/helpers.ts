@@ -11,8 +11,8 @@ export const fakeMic = (wavPath: string) => ({
     },
 });
 
-/** Writes a 12 s mono 16-bit wav of a steady hum (not a voice) and returns its path. */
-export function humWav(name: string, level: number): string {
+/** Writes a 12 s mono 16-bit wav of a hum (not a voice) and returns its path. */
+export function humWav(name: string, level: number, pulse = 0): string {
     const rate = 48000, n = rate * 12;
     const buf = Buffer.alloc(44 + n * 2);
     buf.write('RIFF', 0);
@@ -29,7 +29,9 @@ export function humWav(name: string, level: number): string {
     buf.writeUInt32LE(n * 2, 40);
     for (let i = 0; i < n; i++) {
         const t = i / rate;
-        const v = level * (Math.sin(2 * Math.PI * 100 * t) + 0.5 * Math.sin(2 * Math.PI * 1750 * t));
+        // pulse = 0: a steady hum. pulse = 4: it swells and stops four times a second, like syllables.
+        const envelope = pulse ? Math.max(0, Math.sin(2 * Math.PI * pulse * t)) : 1;
+        const v = level * envelope * (Math.sin(2 * Math.PI * 100 * t) + 0.5 * Math.sin(2 * Math.PI * 1750 * t));
         buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32767), 44 + i * 2);
     }
     const dir = resolve(import.meta.dirname, '../../test-results/audio');

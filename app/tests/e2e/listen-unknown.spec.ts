@@ -1,7 +1,8 @@
 import {expect, test} from '@playwright/test';
 import {fakeMic, humWav, openApp} from './helpers';
 
-test.use(fakeMic(humWav('hum.wav', 0.2)));
+// a sound that rises and falls like speech but is nobody's voice
+test.use(fakeMic(humWav('pulsed.wav', 0.2, 4)));
 
 test('says "Not in my list" and never a name', async ({page}) => {
     const errors = await openApp(page, '/', 'en');

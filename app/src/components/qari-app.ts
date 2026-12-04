@@ -33,6 +33,8 @@ export class QariApp extends LitElement {
     @state() private found: Reciter[] = [];
     @state() private reciters: Reciter[] = [];
     @state() private errorMsg = '';
+    /** 0..1 while the voice model is downloaded for the first time, else null. */
+    @state() private download: number | null = null;
     @state() private showOnboard = !localStorage.getItem(ONBOARDED_KEY);
 
     @query('reciter-list') private reciterList!: ReciterList;
@@ -49,6 +51,7 @@ export class QariApp extends LitElement {
         super.connectedCallback();
         window.addEventListener(EVENTS.LANG_CHANGE, this.onLangChange);
         window.addEventListener(EVENTS.APP_STATE_CHANGE, this.onAppState);
+        voiceEngine.onDownload = f => this.download = f;
         void voiceEngine.loadReciters().then(r => this.reciters = r).catch(() => undefined);
         // Fetch the model in the background once the page is shown, so the first listen starts at once
         setTimeout(() => void voiceEngine.load().catch(() => undefined), 300);
@@ -95,7 +98,7 @@ export class QariApp extends LitElement {
                 this.phase = 'match';
                 void platform.hapticSuccess();
             } else {
-                this.phase = result.tooQuiet ? 'quiet' : 'nomatch';
+                this.phase = result.noVoice ? 'quiet' : 'nomatch';
             }
         } catch (err) {
             if (run !== this.run) return;
@@ -127,7 +130,12 @@ export class QariApp extends LitElement {
         const t = this.t;
         switch (this.phase) {
             case 'loading':
-                return {ring: 'busy', heading: t.loading, detail: '', pill: 'listening', pillText: t.loading, hint: t.holdNear};
+                return this.download === null
+                    ? {ring: 'busy', heading: t.loading, detail: '', pill: 'listening', pillText: t.loading, hint: t.holdNear}
+                    : {
+                        ring: 'busy', heading: t.loading, detail: `${Math.round(this.download * 100)} %`, pill: 'listening', pillText: t.loading,
+                        hint: t.firstDownload.replace('{mb}', String(voiceEngine.downloadMb)),
+                    };
             case 'listening': {
                 const left = Math.max(1, Math.ceil((1 - this.progress) * DEFAULT_LISTEN.listenSeconds));
                 return {ring: 'listening', heading: t.listening, detail: `${left} ${t.secondsLeft}`, pill: 'listening', pillText: t.listening, hint: t.holdNear};
@@ -139,7 +147,7 @@ export class QariApp extends LitElement {
             case 'nomatch':
                 return {ring: 'miss', heading: t.notInList, detail: '', pill: 'idle', pillText: t.notInList, hint: t.notInListHint};
             case 'quiet':
-                return {ring: 'miss', heading: t.tooQuiet, detail: '', pill: 'quiet', pillText: t.tooQuiet, hint: t.tooQuietHint};
+                return {ring: 'miss', heading: t.noVoice, detail: '', pill: 'quiet', pillText: t.noVoice, hint: t.noVoiceHint};
             case 'error':
                 return {ring: 'miss', heading: this.errorMsg, detail: '', pill: 'quiet', pillText: this.errorMsg, hint: ''};
             default:

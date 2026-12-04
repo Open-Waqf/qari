@@ -19,10 +19,39 @@ async function getFile(url: string, keep: boolean): Promise<ArrayBuffer> {
     if (hit) return hit.arrayBuffer();
     const res = await fetch(url);
     if (!res.ok) throw new Error(`${url} missing (${res.status})`);
-    const data = await res.arrayBuffer();
+    const data = await readWithProgress(res, keep);
     // a full disk must not stop the listen: the copy is only for next time
     await cache?.put(url, new Response(data.slice(0), {headers: {'Content-Type': 'application/octet-stream'}})).catch(() => undefined);
     return data;
+}
+
+let downloaded = 0;
+let lastReport = 0;
+
+/** Reads a download piece by piece and tells the page how many bytes have arrived so far. */
+async function readWithProgress(res: Response, report: boolean): Promise<ArrayBuffer> {
+    const reader = report ? res.body?.getReader() : undefined;
+    if (!reader) return res.arrayBuffer();
+    const parts: Uint8Array[] = [];
+    let size = 0;
+    for (; ;) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        parts.push(value);
+        size += value.length;
+        downloaded += value.length;
+        if (Date.now() - lastReport > 200) {
+            lastReport = Date.now();
+            self.postMessage({type: 'progress', loaded: downloaded});
+        }
+    }
+    const out = new Uint8Array(size);
+    let at = 0;
+    for (const p of parts) {
+        out.set(p, at);
+        at += p.length;
+    }
+    return out.buffer;
 }
 
 /** Removes copies kept by older versions (and the model cache of the first app version). */
