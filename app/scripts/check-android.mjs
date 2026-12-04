@@ -6,7 +6,8 @@
  *   node scripts/check-android.mjs path/to/app.apk
  *
  * Checks the release APK (unsigned is fine: the code is the same):
- *   1. permissions: only the ones listed below. A library update that adds one fails here.
+ *   1. permissions: only the ones listed below. Never INTERNET, so the app could not send
+ *      anything even if a library tried. A library update that adds a permission fails here.
  *   2. trackers: no analytics or crash-reporting library inside.
  * GitHub runs it on every push (.github/workflows/deploy.yml, job "android").
  */
@@ -33,10 +34,6 @@ const ALLOWED = new Set([
     // The app listens to recitations: this is its one real permission.
     'android.permission.RECORD_AUDIO',
     'android.permission.MODIFY_AUDIO_SETTINGS',
-    // The app loads its own files from inside the package and sends nothing (a browser test
-    // checks that). These two are still declared; removing them needs a check on a phone first.
-    'android.permission.INTERNET',
-    'android.permission.ACCESS_NETWORK_STATE',
     // The short vibration when a reciter is found (Capacitor haptics plugin).
     'android.permission.VIBRATE',
     // AndroidX core adds this signature-level permission so the app's own broadcast receivers
@@ -112,5 +109,5 @@ if (problems.length) {
     process.exit(1);
 }
 console.log(
-    `✓ ${path.basename(APK)}: only the expected permissions, no trackers in ${Object.keys(files).length} code file(s).`,
+    `✓ ${path.basename(APK)}: no INTERNET, only the expected permissions, no trackers in ${Object.keys(files).length} code file(s).`,
 );

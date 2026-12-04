@@ -18,7 +18,7 @@ npm run check            # everything before a commit: typecheck, unit tests, bu
 | `npm run android:run`     | Builds, installs and opens the test app "Qari Finder Dev" on the plugged-in phone              |
 | `npm run android:live`    | Same, but the phone loads from this computer and updates when you save a file                  |
 | `npm run android:build`   | Builds the debug and release apps (`android/app/build/outputs/apk/`)                           |
-| `npm run check:android`   | Checks the release app: only the expected permissions, no trackers. GitHub runs it on every push |
+| `npm run check:android`   | Checks the release app: no INTERNET permission, no trackers. GitHub runs it on every push       |
 | `npm run android:release` | Builds the signed bundle (.aab) for Google Play                                                |
 | `npm run release`         | Releases a new version (see below)                                                             |
 

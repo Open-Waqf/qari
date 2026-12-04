@@ -33,7 +33,8 @@ technical data of each visit (such as your IP address) and may log it. See the
 [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 We have no access to these logs.
 
-The Android app holds all its files in the app package and does not contact the website.
+The Android app holds all its files in the app package. It does not have the internet permission, so Android
+itself stops it from sending or receiving anything.
 
 ## Contact
 
