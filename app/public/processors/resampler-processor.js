@@ -2,8 +2,8 @@ class ResamplerProcessor extends AudioWorkletProcessor {
     constructor() {
         super();
 
-        // ✅ App parity with 22k training
-        this.TARGET = 22050;
+        // The voice model works on 16 kHz audio
+        this.TARGET = 16000;
 
         // Output buffer
         this.out = new Float32Array(16384);
@@ -12,13 +12,7 @@ class ResamplerProcessor extends AudioWorkletProcessor {
         // FIR settings
         this.TAPS = 63;
 
-        // Specialized 44.1k -> 22.05k state (Decimate by 2)
-        this.h44 = null;
-        this.hist44 = new Float32Array(this.TAPS);
-        this.histPos44 = 0;
-        this.sampleCounter44 = 0;
-
-        // Generic lowpass state (for fs != 44.1k)
+        // Anti-alias lowpass state
         this.hLP = null;
         this.hLPFs = 0;
         this.hLPCut = 0;
@@ -35,7 +29,6 @@ class ResamplerProcessor extends AudioWorkletProcessor {
         // p1 is "current", p2 is "next". p0 and p(-1) are history.
         this.cubicMem = new Float32Array(3);
 
-        this.didLog = false;
     }
 
     buildFIR(fs, cutoffHz) {
@@ -74,26 +67,6 @@ class ResamplerProcessor extends AudioWorkletProcessor {
             this.port.postMessage(this.out.slice(0, 4096));
             this.out.copyWithin(0, 4096, this.outLen);
             this.outLen -= 4096;
-        }
-    }
-
-    firDecimateBy2(inCh) {
-        if (!this.h44) this.h44 = this.buildFIR(sampleRate, 10000);
-
-        for (let i = 0; i < inCh.length; i++) {
-            this.hist44[this.histPos44] = inCh[i];
-            this.histPos44 = (this.histPos44 + 1) % this.TAPS;
-            this.sampleCounter44++;
-
-            if (this.sampleCounter44 % 2 !== 0) continue;
-
-            let y = 0;
-            let idx = this.histPos44;
-            for (let k = 0; k < this.TAPS; k++) {
-                idx = (idx - 1 + this.TAPS) % this.TAPS;
-                y += this.hist44[idx] * this.h44[k];
-            }
-            this.pushOut(y);
         }
     }
 
@@ -195,18 +168,8 @@ class ResamplerProcessor extends AudioWorkletProcessor {
         const inCh = input[0];
         const fs = sampleRate;
 
-        if (!this.didLog) {
-            console.log(`🎛️ Resampler: ${fs}Hz -> ${this.TARGET}Hz`);
-            if (fs === 44100) console.log("✅ Mode: FIR Decimate-by-2");
-            else if (fs === this.TARGET) console.log("✅ Mode: Pass-through");
-            else console.log("✅ Mode: FIR + Cubic Resample");
-            this.didLog = true;
-        }
-
         if (fs === this.TARGET) {
             for (let i = 0; i < inCh.length; i++) this.pushOut(inCh[i]);
-        } else if (fs === 44100) {
-            this.firDecimateBy2(inCh);
         } else {
             const filtered = this.firLowpassBlock(inCh, fs);
             // ✅ Use Cubic

@@ -1,0 +1,54 @@
+/**
+ * The real test of the app's promise: recitations recorded by a phone microphone from a loudspeaker,
+ * run through the same code the app runs (features, model in the browser runtime, 10 s listen, rule).
+ * None of these clips was used to make the voiceprints.
+ * Floors are set just under what was measured on 2026-12-04; "named wrong" must stay at zero.
+ */
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {beforeAll, describe, expect, it} from 'vitest';
+import {ListenSession} from '../../src/voice/listen-session';
+import {FIXTURES, loadEmbedder, loadVoiceprints, readWav} from './helpers';
+
+interface Clip {
+    file: string;
+    position: string;
+    reciter: string;
+}
+
+const clips: Clip[] = JSON.parse(readFileSync(resolve(FIXTURES, 'phone/manifest.json'), 'utf-8')).clips;
+const tally: Record<string, { n: number; right: number; wrong: number; removedNamed: number; top1: number }> = {};
+
+beforeAll(async () => {
+    const embedder = await loadEmbedder(), vp = loadVoiceprints();
+    for (const c of clips) {
+        const {samples} = readWav(resolve(FIXTURES, c.file));
+        const cache: Float32Array[] = [];
+        const s = new ListenSession(async chunk => (cache.push(await embedder.embed(chunk)), cache[cache.length - 1]), vp);
+        for (let i = 0; i < samples.length; i += 4096) s.push(samples.subarray(i, i + 4096));
+        const r = await s.finish();
+        const t = (tally[c.position] ??= {n: 0, right: 0, wrong: 0, removedNamed: 0, top1: 0});
+        t.n++;
+        if (r.ranked[0].reciter.id === c.reciter) t.top1++;
+        if (r.match) r.match.id === c.reciter ? t.right++ : t.wrong++;
+        // take the true reciter out of the list: the app must then give no name
+        const {unitMean} = await import('../../src/voice/voiceprints');
+        if (vp.decide(unitMean(cache), c.reciter).match) t.removedNamed++;
+    }
+    console.log(tally);
+});
+
+describe('phone recordings, 45 reciters, 10 s listen', () => {
+    it('has 31 clips per position', () => {
+        expect(tally.near.n).toBe(31);
+        expect(tally.far.n).toBe(31);
+    });
+    it('never names the wrong reciter', () => {
+        expect(tally.near.wrong).toBe(0);
+        expect(tally.far.wrong).toBe(0);
+    });
+    it('names the right reciter at 30 cm (measured 27/31)', () => expect(tally.near.right).toBeGreaterThanOrEqual(26));
+    it('names the right reciter at 2 m (measured 23/31)', () => expect(tally.far.right).toBeGreaterThanOrEqual(22));
+    it('rarely names someone when the reciter is not in the list (measured 2/62)', () =>
+        expect(tally.near.removedNamed + tally.far.removedNamed).toBeLessThanOrEqual(3));
+});

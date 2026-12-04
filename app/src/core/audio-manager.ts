@@ -16,14 +16,9 @@ export class AudioManager {
 
     // Configuration
     private config = {
-        targetSampleRate: 22050,
+        targetSampleRate: 16000,
         workletPath: "/processors/resampler-processor.js",
         latencyHint: (platform.isNative ? "playback" : "interactive") as AudioContextLatencyCategory
-    };
-
-    // Feature Flags
-    private flags = {
-        farFieldMode: false // Default: OFF / Purist Mode
     };
 
     public onDataReceived: ((data: Float32Array) => void) | null = null;
@@ -32,7 +27,6 @@ export class AudioManager {
         window.addEventListener(EVENTS.APP_STATE_CHANGE, (e: Event) => {
             const {isActive} = (e as CustomEvent<AppStatePayload>).detail;
             if (!isActive) {
-                console.log("⏸️ App Backgrounded - Stopping Audio");
                 this.stop();
             }
         });
@@ -40,7 +34,6 @@ export class AudioManager {
         // Handle hardware plug/unplug (e.g., AirPods connecting)
         navigator.mediaDevices?.addEventListener('devicechange', () => {
             if (this.isRunning) {
-                console.log("🔄 Audio device changed! Restarting mic...");
                 // Briefly stop and restart to grab the new default microphone
                 this.stop();
                 setTimeout(() => {
@@ -58,29 +51,6 @@ export class AudioManager {
         return this._context ? this._context.sampleRate : 0;
     }
 
-    /**
-     * Feature: Toggle Far-Field Mode (AGC/Echo Cancellation)
-     */
-    public setFarFieldMode(enabled: boolean) {
-        this.flags.farFieldMode = enabled;
-        console.log(`🎤 Far-Field Mode: ${enabled ? 'ON (AGC Active)' : 'OFF (Raw Audio)'}`);
-    }
-
-    public isFarFieldMode(): boolean {
-        return this.flags.farFieldMode;
-    }
-
-    /**
-     * ✅ ADDED: Expose Resampler Mode for Debug Panel
-     */
-    public getResamplerMode(): string {
-        if (!this._context) return "Inactive";
-        const sr = this._context.sampleRate;
-        if (sr === 22050) return "Pass-through (Native)";
-        if (sr === 44100) return "FIR Decimate (44k)";
-        return `Linear Resample (${(sr / 1000).toFixed(1)}k)`;
-    }
-
     // Lazy Getter for Context
     get context(): AudioContext {
         if (!this._context) {
@@ -89,7 +59,6 @@ export class AudioManager {
                 latencyHint: this.config.latencyHint,
             });
             this.analyser = this._context.createAnalyser();
-            console.log("🎛️ AudioContext Lazy Init | Rate:", this._context.sampleRate);
         }
         return this._context;
     }
@@ -98,28 +67,21 @@ export class AudioManager {
         this.onDataReceived = onDataReceived;
 
         if (this.isRunning) {
-            console.log("🔁 AudioManager already running — callback updated");
             return;
         }
 
         try {
             // 1. Stream Acquisition
-            // 🟢 FIX: Removed 'sampleRate' constraint. Let HW run native (44.1/48k).
-            // This prevents OverconstrainedError on mobiles.
+            // No 'sampleRate' constraint: the hardware runs at its own rate (44.1/48 kHz)
+            // and the worklet resamples. A constraint fails on some phones.
             this._stream = await navigator.mediaDevices.getUserMedia({
                 audio: {
                     channelCount: 1,
 
-                    echoCancellation: this.flags.farFieldMode,
-                    noiseSuppression: this.flags.farFieldMode,
-                    autoGainControl: this.flags.farFieldMode,
-
-                    // @ts-ignore - Android "Nuclear" Options
-                    googEchoCancellation: this.flags.farFieldMode,
-                    googAutoGainControl: this.flags.farFieldMode,
-                    googNoiseSuppression: this.flags.farFieldMode,
-                    googHighpassFilter: this.flags.farFieldMode,
-                    googAudioMirroring: false,
+                    // Raw microphone: the voiceprints were measured without phone-call processing
+                    echoCancellation: false,
+                    noiseSuppression: false,
+                    autoGainControl: false,
                 }
             });
 
@@ -127,10 +89,8 @@ export class AudioManager {
             const settings = track.getSettings();
             const trackSr = (settings as any).sampleRate as number | undefined;
 
-            console.log("🎛️ Mic Hardware Settings:", settings);
 
             track.onended = () => {
-                console.warn("⚠️ Microphone track ended by OS (Interruption).");
                 this.stop();
                 // Tell the UI to switch to "Paused" state
                 window.dispatchEvent(new CustomEvent(EVENTS.APP_STATE_CHANGE, {
@@ -140,7 +100,6 @@ export class AudioManager {
 
             // 2. Context Reconciliation
             if (this._context && trackSr && this._context.sampleRate !== trackSr) {
-                console.warn(`⚠️ Mismatch! Context: ${this._context.sampleRate}, Mic: ${trackSr}. Recreating...`);
                 await this._context.close();
                 this._context = null;
                 this.isModuleLoaded = false;
@@ -163,13 +122,8 @@ export class AudioManager {
 
             // 4. Worklet Injection
             if (!this.isModuleLoaded) {
-                try {
-                    await this._context.audioWorklet.addModule(this.config.workletPath);
-                    this.isModuleLoaded = true;
-                } catch (e) {
-                    console.error(`❌ Failed to load worklet at ${this.config.workletPath}`, e);
-                    throw e;
-                }
+                await this._context.audioWorklet.addModule(this.config.workletPath);
+                this.isModuleLoaded = true;
             }
 
             // 5. Build Graph
@@ -192,11 +146,7 @@ export class AudioManager {
             this.worklet.connect(mute).connect(this._context.destination);
 
             this.isRunning = true;
-            platform.hapticSuccess();
-            console.log(`🎤 Mic Active at ${this._context.sampleRate} Hz | Far-Field: ${this.flags.farFieldMode}`);
-
         } catch (error) {
-            console.error("🚨 AudioManager Start Failed:", error);
             this.stop();
             throw error;
         }
@@ -212,12 +162,12 @@ export class AudioManager {
             this._stream = null;
         }
         if (this._context) {
-            this._context.close();
+            void this._context.close().catch(() => undefined);
             this._context = null;
+            this.analyser = null;
         }
         this.isRunning = false;
         this.isModuleLoaded = false;
-        console.log("🛑 Microphone Hardware Released.");
     }
 }
 

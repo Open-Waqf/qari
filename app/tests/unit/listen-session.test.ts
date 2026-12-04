@@ -1,0 +1,97 @@
+import {describe, expect, it} from 'vitest';
+import {SAMPLE_RATE} from '../../src/voice/fbank';
+import {DEFAULT_LISTEN, ListenSession} from '../../src/voice/listen-session';
+import {unitMean, type VoiceprintFile, Voiceprints} from '../../src/voice/voiceprints';
+
+function file(threshold = 0.6): VoiceprintFile {
+    // two reciters with voiceprints along x and y; reciter A also has a second print between them
+    const rows = [[1, 0, 0], [0, 1, 0], [Math.SQRT1_2, 0, Math.SQRT1_2]];
+    const bytes = new Uint8Array(new Float32Array(rows.flat()).buffer);
+    return {
+        version: 1, model: 'test', dim: 3, threshold,
+        reciters: [{id: 'a', en: 'A', ar: 'ا'}, {id: 'b', en: 'B', ar: 'ب'}],
+        prints: [{r: 0, src: 's', phone: false}, {r: 1, src: 's', phone: false}, {r: 0, src: 's', phone: true}],
+        data: btoa(String.fromCharCode(...bytes)),
+    };
+}
+
+describe('Voiceprints.decide', () => {
+    const vp = new Voiceprints(file());
+    it('names the best reciter at or above the threshold', () => {
+        expect(vp.decide(Float32Array.of(0, 1, 0)).match?.id).toBe('b');
+    });
+    it('uses the best of a reciter\'s several voiceprints', () => {
+        const d = vp.decide(Float32Array.of(0, 0, 1));
+        expect(d.ranked[0].reciter.id).toBe('a');
+        expect(d.ranked[0].score).toBeCloseTo(Math.SQRT1_2, 5);
+        expect(d.match?.id).toBe('a');
+    });
+    it('says no name when the best score is under the threshold', () => {
+        const d = new Voiceprints(file(0.8)).decide(Float32Array.of(0, 0, 1));
+        expect(d.match).toBeNull();
+        expect(d.ranked[0].reciter.id).toBe('a');
+    });
+    it('can leave a reciter out', () => {
+        expect(vp.decide(Float32Array.of(1, 0, 0), 'a').match).toBeNull();
+    });
+    it('rejects a damaged file', () => {
+        expect(() => new Voiceprints({...file(), dim: 4})).toThrow();
+    });
+    it('unitMean returns a unit vector', () => {
+        const m = unitMean([Float32Array.of(1, 0, 0), Float32Array.of(0, 1, 0)]);
+        expect(Math.hypot(...m)).toBeCloseTo(1, 5);
+    });
+});
+
+describe('ListenSession', () => {
+    const vp = new Voiceprints(file());
+    const tone = (n: number, amp: number) => Float32Array.from({length: n}, (_, i) => amp * Math.sin(i / 5));
+
+    it('embeds four 4 s chunks, 2 s apart, over a 10 s listen fed in small blocks', async () => {
+        const lengths: number[] = [];
+        const s = new ListenSession(async c => (lengths.push(c.length), Float32Array.of(0, 1, 0)), vp);
+        let full = false, fed = 0;
+        while (!full) {
+            full = s.push(tone(4096, 0.1));
+            fed += 4096;
+        }
+        expect(fed).toBeGreaterThanOrEqual(10 * SAMPLE_RATE);
+        expect(s.progress).toBe(1);
+        const r = await s.finish();
+        expect(lengths).toEqual([4, 4, 4, 4].map(x => x * SAMPLE_RATE));
+        expect(r.match?.id).toBe('b');
+        expect(r.tooQuiet).toBe(false);
+    });
+
+    it('ignores audio after the listen is full', () => {
+        const s = new ListenSession(async () => Float32Array.of(1, 0, 0), vp);
+        expect(s.push(tone(11 * SAMPLE_RATE, 0.1))).toBe(true);
+        expect(s.push(tone(SAMPLE_RATE, 0.1))).toBe(true);
+        expect(s.progress).toBe(1);
+    });
+
+    it('reports "too quiet" only when there is no match and the level is very low', async () => {
+        const noMatch = async () => Float32Array.of(0.5, 0.5, Math.SQRT1_2); // best score 0.85 < 0.9
+        const strict = new Voiceprints(file(0.9));
+        const quiet = new ListenSession(noMatch, strict);
+        quiet.push(tone(10 * SAMPLE_RATE, 0.0001));
+        expect((await quiet.finish()).tooQuiet).toBe(true);
+        const loud = new ListenSession(noMatch, strict);
+        loud.push(tone(10 * SAMPLE_RATE, 0.05));
+        const r = await loud.finish();
+        expect(r.match).toBeNull();
+        expect(r.tooQuiet).toBe(false);
+        const quietButMatched = new ListenSession(async () => Float32Array.of(0, 1, 0), vp);
+        quietButMatched.push(tone(10 * SAMPLE_RATE, 0.0001));
+        expect((await quietButMatched.finish()).tooQuiet).toBe(false);
+    });
+
+    it('reports provisional candidates while listening', async () => {
+        const seen: string[] = [];
+        const s = new ListenSession(async () => Float32Array.of(1, 0, 0), vp, DEFAULT_LISTEN, d => seen.push(d.ranked[0].reciter.id));
+        s.push(tone(10 * SAMPLE_RATE, 0.1));
+        await s.finish();
+        expect(seen.length).toBe(4);
+        expect(new Set(seen)).toEqual(new Set(['a']));
+    });
+});

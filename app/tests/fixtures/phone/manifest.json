@@ -1,0 +1,315 @@
+{
+ "note": "Recitation excerpts recorded by a phone microphone from a loudspeaker. Test audio only; none of it was used to make voiceprints. The recitations belong to their reciters.",
+ "clips": [
+  {
+   "file": "phone/far/Alafasy_128kbps.wav",
+   "position": "far",
+   "reciter": "mishary_al_afasy"
+  },
+  {
+   "file": "phone/far/Abdurrahmaan_As-Sudais_192kbps.wav",
+   "position": "far",
+   "reciter": "abdulrahman_sudais"
+  },
+  {
+   "file": "phone/far/Saood_ash-Shuraym_128kbps.wav",
+   "position": "far",
+   "reciter": "saud_shuraim"
+  },
+  {
+   "file": "phone/far/Hudhaify_128kbps.wav",
+   "position": "far",
+   "reciter": "ali_hudhaify"
+  },
+  {
+   "file": "phone/far/Maher_AlMuaiqly_64kbps.wav",
+   "position": "far",
+   "reciter": "maher_al_muaiqly"
+  },
+  {
+   "file": "phone/far/Abdul_Basit_Murattal_192kbps.wav",
+   "position": "far",
+   "reciter": "abdulbasit_abdulsamad"
+  },
+  {
+   "file": "phone/far/Abdul_Basit_Mujawwad_128kbps.wav",
+   "position": "far",
+   "reciter": "abdulbasit_abdulsamad"
+  },
+  {
+   "file": "phone/far/Minshawy_Murattal_128kbps.wav",
+   "position": "far",
+   "reciter": "muhammad_sidiq_mishawi"
+  },
+  {
+   "file": "phone/far/Minshawy_Mujawwad_192kbps.wav",
+   "position": "far",
+   "reciter": "muhammad_sidiq_mishawi"
+  },
+  {
+   "file": "phone/far/Ghamadi_40kbps.wav",
+   "position": "far",
+   "reciter": "saad_al_ghamdi"
+  },
+  {
+   "file": "phone/far/Nasser_Alqatami_128kbps.wav",
+   "position": "far",
+   "reciter": "nasser_al_qatami"
+  },
+  {
+   "file": "phone/far/Yasser_Ad-Dussary_128kbps.wav",
+   "position": "far",
+   "reciter": "yasser_al_dossary"
+  },
+  {
+   "file": "phone/far/Ali_Jaber_64kbps.wav",
+   "position": "far",
+   "reciter": "ali_jaber"
+  },
+  {
+   "file": "phone/far/Fares_Abbad_64kbps.wav",
+   "position": "far",
+   "reciter": "fares_abbad"
+  },
+  {
+   "file": "phone/far/mh_ahmed_talib_hameed.wav",
+   "position": "far",
+   "reciter": "ahmed_talib_hameed"
+  },
+  {
+   "file": "phone/far/mh_idrees_abkr.wav",
+   "position": "far",
+   "reciter": "idrees_abkr"
+  },
+  {
+   "file": "phone/far/mh_islam_sobhi.wav",
+   "position": "far",
+   "reciter": "islam_sobhi"
+  },
+  {
+   "file": "phone/far/mh_mansour_al_salimi.wav",
+   "position": "far",
+   "reciter": "mansour_al_salimi"
+  },
+  {
+   "file": "phone/far/mh_muhammad_al_lohaidan.wav",
+   "position": "far",
+   "reciter": "muhammad_al_lohaidan"
+  },
+  {
+   "file": "phone/far/mh_raad_al_kurdi.wav",
+   "position": "far",
+   "reciter": "raad_al_kurdi"
+  },
+  {
+   "file": "phone/far/mh_salman_al_otaibi.wav",
+   "position": "far",
+   "reciter": "salman_al_otaibi"
+  },
+  {
+   "file": "phone/far/Husary_128kbps.wav",
+   "position": "far",
+   "reciter": "husary"
+  },
+  {
+   "file": "phone/far/Abu_Bakr_Ash-Shaatree_128kbps.wav",
+   "position": "far",
+   "reciter": "abu_bakr_shatri"
+  },
+  {
+   "file": "phone/far/Hani_Rifai_192kbps.wav",
+   "position": "far",
+   "reciter": "hani_rifai"
+  },
+  {
+   "file": "phone/far/Muhammad_Ayyoub_128kbps.wav",
+   "position": "far",
+   "reciter": "muhammad_ayyub"
+  },
+  {
+   "file": "phone/far/Abdullah_Basfar_192kbps.wav",
+   "position": "far",
+   "reciter": "abdullah_basfar"
+  },
+  {
+   "file": "phone/far/Muhammad_Jibreel_128kbps.wav",
+   "position": "far",
+   "reciter": "muhammad_jibreel"
+  },
+  {
+   "file": "phone/far/Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net.wav",
+   "position": "far",
+   "reciter": "ahmed_al_ajmi"
+  },
+  {
+   "file": "phone/far/Salah_Al_Budair_128kbps.wav",
+   "position": "far",
+   "reciter": "salah_al_budair"
+  },
+  {
+   "file": "phone/far/Mohammad_al_Tablaway_128kbps.wav",
+   "position": "far",
+   "reciter": "muhammad_tablawi"
+  },
+  {
+   "file": "phone/far/Khaalid_Abdullaah_al-Qahtaanee_192kbps.wav",
+   "position": "far",
+   "reciter": "khalid_al_qahtani"
+  },
+  {
+   "file": "phone/near/Alafasy_128kbps.wav",
+   "position": "near",
+   "reciter": "mishary_al_afasy"
+  },
+  {
+   "file": "phone/near/Abdurrahmaan_As-Sudais_192kbps.wav",
+   "position": "near",
+   "reciter": "abdulrahman_sudais"
+  },
+  {
+   "file": "phone/near/Saood_ash-Shuraym_128kbps.wav",
+   "position": "near",
+   "reciter": "saud_shuraim"
+  },
+  {
+   "file": "phone/near/Hudhaify_128kbps.wav",
+   "position": "near",
+   "reciter": "ali_hudhaify"
+  },
+  {
+   "file": "phone/near/Maher_AlMuaiqly_64kbps.wav",
+   "position": "near",
+   "reciter": "maher_al_muaiqly"
+  },
+  {
+   "file": "phone/near/Abdul_Basit_Murattal_192kbps.wav",
+   "position": "near",
+   "reciter": "abdulbasit_abdulsamad"
+  },
+  {
+   "file": "phone/near/Abdul_Basit_Mujawwad_128kbps.wav",
+   "position": "near",
+   "reciter": "abdulbasit_abdulsamad"
+  },
+  {
+   "file": "phone/near/Minshawy_Murattal_128kbps.wav",
+   "position": "near",
+   "reciter": "muhammad_sidiq_mishawi"
+  },
+  {
+   "file": "phone/near/Minshawy_Mujawwad_192kbps.wav",
+   "position": "near",
+   "reciter": "muhammad_sidiq_mishawi"
+  },
+  {
+   "file": "phone/near/Ghamadi_40kbps.wav",
+   "position": "near",
+   "reciter": "saad_al_ghamdi"
+  },
+  {
+   "file": "phone/near/Nasser_Alqatami_128kbps.wav",
+   "position": "near",
+   "reciter": "nasser_al_qatami"
+  },
+  {
+   "file": "phone/near/Yasser_Ad-Dussary_128kbps.wav",
+   "position": "near",
+   "reciter": "yasser_al_dossary"
+  },
+  {
+   "file": "phone/near/Ali_Jaber_64kbps.wav",
+   "position": "near",
+   "reciter": "ali_jaber"
+  },
+  {
+   "file": "phone/near/Fares_Abbad_64kbps.wav",
+   "position": "near",
+   "reciter": "fares_abbad"
+  },
+  {
+   "file": "phone/near/mh_ahmed_talib_hameed.wav",
+   "position": "near",
+   "reciter": "ahmed_talib_hameed"
+  },
+  {
+   "file": "phone/near/mh_idrees_abkr.wav",
+   "position": "near",
+   "reciter": "idrees_abkr"
+  },
+  {
+   "file": "phone/near/mh_islam_sobhi.wav",
+   "position": "near",
+   "reciter": "islam_sobhi"
+  },
+  {
+   "file": "phone/near/mh_mansour_al_salimi.wav",
+   "position": "near",
+   "reciter": "mansour_al_salimi"
+  },
+  {
+   "file": "phone/near/mh_muhammad_al_lohaidan.wav",
+   "position": "near",
+   "reciter": "muhammad_al_lohaidan"
+  },
+  {
+   "file": "phone/near/mh_raad_al_kurdi.wav",
+   "position": "near",
+   "reciter": "raad_al_kurdi"
+  },
+  {
+   "file": "phone/near/mh_salman_al_otaibi.wav",
+   "position": "near",
+   "reciter": "salman_al_otaibi"
+  },
+  {
+   "file": "phone/near/Husary_128kbps.wav",
+   "position": "near",
+   "reciter": "husary"
+  },
+  {
+   "file": "phone/near/Abu_Bakr_Ash-Shaatree_128kbps.wav",
+   "position": "near",
+   "reciter": "abu_bakr_shatri"
+  },
+  {
+   "file": "phone/near/Hani_Rifai_192kbps.wav",
+   "position": "near",
+   "reciter": "hani_rifai"
+  },
+  {
+   "file": "phone/near/Muhammad_Ayyoub_128kbps.wav",
+   "position": "near",
+   "reciter": "muhammad_ayyub"
+  },
+  {
+   "file": "phone/near/Abdullah_Basfar_192kbps.wav",
+   "position": "near",
+   "reciter": "abdullah_basfar"
+  },
+  {
+   "file": "phone/near/Muhammad_Jibreel_128kbps.wav",
+   "position": "near",
+   "reciter": "muhammad_jibreel"
+  },
+  {
+   "file": "phone/near/Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net.wav",
+   "position": "near",
+   "reciter": "ahmed_al_ajmi"
+  },
+  {
+   "file": "phone/near/Salah_Al_Budair_128kbps.wav",
+   "position": "near",
+   "reciter": "salah_al_budair"
+  },
+  {
+   "file": "phone/near/Mohammad_al_Tablaway_128kbps.wav",
+   "position": "near",
+   "reciter": "muhammad_tablawi"
+  },
+  {
+   "file": "phone/near/Khaalid_Abdullaah_al-Qahtaanee_192kbps.wav",
+   "position": "near",
+   "reciter": "khalid_al_qahtani"
+  }
+ ]
+}

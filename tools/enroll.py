@@ -1,0 +1,40 @@
+"""Make app/public/models/voiceprints.json from tools/reciters.json.
+
+For every source of every reciter: one voiceprint from the clean audio and one from the same audio
+passed through the simulated phone path. To add a reciter: add an entry to reciters.json, run
+fetch_audio.py, run this, run evaluate.py and the app tests. No model training is involved.
+Usage: python enroll.py"""
+import base64
+import json
+
+import numpy as np
+
+from qari_voice import (PhonePath, VOICEPRINTS_PATH, VoiceModel, load, reciters, source_files, source_name,
+                        spaced_chunks, unit_mean)
+
+THRESHOLD = 0.60          # fixed on clean audio of reciters outside the list; see README "How the numbers were measured"
+CHUNK_S, PER_FILE, PER_SOURCE = 3.0, 12, 90
+
+model, phone = VoiceModel(), PhonePath()
+rs = reciters()
+prints, vectors = [], []
+for i, r in enumerate(rs):
+    for s in r["sources"]:
+        files = source_files(s, "enrol")
+        if not files:
+            raise SystemExit(f"no enrolment audio for {source_name(s)}; run fetch_audio.py")
+        if "manhuw" in s:
+            chunks = [c for f in files for c in spaced_chunks(load(f), CHUNK_S, PER_FILE)]
+        else:
+            chunks = spaced_chunks(np.concatenate([load(f) for f in files]), CHUNK_S, 30)
+        chunks = chunks[:PER_SOURCE]
+        for is_phone in (False, True):
+            vectors.append(unit_mean([model.embed(phone.apply(c) if is_phone else c) for c in chunks]))
+            prints.append({"r": i, "src": source_name(s), "phone": is_phone})
+        print(f"{r['id']:26s} {source_name(s):52s} {len(chunks)} chunks", flush=True)
+data = np.stack(vectors).astype("<f4")
+out = {"version": 1, "model": "wespeaker-voxceleb-resnet34-LM", "dim": int(data.shape[1]), "threshold": THRESHOLD,
+       "reciters": [{"id": r["id"], "en": r["en"], "ar": r["ar"]} for r in rs], "prints": prints,
+       "data": base64.b64encode(data.tobytes()).decode()}
+json.dump(out, open(VOICEPRINTS_PATH, "w", encoding="utf-8"), ensure_ascii=False)
+print(f"wrote {VOICEPRINTS_PATH}: {len(rs)} reciters, {len(prints)} voiceprints")
