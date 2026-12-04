@@ -1,54 +1,40 @@
-## Contributing to Qari Finder 🌙
+# Contributing to Qari Finder
 
-First off, thank you for considering contributing! Qari Finder is a community-driven project aimed at preserving and identifying the beautiful voices of Quran reciters through technology.
+Thank you for helping. The most useful contributions are new reciters and test recordings from other phones.
 
-## 🛠️ Development Setup
+## Setup
 
-The project is split into two main environments:
+- App: Node (tested with version 24). `cd app && npm install && npm run dev`.
+- Tools: Python 3 and ffmpeg. See `tools/README.md`.
 
-1.  **The Web App (`/app`):** Built with Lit, Vite, and TypeScript.
-2.  **The Research Lab (`/research`):** A Python-based suite for training the AI models.
+## Add a reciter
 
-### Local Environment
-- **Frontend:** Node.js (v18+) and npm.
-- **AI Research:** Python 3.9+ (Virtual environment highly recommended).
+No training is needed. A reciter is a voiceprint made from a few minutes of audio.
 
----
+1. Add an entry to `tools/reciters.json`: an `id`, the name in English and Arabic, and at least one source
+   (a folder of everyayah.com, or a folder of the manhuw collection). Add one source per style
+   (Murattal and Mujawwad are different sources).
+2. `python fetch_audio.py` downloads the audio into `tools/.cache` (never committed).
+3. `python enroll.py` rewrites `app/public/models/voiceprints.json`.
+4. `python evaluate.py` prints the scores on the real phone recordings. They must not get worse.
+5. `cd ../app && npm run test:unit` runs the same check in the app's own code.
 
-## 🎤 How to Add a New Reciter (Qari)
+A new reciter can take answers away from a reciter with a close voice. If step 4 shows that, say so in the pull
+request instead of lowering the limits in the test.
 
-Adding a new voice is the most valuable way to contribute. Follow these steps:
+## Add test recordings
 
-1.  **Data Collection:**
-    * Create a folder in `research/audio/<reciter_name>/`.
-    * Add high-quality MP3 clips (ideally 3-5 minutes each) of the reciter.
-2.  **Preprocessing:**
-    * Run `python prepare_data.py` to convert audio into spectrograms (`.npz` files).
-3.  **Training:**
-    * Run `python train.py`. This will train the Keras model (`qari_model.h5`).
-4.  **Web Conversion:**
-    * Run `python convert_wizard.py`. This exports the model to the `app/public/models/tfjs_model/` directory so the web app can use it.
+Recordings from another phone or room make the numbers more honest. `tools/README.md` explains the recording rig:
+the laptop plays test clips, the phone records them, `make_fixtures.py` cuts them for the tests.
 
----
+## Rules for code
 
-## 💻 Code Contribution Guidelines
+- Every fix comes with a test that fails without the fix.
+- The app sends nothing to any server. A browser test checks it.
+- The five languages stay complete (`app/src/core/i18n.ts`); TypeScript refuses a missing text.
+- Run `npm run test:full` in `app/` before a pull request.
+- Branch from `develop`. Commit messages: one short line, `type: what changed`.
 
-### Branching Policy
-- `main`: Production-ready code.
-- `develop`: Ongoing feature work.
-- Please create a feature branch (`feature/your-feature-name`) before submitting a Pull Request.
+## Licence
 
-### Code Style
-- **TypeScript:** We use standard ESLint and Prettier configurations. Please run `npm run typecheck` in the `/app` folder before committing.
-- **Python:** Follow PEP 8 guidelines.
-
-### Submitting a Pull Request
-1.  Fork the repo and create your branch from `develop`.
-2.  If you added a new model, include a brief report on the new accuracy metrics.
-3.  Ensure all tests pass (`npm run test:unit` in `/app`).
-4.  Open a PR with a clear description of your changes.
-
----
-
-## ⚖️ License
-By contributing, you agree that your contributions will be licensed under the **GPL-3.0-or-later** license.
+By contributing you agree that your work is under GPL-3.0-or-later.

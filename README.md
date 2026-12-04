@@ -1,102 +1,81 @@
-# 🔍 Qari Finder: The "Shazam" for Quran Reciters
+# Qari Finder
 
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](https://opensource.org/licenses/GPL-3.0)
-[![Tech: TensorFlow.js](https://img.shields.io/badge/AI-TensorFlow.js-orange.svg)](https://js.tensorflow.org/)
-[![Platform: PWA/Android/iOS](https://img.shields.io/badge/Platform-PWA%20%7C%20Android%20%7C%20iOS-green.svg)](https://capacitorjs.com/)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 
-**Qari Finder** is an AI-powered recognition engine that identifies Quran reciters (Qaris) from live audio in real-time.
-Unlike traditional apps, it performs **100% of processing locally on your device**, ensuring your spiritual moments
-remain private, secure, and offline-capable.
+Hold your phone near a Quran recitation. In about 10 seconds Qari Finder tells you who is reciting, if the
+reciter is in its list. If it is not sure, it says "Not in my list" instead of guessing.
 
----
+Free, no ads, no account, no server. The sound is analysed on your device and never leaves it.
 
-## ✨ Key Features
+- Web app (installable, works offline). Its address will be https://qari.open-waqf.org (not online yet).
+- Android app: built from the same code with Capacitor
+- Languages: English, Arabic, French, Spanish, Italian
 
-* **⚡ Real-time Recognition:** Identifies 20+ famous reciters instantly using client-side AI.
-* **🔒 Privacy-First:** Audio **never** leaves your device. No cloud APIs, no server costs, no latency.
-* **🌊 Dynamic Visualizer:** A "Siri-style" Halo visualizer that responds to voice energy in real-time.
-* **📱 Universal Support:** Progressive Web App (PWA) that works on iOS, Android, and Desktop.
+## How it works
 
----
+1. The microphone is opened for 10 seconds, raw (no echo cancelling, noise suppression or gain control).
+2. A speaker-recognition model (WeSpeaker ResNet34-LM, 26 MB, run with ONNX Runtime Web) turns four overlapping
+   4-second pieces into voice embeddings: 256 numbers that describe a voice, not the words or the recording.
+3. The mean embedding is compared with the voiceprints of the reciters in the list
+   (`app/public/models/voiceprints.json`).
+4. If the best score is 0.60 or more, the app names that reciter. If not, it answers "Not in my list".
 
-## 🏗️ Project Architecture
+Nothing is trained in this repository. Adding a reciter means making a voiceprint from a few minutes of their
+recitation. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-A high-performance monorepo designed for strict signal processing parity:
+Each reciter has one voiceprint per recording source and style, plus a twin made by passing the same audio through
+a simulated phone path (a measured loudspeaker-to-phone-microphone response and microphone noise). The twin is
+what makes far recordings work.
 
-| Component       | Stack                        | Purpose                                       |
-|-----------------|------------------------------|-----------------------------------------------|
-| **`/app`**      | Vite, Lit, TypeScript, TF.js | The consumer-facing application & DSP engine. |
-| **`/research`** | Python, Keras, Librosa       | The AI Lab for dataset generation & training. |
+## How good is it
 
----
+Measured on 62 real recordings (`app/tests/fixtures/phone`): a laptop loudspeaker playing studio recitations, a
+moto g75 recording with its raw microphone, one room. None of this audio was used to make voiceprints. The list
+had 45 reciters.
 
-## 🛠️ The Technical Moat (Engineering Deep Dive)
+| Phone position | Named right | Named wrong | "Not in my list" for a reciter in the list |
+|----------------|-------------|-------------|--------------------------------------------|
+| 30 cm          | 27 of 31    | 0 of 31     | 4 of 31                                    |
+| 2 m            | 23 of 31    | 0 of 31     | 8 of 31                                    |
 
-Qari Finder bridges the gap between Python research and JavaScript production with strict mathematical guarantees.
+When the true reciter is removed from the list first (so the right answer is no name), the app still gave a name
+in 2 of 62 cases.
 
-### 1. Strict Signal Parity ⚖️
+These numbers are a test in this repository (`app/tests/unit/phone-recordings.test.ts`). The build fails if a
+change makes them worse.
 
-We don't just "hope" the JS works. We mathematically prove it.
+Known limits, stated plainly:
 
-* **The Problem:** Python (`librosa`) and JS (`WebAudio`) often calculate math differently (floating point drift).
-* **Our Solution:** A **Golden Master** test suite.
-* `research/generate_golden.py` creates a deterministic signal + expected MFCC matrices.
-* The App runs a **Strict Parity Test** on boot, asserting that JS inference matches Python training data within a
-  `0.00005` error margin.
+- One phone, one room, one loudspeaker. Other phones and rooms are not measured yet.
+- Studio recordings only. Live prayers in a mosque, with echo and a crowd, are not measured.
+- Abdul Basit Abdus Samad in the Mujawwad style is often answered with "Not in my list".
+- Two reciters with very close voices can be confused. The 0.60 rule exists to keep that rare.
+- A person imitating a reciter, or a reciter who is not in the list but sounds like one who is, can get a name.
 
-### 2. Robust Audio Pipeline 🎧
+## Repository
 
-* **48kHz Support:** Most Android phones run at 48kHz. Our `AudioWorklet` uses **Hermite Cubic Interpolation** to
-  downsample to the model's 22.05kHz requirement without aliasing artifacts.
-* **Smart Gating:** Adaptive noise floor calibration prevents background hum from triggering the AI.
+| Folder   | What it is                                                                                  |
+|----------|---------------------------------------------------------------------------------------------|
+| `app/`   | The app: Vite, Lit, TypeScript, ONNX Runtime Web, Capacitor (Android). See `app/README.md`.   |
+| `tools/` | Python tools that make the voiceprints and the test recordings. See `tools/README.md`.       |
 
-### 3. Session State Machine 🧠
-
-Instead of raw frame-by-frame predictions, we use a time-based state machine:
-
-* **Candidate:** A reciter is detected but not confirmed.
-* **Locked:** After `N` seconds of stability, the UI locks.
-* **Hysteresis:** Switching reciters requires strong, sustained evidence (preventing "glitch" switches).
-
----
-
-## 🚀 Quick Start
-
-### 1. Run the App
+## Quick start
 
 ```bash
 cd app
 npm install
-npm run dev
-
+npm run dev        # http://localhost:5173
+npm run test:full  # build, unit tests (with the accuracy gate), browser tests
 ```
 
-Open `http://localhost:5173`.
+Tested with Node 24.
 
-### 2. Developer Debugging
+## Privacy
 
-Append `?debug=1` to the URL (e.g., `http://localhost:5173/?debug=1`) to open the **Engineering Panel**.
+See [PRIVACY.md](PRIVACY.md). Short version: the app has no server and sends nothing. A browser test
+(`app/tests/e2e/interface.spec.ts`, "nothing is sent to another server") checks it.
 
-* **🐞 Math Parity:** Run the Strict Parity test live in the browser.
-* **🔁 Loopback:** Inject audio files directly into the DSP pipeline (bypassing the mic).
-* **📊 Stats:** Monitor latency, RMS, and TensorFlow backend status.
+## Licence and credits
 
-### 3. Training the Brain
-
-```bash
-cd research
-pip install -r requirements.txt
-# Place audio clips in datasets/audio/
-python prepare_data.py  # Generates spectrograms
-python train.py         # Trains the CNN & exports to TFJS
-
-```
-
----
-
-## 📜 License
-
-Distributed under the **GPL-3.0-or-later** license.
-
-> **Privacy Note:** This application architecture guarantees privacy by design. It does not contain code to record,
-> store, or transmit user audio to any external server.
+The code is under GPL-3.0-or-later. The voice model, the audio sources and the libraries have their own licences:
+see [NOTICE.md](NOTICE.md). The recitations belong to their reciters.

@@ -1,38 +1,43 @@
-# Open Source Notices
+# Notices
 
-This project, **Qari Finder**, relies on open-source research, datasets, and libraries. We extend our gratitude to the
-developers and researchers who make these tools available.
+Qari Finder's own code is under GPL-3.0-or-later (see `LICENSE`). It uses the work below.
 
-## Core Research & Models
+## Voice model
 
-* **Original Project:** [manhuw](https://github.com/musa11971/manhuw)
-    * **Author:** Musa11971
-    * **License:** GPL-3.0
-    * **Usage:** Core reciter classification architecture, audio feature extraction parameters, and initial dataset
-      structure.
+- **WeSpeaker ResNet34-LM** (`app/public/models/voice.onnx`), trained on VoxCeleb2.
+  Source: https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM (file `voxceleb_resnet34_LM.onnx`,
+  unchanged, sha256 `7bb2f06e9df17cdf1ef14ee8a15ab08ed28e8d0ef5054ee135741560df2ec068`).
+  Licence: CC BY 4.0. Project: https://github.com/wenet-e2e/wespeaker
 
-## Datasets
+## Recitations
 
-* **ESC-50 (Environmental Sound Classification):**
-    * **Author:** Karol J. Piczak
-    * **License:** [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
-    * **Usage:** Used to train the `_background` class for noise and silence rejection. *(Note: Non-Commercial use
-      only).*
+The recitations belong to their reciters. They are not covered by this project's licence.
 
-## App Frameworks & UI
+- **Voiceprints** (`app/public/models/voiceprints.json`) are numbers computed from public recitation audio. No audio
+  is included. Sources, listed per reciter in `tools/reciters.json`:
+  - the audio collection of [manhuw](https://github.com/musa11971/manhuw) by musa11971 (repository under GPL-3.0),
+  - per-verse files from [everyayah.com](https://everyayah.com).
+- **Test recordings** (`app/tests/fixtures/phone/`) are 10-second excerpts of those recitations, played on a
+  loudspeaker and recorded with a phone microphone. They are in the repository only to test the app. If you hold
+  rights on a recitation and want an excerpt removed, open an issue.
 
-* **Lit:** BSD-3-Clause License (Web Components framework)
-* **Capacitor:** MIT License (Native mobile runtime environment)
-* **Vite & vite-plugin-pwa:** MIT License (Build tool and Progressive Web App generation)
+## Libraries in the app
 
-## Machine Learning & Audio (Web App)
+- ONNX Runtime Web (Microsoft): MIT
+- Lit: BSD-3-Clause
+- Capacitor: MIT
+- Vite, vite-plugin-pwa, Workbox: MIT
 
-* **TensorFlow.js (@tensorflow/tfjs):** Apache 2.0 License (Inference Engine)
-* **Meyda:** MIT License (Legacy Audio Feature Extraction)
+## Fonts
 
-## Machine Learning & Audio (Python Training)
+- Inter, Cairo, JetBrains Mono: SIL Open Font License 1.1
 
-* **TensorFlow / Keras:** Apache 2.0 License (Neural Network Training)
-* **Librosa:** ISC License (Python Audio Processing)
-* **SoundFile:** BSD 3-Clause License (Audio I/O)
-* **NumPy:** BSD 3-Clause License (Mathematical operations)
+## Tools and tests
+
+- NumPy: BSD-3-Clause. ONNX Runtime: MIT. kaldi-native-fbank: Apache-2.0. FFmpeg (called as a program): LGPL/GPL.
+- Vitest: MIT. Playwright: Apache-2.0.
+
+## History
+
+The first version of this app used a classifier whose design came from
+[manhuw](https://github.com/musa11971/manhuw) (GPL-3.0). That code is no longer in the repository.

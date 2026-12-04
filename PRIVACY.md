@@ -1,0 +1,40 @@
+# Privacy
+
+Last updated: 4 December 2026.
+
+Qari Finder has no server, no account, no ads and no analytics.
+
+## Sound
+
+- The microphone is open only while you listen (about 10 seconds), and closes when the app goes to the background.
+- The sound is analysed on your device. It is never sent anywhere.
+- The sound is not recorded and not saved. It is dropped when the answer is shown.
+
+## What is kept on your device
+
+Only these settings, in the browser storage of your device:
+
+- the language you chose,
+- that you have seen the welcome screen,
+- that you closed the "install app" message (so it does not come back for a week).
+
+The list of reciters found is kept in memory only and is gone when you close the app.
+
+The app also keeps a copy of its own files (the pages, the voice model) on your device so that it works offline.
+
+## What the app sends
+
+Nothing. The app only downloads its own files from the site that hosts it.
+
+## The website
+
+The web app (https://qari.open-waqf.org) is published with GitHub Pages. Like every web host, GitHub receives the
+technical data of each visit (such as your IP address) and may log it. See the
+[GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+We have no access to these logs.
+
+The Android app holds all its files in the app package and does not contact the website.
+
+## Contact
+
+Questions: open an issue at https://github.com/Open-Waqf/qari/issues.
