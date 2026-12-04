@@ -5,7 +5,6 @@
   "type": "module",
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "postinstall": "node scripts/copy-tfjs-wasm.mjs",
     "generate:static": "tsx scripts/generate-static.ts",
     "dev": "npm run generate:static && vite",
     "build": "npm run generate:static && tsc -p tsconfig.json --noEmit && vite build",
@@ -21,26 +20,22 @@
     "cap:run:android": "cap run android"
   },
   "dependencies": {
-    "@capacitor/android": "8.1.0",
-    "@capacitor/app": "8.0.1",
-    "@capacitor/cli": "8.1.0",
-    "@capacitor/core": "8.1.0",
-    "@capacitor/filesystem": "8.1.1",
-    "@capacitor/haptics": "8.0.0",
-    "@capacitor/ios": "8.1.0",
-    "@capacitor/status-bar": "8.0.1",
-    "@tensorflow/tfjs": "4.22.0",
-    "@tensorflow/tfjs-backend-wasm": "4.22.0",
-    "@tensorflow/tfjs-backend-webgl": "4.22.0",
-    "lit": "3.3.2",
-    "meyda": "5.6.3"
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "lit": "^3.3.3",
+    "onnxruntime-web": "^1.31.1"
   },
   "devDependencies": {
-    "@capacitor/assets": "3.0.5",
-    "pwa-asset-generator": "8.1.2",
-    "tsx": "4.21.0",
-    "typescript": "~5.9.3",
-    "vite": "^7.3.1",
-    "vite-plugin-pwa": "1.2.0"
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@playwright/test": "^1.65.2",
+    "pwa-asset-generator": "^8.1.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   }
 }
