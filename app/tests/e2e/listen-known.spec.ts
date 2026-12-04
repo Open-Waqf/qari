@@ -1,0 +1,27 @@
+import {expect, test} from '@playwright/test';
+import {fakeMic, fixture, openApp} from './helpers';
+
+test.use(fakeMic(fixture('phone/near/Alafasy_128kbps.wav')));
+
+test('listens for about 10 seconds and names the reciter', async ({page}) => {
+    const errors = await openApp(page, '/', 'en');
+    await page.locator('#listen-btn').click();
+    await expect(page.locator('#stop-btn')).toBeVisible();
+    await expect(page.locator('#listen-ring')).toContainText('seconds left', {timeout: 60_000});
+    await expect(page.locator('#listen-ring')).toContainText('Mishary', {timeout: 90_000});
+    await expect(page.locator('#status-pill')).toContainText('Reciter found');
+    await expect(page.locator('#match-history')).toContainText('Mishary');
+    await expect(page.locator('#listen-btn')).toHaveText(/Listen again/);
+    expect(errors).toEqual([]);
+});
+
+test('Stop ends the listen and gives no answer', async ({page}) => {
+    await openApp(page, '/', 'en');
+    await page.locator('#listen-btn').click();
+    await expect(page.locator('#listen-ring')).toContainText('seconds left', {timeout: 60_000});
+    await page.locator('#stop-btn').click();
+    await expect(page.locator('#listen-ring')).toContainText('Ready');
+    await page.waitForTimeout(12_000); // longer than a full listen
+    await expect(page.locator('#listen-ring')).toContainText('Ready');
+    await expect(page.locator('#match-history')).toBeHidden();
+});

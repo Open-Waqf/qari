@@ -50,19 +50,27 @@ export class HaloVisualizer extends LitElement {
         if (this.resizeObserver) this.resizeObserver.disconnect();
     }
 
+    private drawn = false;
+
     loop = () => {
+        if (!this.isConnected) return;
         requestAnimationFrame(this.loop);
 
-        if (this.w === 0 || this.h === 0 || !audioManager.analyser) return;
+        const analyser = audioManager.isRunning ? audioManager.analyser : null;
+        if (this.w === 0 || this.h === 0 || !analyser) {
+            // microphone closed: wipe the last glow once, then do nothing
+            if (this.drawn) this.ctx.clearRect(0, 0, this.w, this.h);
+            this.drawn = false;
+            return;
+        }
 
-        const data = new Uint8Array(audioManager.analyser.frequencyBinCount);
-        audioManager.analyser.getByteFrequencyData(data);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(data);
 
         let sum = 0;
         for (let i = 10; i < 100; i++) sum += data[i];
         const energy = sum / 90;
 
-        // 🟢 FIX: Clear the old frame explicitly since we are no longer resetting canvas.width
         this.ctx.clearRect(0, 0, this.w, this.h);
 
         const radius = 100 + (energy * 1.5);
@@ -73,6 +81,7 @@ export class HaloVisualizer extends LitElement {
 
         this.ctx.fillStyle = gradient;
         this.ctx.fillRect(0, 0, this.w, this.h);
+        this.drawn = true;
     }
 
     render() {

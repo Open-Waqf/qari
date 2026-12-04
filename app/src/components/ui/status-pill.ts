@@ -1,7 +1,7 @@
 import {css, html, LitElement} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 
-export type StatusState = 'idle' | 'listening' | 'stabilizing' | 'match' | 'quiet';
+export type StatusState = 'idle' | 'listening' | 'match' | 'quiet';
 
 @customElement('status-pill')
 export class StatusPill extends LitElement {
@@ -75,7 +75,7 @@ export class StatusPill extends LitElement {
         return html`
             <div class="pill ${this.state}">
                 <div class="dot"></div>
-                <span>${this.text || 'Ready'}</span>
+                <span>${this.text}</span>
             </div>
         `;
     }

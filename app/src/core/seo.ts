@@ -1,56 +1,55 @@
-export type Lang = 'en' | 'ar'
+import {type Lang, langDir, langPath} from './langs';
 
 export const SITE = {
     origin: 'https://qari.open-waqf.org',
     ogImage: 'https://qari.open-waqf.org/og-image.jpg',
-} as const
+} as const;
 
-export const SEO: Record<Lang, {
-    lang: Lang
-    dir: 'ltr' | 'rtl'
-    path: '/' | '/ar/'
-    title: string
-    description: string
-    ogTitle: string
-    ogDescription: string
-    twitterTitle: string
-    twitterDescription: string
-    manifest: {
-        name: string
-        shortName: string
-        description: string
-    }
-}> = {
+interface SeoText {
+    title: string;
+    description: string;
+    shortTitle: string;
+    appName: string;
+    shortName: string;
+}
+
+const TEXT: Record<Lang, SeoText> = {
     en: {
-        lang: 'en',
-        dir: 'ltr',
-        path: '/',
-        title: 'Qari Finder: Real-time Quran Reciter Identification',
-        description: 'Identify world-famous Quran reciters instantly. 100% private, on-device AI.',
-        ogTitle: 'Qari Finder: Real-time Quran ID',
-        ogDescription: 'Identify your favorite Qaris instantly with local AI. No audio leaves your device.',
-        twitterTitle: 'Qari Finder: Real-time Quran ID',
-        twitterDescription: "Identify world-famous Quran reciters instantly. 100% private, on-device AI.",
-        manifest: {
-            name: 'Qari Finder',
-            shortName: 'Qari Finder',
-            description: 'Identify world-famous Quran reciters instantly. 100% private, on-device AI.',
-        },
+        title: 'Qari Finder: who is reciting the Quran?',
+        description: 'Hold your phone near a Quran recitation and find out who is reciting. Free, private, works offline: the sound never leaves your device.',
+        shortTitle: 'Qari Finder: who is reciting?',
+        appName: 'Qari Finder',
+        shortName: 'Qari Finder',
     },
     ar: {
-        lang: 'ar',
-        dir: 'rtl',
-        path: '/ar/',
-        title: 'قارئ فايندر: التعرف الفوري على قارئ القرآن',
-        description: 'تعرّف على قارئك المفضل فوراً. ذكاء اصطناعي يعمل على جهازك مع خصوصية كاملة.',
-        ogTitle: 'قارئ فايندر: التعرف الفوري على القرّاء',
-        ogDescription: 'اعرف قارئك المفضل فوراً بالذكاء الاصطناعي المحلي. لا يغادر الصوت جهازك.',
-        twitterTitle: 'قارئ فايندر: التعرف الفوري على القرّاء',
-        twitterDescription: 'تعرّف على قارئك المفضل فوراً. ذكاء اصطناعي يعمل على جهازك مع خصوصية كاملة.',
-        manifest: {
-            name: 'قارئ فايندر',
-            shortName: 'قارئ',
-            description: 'التعرّف الذكي على قرّاء القرآن على جهازك',
-        },
+        title: 'قارئ فايندر: من يتلو القرآن؟',
+        description: 'قرّب هاتفك من تلاوة للقرآن واعرف من القارئ. مجاني، خاص، ويعمل بدون إنترنت: الصوت لا يغادر جهازك.',
+        shortTitle: 'قارئ فايندر: من القارئ؟',
+        appName: 'قارئ فايندر',
+        shortName: 'قارئ',
     },
-}
+    fr: {
+        title: 'Qari Finder : qui récite le Coran ?',
+        description: 'Approchez votre téléphone d\'une récitation du Coran et découvrez qui récite. Gratuit, privé, fonctionne hors ligne : le son ne quitte jamais votre appareil.',
+        shortTitle: 'Qari Finder : qui récite ?',
+        appName: 'Qari Finder',
+        shortName: 'Qari Finder',
+    },
+    es: {
+        title: 'Qari Finder: ¿quién recita el Corán?',
+        description: 'Acerca tu teléfono a una recitación del Corán y descubre quién recita. Gratis, privado, funciona sin conexión: el sonido nunca sale de tu dispositivo.',
+        shortTitle: 'Qari Finder: ¿quién recita?',
+        appName: 'Qari Finder',
+        shortName: 'Qari Finder',
+    },
+    it: {
+        title: 'Qari Finder: chi sta recitando il Corano?',
+        description: 'Avvicina il telefono a una recitazione del Corano e scopri chi sta recitando. Gratuito, privato, funziona offline: il suono non lascia mai il tuo dispositivo.',
+        shortTitle: 'Qari Finder: chi recita?',
+        appName: 'Qari Finder',
+        shortName: 'Qari Finder',
+    },
+};
+
+export const seo = (lang: Lang) => ({lang, dir: langDir(lang), path: langPath(lang), ...TEXT[lang]});
+export const manifestPath = (lang: Lang) => (lang === 'en' ? '/manifest.webmanifest' : `/manifest.${lang}.webmanifest`);

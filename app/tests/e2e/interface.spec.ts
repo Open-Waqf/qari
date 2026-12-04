@@ -1,0 +1,84 @@
+import {expect, test} from '@playwright/test';
+import {openApp} from './helpers';
+
+test('first visit shows the welcome screen once', async ({page}) => {
+    await page.goto('/');
+    await expect(page.locator('onboarding-modal')).toContainText('never leaves');
+    await page.locator('onboarding-modal button').click();
+    await expect(page.locator('onboarding-modal')).toBeHidden();
+    await page.reload();
+    await expect(page.locator('#listen-btn')).toBeVisible();
+    await expect(page.locator('onboarding-modal')).toBeHidden();
+});
+
+for (const [path, lang, dir, listen] of [
+    ['/', 'en', 'ltr', 'Listen'],
+    ['/ar/', 'ar', 'rtl', 'استمع'],
+    ['/fr/', 'fr', 'ltr', 'Écouter'],
+    ['/es/', 'es', 'ltr', 'Escuchar'],
+    ['/it/', 'it', 'ltr', 'Ascolta'],
+] as const) {
+    test(`page ${path} opens in ${lang}`, async ({browser}) => {
+        // "/" follows the browser language; a language page wins over the browser language
+        const context = await browser.newContext({locale: path === '/' ? 'en-GB' : 'de-DE'});
+        const page = await context.newPage();
+        const errors = await openApp(page, path);
+        await expect(page.locator('html')).toHaveAttribute('lang', lang);
+        await expect(page.locator('html')).toHaveAttribute('dir', dir);
+        await expect(page.locator('#listen-btn')).toHaveText(listen);
+        expect(errors).toEqual([]);
+        await context.close();
+    });
+}
+
+test('the Arabic page is centred and does not scroll sideways', async ({page}) => {
+    await openApp(page, '/ar/');
+    await expect(page.locator('#listen-btn')).toHaveText('استمع');
+    const box = (await page.locator('#listen-ring').boundingBox())!;
+    const width = page.viewportSize()!.width;
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+});
+
+test('"/" follows the browser language on a first visit', async ({browser}) => {
+    const context = await browser.newContext({locale: 'fr-FR'});
+    const page = await context.newPage();
+    await openApp(page, '/');
+    await expect(page.locator('#listen-btn')).toHaveText('Écouter');
+    await context.close();
+});
+
+test('the language picker switches the language and remembers it', async ({page}) => {
+    await openApp(page, '/', 'en');
+    await page.locator('#lang-select').selectOption('ar');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('#listen-btn')).toHaveText('استمع');
+    await expect(page).toHaveURL(/\/ar\/$/);
+    expect(await page.evaluate(() => localStorage.getItem('lang'))).toBe('ar');
+});
+
+test('the reciter list shows every reciter the app knows', async ({page}) => {
+    await openApp(page, '/', 'en');
+    await expect(page.locator('#reciters-btn')).toContainText('(45)');
+    await page.locator('#reciters-btn').click();
+    const list = page.locator('reciter-list');
+    await expect(list.locator('li')).toHaveCount(45);
+    await expect(list).toContainText('Mishary');
+    await page.keyboard.press('Escape');
+    await expect(list.locator('dialog')).toBeHidden();
+});
+
+test('the page can be zoomed (no zoom lock)', async ({page}) => {
+    await page.goto('/');
+    const viewport = await page.locator('meta[name=viewport]').getAttribute('content');
+    expect(viewport).not.toMatch(/user-scalable|maximum-scale/);
+});
+
+test('nothing is sent to another server', async ({page}) => {
+    const foreign: string[] = [];
+    page.on('request', r => !r.url().startsWith('http://localhost:4174') && !r.url().startsWith('data:') && !r.url().startsWith('blob:') && foreign.push(r.url()));
+    await openApp(page, '/', 'en');
+    await expect(page.locator('#reciters-btn')).toContainText('(45)');
+    await page.waitForLoadState('networkidle');
+    expect(foreign).toEqual([]);
+});

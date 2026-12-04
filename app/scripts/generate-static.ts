@@ -1,89 +1,72 @@
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
-import {dirname, resolve} from 'node:path'
-import {type Lang, SEO, SITE} from '../src/core/seo'
+// Writes one index.html and one web manifest per language, plus the sitemap, from index.template.html.
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
+import {type Lang, LANGS} from '../src/core/langs';
+import {manifestPath, seo, SITE} from '../src/core/seo';
 
-const root = resolve(process.cwd())
-const templatePath = resolve(root, 'index.template.html')
-const template = readFileSync(templatePath, 'utf-8')
+const root = resolve(process.cwd());
+const template = readFileSync(resolve(root, 'index.template.html'), 'utf-8');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-function ensureDir(filePath: string) {
-    mkdirSync(dirname(filePath), {recursive: true})
+function write(file: string, content: string) {
+    const out = resolve(root, file);
+    mkdirSync(dirname(out), {recursive: true});
+    writeFileSync(out, content, 'utf-8');
 }
 
-function rep(s: string, search: string, replacement: string) {
-    return s.split(search).join(replacement)
-}
-
-function buildHreflang() {
-    return [
-        `<link rel="alternate" hreflang="en" href="${SITE.origin}/" />`,
-        `<link rel="alternate" hreflang="ar" href="${SITE.origin}/ar/" />`,
-        `<link rel="alternate" hreflang="x-default" href="${SITE.origin}/" />`,
-    ].join('\n  ')
-}
+const hreflang = [
+    ...LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE.origin}${seo(l).path}">`),
+    `<link rel="alternate" hreflang="x-default" href="${SITE.origin}/">`,
+].join('\n    ');
 
 function renderIndex(lang: Lang) {
-    const s = SEO[lang]
-    const canon = `${SITE.origin}${s.path}`
-    const ogUrl = canon
-    const manifestHref = lang === 'en' ? '/manifest.webmanifest' : '/manifest.ar.webmanifest'
-
-    let out = template
-    out = rep(out, '__LANG__', s.lang)
-    out = rep(out, '__DIR__', s.dir)
-    out = rep(out, '__TITLE__', s.title)
-    out = rep(out, '__DESC__', s.description)
-    out = rep(out, '__CANON__', canon)
-    out = rep(out, '__HREFLANG__', buildHreflang())
-    out = rep(out, '__OG_URL__', ogUrl)
-    out = rep(out, '__OG_TITLE__', s.ogTitle)
-    out = rep(out, '__OG_DESC__', s.ogDescription)
-    out = rep(out, '__OG_IMAGE__', SITE.ogImage)
-    out = rep(out, '__TW_TITLE__', s.twitterTitle)
-    out = rep(out, '__TW_DESC__', s.twitterDescription)
-    out = rep(out, '__MANIFEST__', manifestHref)
-    return out;
+    const s = seo(lang);
+    const values: Record<string, string> = {
+        __LANG__: s.lang,
+        __DIR__: s.dir,
+        __TITLE__: esc(s.title),
+        __DESC__: esc(s.description),
+        __CANON__: SITE.origin + s.path,
+        __HREFLANG__: hreflang,
+        __OG_URL__: SITE.origin + s.path,
+        __OG_TITLE__: esc(s.shortTitle),
+        __OG_DESC__: esc(s.description),
+        __OG_IMAGE__: SITE.ogImage,
+        __TW_TITLE__: esc(s.shortTitle),
+        __TW_DESC__: esc(s.description),
+        __MANIFEST__: manifestPath(lang),
+    };
+    return Object.entries(values).reduce((out, [k, v]) => out.split(k).join(v), template);
 }
 
 function renderManifest(lang: Lang) {
-    const s = SEO[lang]
+    const s = seo(lang);
     return {
         lang: s.lang,
         dir: s.dir,
-        name: s.manifest.name,
-        short_name: s.manifest.shortName,
-        description: s.manifest.description,
+        name: s.appName,
+        short_name: s.shortName,
+        description: s.description,
         start_url: s.path,
         scope: '/',
         display: 'standalone',
         theme_color: '#0077ff',
         background_color: '#02040a',
         icons: [
-            {src: 'pwa/icon-192x192.png', sizes: '192x192', type: 'image/png'},
-            {src: 'pwa/icon-512x512.png', sizes: '512x512', type: 'image/png'},
-            {src: 'pwa/manifest-icon-512.maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
+            {src: '/pwa/icon-192x192.png', sizes: '192x192', type: 'image/png'},
+            {src: '/pwa/icon-512x512.png', sizes: '512x512', type: 'image/png'},
+            {src: '/pwa/manifest-icon-512.maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
         ],
-    }
+    };
 }
 
-function write() {
-    // EN index
-    const enOut = resolve(root, 'index.html')
-    writeFileSync(enOut, renderIndex('en'), 'utf-8')
-
-    // AR index
-    const arOut = resolve(root, 'ar/index.html')
-    ensureDir(arOut)
-    writeFileSync(arOut, renderIndex('ar'), 'utf-8')
-
-    // manifests into /public
-    const enManifestOut = resolve(root, 'public/manifest.webmanifest')
-    ensureDir(enManifestOut)
-    writeFileSync(enManifestOut, JSON.stringify(renderManifest('en'), null, 2), 'utf-8')
-
-    const arManifestOut = resolve(root, 'public/manifest.ar.webmanifest')
-    writeFileSync(arManifestOut, JSON.stringify(renderManifest('ar'), null, 2), 'utf-8')
+for (const lang of LANGS) {
+    write(lang === 'en' ? 'index.html' : `${lang}/index.html`, renderIndex(lang));
+    write(`public${manifestPath(lang)}`, JSON.stringify(renderManifest(lang), null, 2));
 }
-
-write()
-console.log('✅ Generated index.html, ar/index.html, manifest.webmanifest, manifest.ar.webmanifest')
+write('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${LANGS.map(l => `    <url>\n        <loc>${SITE.origin}${seo(l).path}</loc>\n    </url>`).join('\n')}
+</urlset>
+`);
+console.log(`Generated pages and manifests for: ${LANGS.join(', ')}`);

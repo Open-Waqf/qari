@@ -1,5 +1,5 @@
 import {Capacitor} from '@capacitor/core';
-import {Haptics, ImpactStyle, NotificationType} from '@capacitor/haptics';
+import {Haptics, NotificationType} from '@capacitor/haptics';
 import {App} from '@capacitor/app';
 import {EVENTS} from './events';
 
@@ -47,15 +47,6 @@ export class PlatformService {
         }
     }
 
-    async hapticError() {
-        try {
-            await Haptics.notification({type: NotificationType.Error});
-        } catch {
-            // Distinct double vibration fallback for web
-            if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
-        }
-    }
-
     private dispatchAppState(isActive: boolean) {
         window.dispatchEvent(new CustomEvent(EVENTS.APP_STATE_CHANGE, {
             detail: {isActive}
@@ -68,23 +59,6 @@ export class PlatformService {
         } catch {
             if (navigator.vibrate) navigator.vibrate(50);
         }
-    }
-
-    async hapticLight() {
-        try {
-            await Haptics.impact({style: ImpactStyle.Light});
-        } catch {
-            if (navigator.vibrate) navigator.vibrate(10);
-        }
-    }
-
-    /**
-     * Simplified Permission Check.
-     * We trust getUserMedia to prompt the user.
-     * Pre-checking permissions is flaky on web/iOS and deprecated in Capacitor logic.
-     */
-    async checkMicPermission(): Promise<boolean> {
-        return true;
     }
 }
 

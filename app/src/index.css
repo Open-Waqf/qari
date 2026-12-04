@@ -75,6 +75,9 @@ body {
     margin: 0 auto;
     position: relative;
     padding-bottom: 0;
+    /* the glow behind the ring is wider than a phone screen: without this the page
+       scrolls sideways in right-to-left languages */
+    overflow-x: clip;
 }
 
 /* --- HEADER --- */
@@ -92,10 +95,32 @@ body {
 
 .top-nav {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     margin-bottom: 12px;
     height: 44px;
+}
+
+.lang-select {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+    border-radius: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.lang-select option {
+    background: #0b0f17;
+    color: var(--text-main);
+}
+
+.lang-select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 .text-btn {
@@ -154,7 +179,6 @@ button:focus-visible {
     margin: 4px 0 0;
     font-size: 0.85rem;
     color: var(--text-dim);
-    text-transform: uppercase;
     letter-spacing: 1px;
 }
 
@@ -170,7 +194,7 @@ button:focus-visible {
     align-items: center;
     justify-content: center;
     position: relative;
-    padding: 40px 0; /* Add space around ring */
+    padding: 24px 0; /* Add space around ring */
 }
 
 /* The Stacking Context for Halo + Ring */
@@ -213,6 +237,46 @@ button:focus-visible {
     height: 48px;
     display: flex;
     justify-content: center;
+}
+
+.hint {
+    margin: 12px 24px 0;
+    min-height: 4.5em; /* room for three lines, so the screen does not jump between states */
+    max-width: 360px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.text-btn.wide {
+    width: 100%;
+    margin-top: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.text-btn[hidden] {
+    display: none;
+}
+
+.secondary-btn.tall {
+    margin-top: 0;
+    padding: 18px 32px;
+    border-radius: 30px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text-main);
+}
+
+.version-line {
+    margin: 20px 0 0;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
 }
 
 /* --- FOOTER (Scrollable) --- */
@@ -285,11 +349,6 @@ button:focus-visible {
     }
 }
 
-.version-tag, .score-value {
-    font-variant-numeric: tabular-nums; /* Forces consistent number widths */
-    font-family: 'JetBrains Mono', monospace;
-}
-
 #status-pill {
     transition: background-color 0.4s ease, color 0.4s ease;
     white-space: nowrap;
@@ -297,19 +356,6 @@ button:focus-visible {
     max-width: 90vw;
 }
 
-.version-tag {
-    display: inline-block;
-    font-size: 0.7em;
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-dim);
-    padding: 2px 6px;
-    border-radius: 4px;
-    margin-left: 8px;
-    vertical-align: middle;
-    font-family: 'JetBrains Mono', monospace;
-}
-
-/* --- PWA Update Toast --- */
 /* --- PWA Update Toast --- */
 .pwa-toast {
     position: fixed;
@@ -413,6 +459,10 @@ button:focus-visible {
     font-weight: 700;
 }
 
+[dir="rtl"] .logo-title .accent {
+    margin-inline-start: 0.2em; /* two joined Arabic words read as one wrong word */
+}
+
 [dir="rtl"] .subtitle {
     letter-spacing: 0;
     font-size: 0.9rem;
@@ -422,17 +472,8 @@ button:focus-visible {
     text-align: center;
 }
 
-[dir="rtl"] .version-tag {
-    margin-left: 0;
-    margin-right: 8px;
-}
-
 [dir="rtl"] .logo-title {
     line-height: 1.4; /* Accommodate Arabic diacritics */
-}
-
-[dir="rtl"] .icon-btn svg {
-    transform: scaleX(-1); /* Flips the recalibrate arrow direction for RTL */
 }
 
 [dir="rtl"] .secondary-btn {

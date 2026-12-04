@@ -58,13 +58,13 @@ export class PwaInstallBanner extends LitElement {
 
         return html`
             <div class="install-floating-card">
-                <p>${this.dict.installPrompt ?? 'Install for offline use'}</p>
+                <p>${this.dict.installPrompt}</p>
                 <div class="install-actions">
                     <button class="primary-btn small" @click=${this.onInstall}>
                         ${this.dict.install}
                     </button>
                     <button class="text-btn small" @click=${this.onDismiss}>
-                        ${this.dict.notNow ?? 'Not Now'}
+                        ${this.dict.notNow}
                     </button>
                 </div>
             </div>
