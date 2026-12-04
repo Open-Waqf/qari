@@ -1,5 +1,15 @@
 apply plugin: 'com.android.application'
 
+// Release signing reads android/keystore.properties (git-ignored; the key itself lives in
+// the Cryptomator vault). Without that file, release builds stay unsigned, so a fresh
+// clone, CI and Android Studio all keep working.
+def keystorePropsFile = rootProject.file("keystore.properties")
+def hasSigningConfig = keystorePropsFile.exists()
+def keystoreProps = new Properties()
+if (hasSigningConfig) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
@@ -14,7 +24,7 @@ android {
         applicationId "org.openwaqf.qari"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,14 +32,30 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (hasSigningConfig) {
+                // Tolerate a path wrapped in quotes or padded with spaces.
+                def storePath = (keystoreProps['storeFile'] ?: '').trim().replaceAll(/^"(.*)"$/, '$1')
+                storeFile file(storePath)
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
+        // Test builds install next to the Play Store app: own id and name ("Qari Finder Dev",
+        // see src/debug/res), own data.
         debug {
-            // the test build installs next to the store app and never replaces it
             applicationIdSuffix ".dev"
             versionNameSuffix "-dev"
         }
         release {
-            minifyEnabled true
+            if (hasSigningConfig) signingConfig signingConfigs.release
+            // Not minified: the app is a web view plus two small plugins, and a minified
+            // build was never tested on a phone.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

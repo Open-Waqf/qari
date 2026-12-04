@@ -53,3 +53,8 @@ __pycache__/
 .env
 .venv
 venv/
+
+# Android signing: the key lives in the vault, never in the repository
+*.keystore
+*.jks
+app/android/keystore.properties

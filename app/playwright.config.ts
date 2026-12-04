@@ -3,7 +3,7 @@ import {defineConfig} from '@playwright/test';
 export default defineConfig({
     testDir: 'tests/e2e',
     timeout: 120_000,
-    workers: process.env.CI ? 2 : 4,
+    workers: process.env.CI ? 1 : 4, // more than 4 crashes pages on a 14 GB laptop
     forbidOnly: !!process.env.CI,
     reporter: 'list',
     use: {
