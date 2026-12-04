@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+/**
+ * play-screenshots.mjs: the Google Play pictures, in every language, from the real app.
+ *
+ *   npm run build && npm run play:screenshots            -> ~/Downloads/Apps/qari-release/pictures/
+ *   npm run play:screenshots -- /some/folder
+ *
+ * Writes, for each language (en, ar, fr, es, it):
+ *   screenshots/<lang>-1-home.png, -2-listening.png, -3-found.png, -4-reciters.png   1080 x 2160
+ *   feature-graphic-<lang>.png                                                       1024 x 500
+ * and once: icon-512.png (the store icon).
+ *
+ * The screenshots are the production build (dist/) opened in Chromium at a phone size
+ * (400 x 800 CSS pixels, drawn at 2.7x). Nothing is faked: Chromium plays a real phone recording
+ * of a recitation as the microphone, and the app listens and names the reciter by itself.
+ */
+import {spawn} from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from '@playwright/test';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.resolve(process.argv[2] || path.join(os.homedir(), 'Downloads/Apps/qari-release/pictures'));
+const PORT = 5188;
+const BASE = `http://localhost:${PORT}`;
+const LANGS = ['en', 'ar', 'fr', 'es', 'it'];
+const PHONE = {width: 400, height: 800, scale: 2.7}; // 1080 x 2160, the tallest shape Google Play accepts
+const BANNER = {width: 1024, height: 500};
+const MIC = path.join(ROOT, 'tests/fixtures/phone/near/Alafasy_128kbps.wav');
+
+const BANNER_TEXT = {
+    en: {title: 'Qari Finder', tagline: 'Who is reciting?', sub: 'Free. Offline. Nothing leaves your phone.'},
+    ar: {title: 'قارئ فايندر', tagline: 'من القارئ؟', sub: 'مجاني. بلا إنترنت. لا شيء يغادر هاتفك.'},
+    fr: {title: 'Qari Finder', tagline: 'Qui récite ?', sub: 'Gratuit. Hors ligne. Rien ne quitte votre téléphone.'},
+    es: {title: 'Qari Finder', tagline: '¿Quién recita?', sub: 'Gratis. Sin conexión. Nada sale de tu teléfono.'},
+    it: {title: 'Qari Finder', tagline: 'Chi recita?', sub: 'Gratis. Offline. Niente lascia il tuo telefono.'},
+};
+
+if (!fs.existsSync(path.join(ROOT, 'dist/index.html'))) {
+    console.error('No dist/ folder. Run "npm run build" first.');
+    process.exit(1);
+}
+fs.mkdirSync(path.join(OUT, 'screenshots'), {recursive: true});
+
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {cwd: ROOT, stdio: 'ignore', detached: true});
+const stopServer = () => {
+    try {
+        process.kill(-server.pid);
+    } catch { /* already gone */ }
+};
+process.on('exit', stopServer);
+
+async function waitForServer() {
+    for (let i = 0; i < 60; i++) {
+        try {
+            if ((await fetch(BASE)).ok) return;
+        } catch { /* not up yet */ }
+        await new Promise(r => setTimeout(r, 250));
+    }
+    throw new Error(`The preview server did not start on port ${PORT}`);
+}
+
+async function screenshots(browser, lang) {
+    const context = await browser.newContext({
+        viewport: {width: PHONE.width, height: PHONE.height},
+        deviceScaleFactor: PHONE.scale,
+        permissions: ['microphone'],
+        serviceWorkers: 'block',
+    });
+    const page = await context.newPage();
+    await page.addInitScript(l => {
+        localStorage.setItem('qari_has_onboarded', 'true');
+        localStorage.setItem('lang', l);
+    }, lang);
+    const shot = name => page.screenshot({path: path.join(OUT, 'screenshots', `${lang}-${name}.png`)});
+
+    await page.goto(BASE + (lang === 'en' ? '/' : `/${lang}/`));
+    await page.locator('#listen-btn').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await shot('1-home');
+
+    await page.locator('#listen-btn').click();
+    await page.locator('#stop-btn').waitFor({timeout: 90_000}); // the first listen also loads the voice model
+    await page.waitForTimeout(4500);
+    await shot('2-listening');
+
+    await page.locator('#match-history').waitFor({timeout: 90_000});
+    await page.locator('#listen-btn').waitFor();
+    await page.waitForTimeout(800); // let the result animation settle
+    await shot('3-found');
+
+    await page.locator('#reciters-btn').click();
+    await page.waitForTimeout(600);
+    await shot('4-reciters');
+    await context.close();
+}
+
+async function banner(browser, lang) {
+    const t = BANNER_TEXT[lang];
+    const context = await browser.newContext({viewport: BANNER, deviceScaleFactor: 1, bypassCSP: true, serviceWorkers: 'block'});
+    const page = await context.newPage();
+    await page.addInitScript(l => {
+        localStorage.setItem('qari_has_onboarded', 'true');
+        localStorage.setItem('lang', l);
+    }, lang);
+    // Opened on the app's own page so the banner uses the app's fonts and colours.
+    await page.goto(BASE + (lang === 'en' ? '/' : `/${lang}/`));
+    await page.evaluate(({t, rtl}) => {
+        document.body.innerHTML = `
+            <div class="banner" dir="${rtl ? 'rtl' : 'ltr'}">
+                <div class="glow"></div>
+                <img src="/pwa/icon-512x512.png" alt="">
+                <div class="text"><h1>${t.title}</h1><h2>${t.tagline}</h2><p>${t.sub}</p></div>
+            </div>`;
+        const style = document.createElement('style');
+        style.textContent = `
+            html, body { margin: 0; overflow: hidden; background: var(--bg-dark); }
+            .banner { position: relative; width: 1024px; height: 500px; display: flex; align-items: center; gap: 56px;
+                      padding: 0 80px; box-sizing: border-box; color: var(--text-main); overflow: hidden; }
+            .glow { position: absolute; inset: 0;
+                    background: radial-gradient(circle at 20% 50%, rgba(0, 119, 255, 0.35), transparent 55%),
+                                radial-gradient(circle at 85% 20%, rgba(112, 0, 255, 0.28), transparent 50%); }
+            [dir=rtl] .glow { transform: scaleX(-1); }
+            img { position: relative; width: 240px; height: 240px; border-radius: 54px; box-shadow: 0 20px 60px rgba(0, 119, 255, 0.45); }
+            .text { position: relative; }
+            h1 { margin: 0; font-size: 68px; line-height: 1.1; font-weight: 800; }
+            h2 { margin: 10px 0 0; font-size: 40px; font-weight: 600; color: #7ab8ff; }
+            p { margin: 22px 0 0; font-size: 22px; white-space: nowrap; color: var(--text-dim); }`;
+        document.head.append(style);
+    }, {t, rtl: lang === 'ar'});
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('.banner img').evaluate(img => img.decode());
+    await page.screenshot({path: path.join(OUT, `feature-graphic-${lang}.png`)});
+    await context.close();
+}
+
+try {
+    await waitForServer();
+    const browser = await chromium.launch({
+        args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${MIC}`],
+    });
+    for (const lang of LANGS) {
+        await screenshots(browser, lang);
+        await banner(browser, lang);
+        console.log(`✓ ${lang}`);
+    }
+    await browser.close();
+    fs.copyFileSync(path.join(ROOT, 'public/pwa/icon-512x512.png'), path.join(OUT, 'icon-512.png'));
+    console.log(`Saved in ${OUT}`);
+} finally {
+    stopServer();
+}

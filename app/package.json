@@ -14,6 +14,7 @@
     "test:unit:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "node scripts/check.mjs",
+    "play:screenshots": "node scripts/play-screenshots.mjs",
     "android:run": "node scripts/run-android.mjs",
     "android:live": "node scripts/run-android.mjs --live",
     "android:build": "npm run build && npx cap sync android && cd android && ./gradlew --no-daemon -q assembleDebug assembleRelease",
