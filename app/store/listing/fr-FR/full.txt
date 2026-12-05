@@ -1,0 +1,22 @@
+Qui récite ? Approchez votre téléphone d'une récitation du Coran, touchez Écouter, et en 10 secondes environ Qari Finder vous donne le nom du récitateur.
+
+DES RÉPONSES HONNÊTES
+Qari Finder connaît 47 récitateurs célèbres. Il ne donne un nom que s'il est sûr. Si la voix n'est pas celle d'un récitateur qu'il connaît assez bien, il répond « Pas dans ma liste » au lieu de deviner. La liste complète des récitateurs est dans l'application.
+
+PRIVÉ PAR CONCEPTION
+• Le son est analysé sur votre téléphone. Il ne le quitte jamais.
+• Rien n'est enregistré, rien n'est conservé.
+• Pas de compte, pas de publicité, pas de suivi.
+• Fonctionne sans connexion internet.
+
+SIMPLE
+• Un seul bouton : Écouter.
+• Français, anglais, arabe, espagnol et italien.
+• Gratuit et open source, un don à la communauté.
+
+BON À SAVOIR
+• Il fonctionne mieux près du son (environ 30 cm). De plus loin, il répond plus souvent « Pas dans ma liste ».
+• Il a été testé avec des récitations de studio. Les prières en direct, avec écho et foule, sont plus difficiles.
+• Un récitateur absent de la liste ne peut pas être nommé. D'autres récitateurs seront ajoutés.
+
+Qari Finder est une application Open Waqf : gratuite pour tous, pour toujours.

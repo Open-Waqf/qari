@@ -3,7 +3,7 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 Hold your phone near a Quran recitation. In about 10 seconds Qari Finder tells you who is reciting, if the
-reciter is in its list. If it is not sure, it says "Not in my list" instead of guessing.
+reciter is in its list. If it is not sure, it says "Not sure" or "Not in my list" instead of guessing.
 
 Free, no ads, no account, no server. The sound is analysed on your device and never leaves it.
 
@@ -14,14 +14,17 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
 ## How it works
 
 1. The microphone is opened for 10 seconds, raw (no echo cancelling, noise suppression or gain control).
-2. A speaker-recognition model (WeSpeaker ResNet34-LM, 26 MB, run with ONNX Runtime Web) turns four overlapping
+2. A speaker-recognition model (WeSpeaker ResNet34-LM, 13 MB with its weights stored at half precision, run with
+   ONNX Runtime Web) turns four overlapping
    4-second pieces into voice embeddings: 256 numbers that describe a voice, not the words or the recording.
 3. First the sound itself is checked. If it is too quiet, or steady like room noise or a fan (a voice rises and
    falls many times a second), the app answers "I do not hear a recitation" and names nobody, whatever the score.
    Reason: on a real phone, the noise of a quiet room once scored 0.605 for a reciter.
 4. The mean embedding is compared with the voiceprints of the reciters in the list
    (`app/public/models/voiceprints.json`).
-5. If the best score is 0.60 or more, the app names that reciter. If not, it answers "Not in my list".
+5. The app names the best reciter only if its score is 0.60 or more AND it is at least 0.05 ahead of the second
+   reciter. Otherwise, a best score of 0.50 or more gets "Not sure, move closer and try again" (never a name), and
+   anything lower gets "Not in my list".
 
 Nothing is trained in this repository. Adding a reciter means making a voiceprint from a few minutes of their
 recitation. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -34,15 +37,15 @@ what makes far recordings work.
 
 Measured on 62 real recordings (`app/tests/fixtures/phone`): a laptop loudspeaker playing studio recitations, a
 moto g75 recording with its raw microphone, one room. None of this audio was used to make voiceprints. The list
-had 45 reciters.
+had 47 reciters (December 2026).
 
-| Phone position | Named right | Named wrong | "Not in my list" for a reciter in the list |
-|----------------|-------------|-------------|--------------------------------------------|
-| 30 cm          | 27 of 31    | 0 of 31     | 4 of 31                                    |
-| 2 m            | 23 of 31    | 0 of 31     | 8 of 31                                    |
+| Phone position | Named right | Named wrong | No name for a reciter in the list |
+|----------------|-------------|-------------|-----------------------------------|
+| 30 cm          | 27 of 31    | 0 of 31     | 4 of 31                           |
+| 2 m            | 23 of 31    | 0 of 31     | 8 of 31                           |
 
-When the true reciter is removed from the list first (so the right answer is no name), the app still gave a name
-in 2 of 62 cases.
+Of the 12 listens without a name, 10 answered "Not sure". When the true reciter is removed from the list first (so
+the right answer is no name), the app still gave a name in 1 of 62 cases (2 of 62 before the lead rule).
 
 These numbers are a test in this repository (`app/tests/unit/phone-recordings.test.ts`). The build fails if a
 change makes them worse.
@@ -52,14 +55,20 @@ listens of 10 seconds, from the recordings with at least one minute of held-out 
 
 | Recitation                                  | Named right | Named wrong | Reciter removed from the list, still named |
 |---------------------------------------------|-------------|-------------|--------------------------------------------|
-| Normal pace (Murattal)                      | 90%         | 0.8%        | 3.8%                                       |
-| Slow and melodic (Mujawwad, 2 recordings)   | 52%         | 7.7%        | 38%                                        |
+| Normal pace (Murattal)                      | 90%         | 0%          | 2.0%                                       |
+| Slow and melodic (Mujawwad, 2 recordings)   | 31%         | 1.9%        | 21%                                        |
+
+Measured with 45 reciters, before the 2 newest were added. Before the lead rule it was 90.3% / 0.8% / 3.8% at
+normal pace and 52% / 7.7% / 38% for Mujawwad: the rule gives up a few right names to remove most wrong ones.
+The 0.05 lead was chosen on this same data, so it is a good sign, not a proof on new audio.
 
 Known limits, stated plainly:
 
-- A wrong name is rare but not impossible: about 1 listen in 100 in the larger test.
+- A wrong name is rare but not impossible: none at normal pace in the larger test, about 2 in 100 for Mujawwad.
 - Slow, melodic recitation (Mujawwad) is the weak spot. The voice model was trained on speech, and on long sung
   vowels it hears the style more than the person. The app says so when it answers "Not in my list".
+- The 2 newest reciters (Ibrahim Al-Dosary and Yassin Al-Jazaery, both Warsh) have no real phone recordings in the
+  tests. On their held-out audio through the simulated phone path they were named in every listen.
 - One phone, one room, one loudspeaker. Other phones and rooms are not measured yet.
 - Studio recordings only. Live prayers in a mosque, with echo and a crowd, are not measured.
 - A person imitating a reciter, or a reciter who is not in the list but sounds like one who is, can get a name.

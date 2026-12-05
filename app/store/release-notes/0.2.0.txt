@@ -1,0 +1,15 @@
+<en-GB>
+First release. Hold your phone near a Quran recitation and Qari Finder tells you who is reciting, or says "Not in my list" when it is not sure. 45 reciters, five languages, fully offline.
+</en-GB>
+<ar>
+الإصدار الأول. قرّب هاتفك من تلاوة للقرآن فيخبرك قارئ فايندر من القارئ، أو يقول «ليس في قائمتي» إذا لم يكن متأكداً. 45 قارئاً، خمس لغات، ويعمل بدون إنترنت.
+</ar>
+<es-ES>
+Primera versión. Acerca tu teléfono a una recitación del Corán y Qari Finder te dice quién recita, o responde «No está en mi lista» cuando no está seguro. 45 recitadores, cinco idiomas, sin conexión.
+</es-ES>
+<fr-FR>
+Première version. Approchez votre téléphone d'une récitation du Coran et Qari Finder vous dit qui récite, ou répond « Pas dans ma liste » s'il n'est pas sûr. 45 récitateurs, cinq langues, hors ligne.
+</fr-FR>
+<it-IT>
+Prima versione. Avvicina il telefono a una recitazione del Corano e Qari Finder ti dice chi recita, o risponde «Non è nella mia lista» quando non è sicuro. 45 recitatori, cinque lingue, offline.
+</it-IT>

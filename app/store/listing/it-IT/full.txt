@@ -1,0 +1,22 @@
+Chi sta recitando? Avvicina il telefono a una recitazione del Corano, tocca Ascolta, e in circa 10 secondi Qari Finder ti dice il nome del recitatore.
+
+RISPOSTE ONESTE
+Qari Finder conosce 47 recitatori famosi. Dà un nome solo quando è sicuro. Se la voce non è di un recitatore che conosce abbastanza bene, risponde «Non è nella mia lista» invece di tirare a indovinare. L'elenco completo dei recitatori è nell'app.
+
+PRIVATO PER PROGETTAZIONE
+• Il suono viene analizzato sul tuo telefono. Non lo lascia mai.
+• Nulla viene registrato e nulla viene conservato.
+• Nessun account, nessuna pubblicità, nessun tracciamento.
+• Funziona senza connessione a internet.
+
+SEMPLICE
+• Un solo pulsante: Ascolta.
+• Italiano, inglese, arabo, francese e spagnolo.
+• Gratuito e open source, un dono alla comunità.
+
+BUONO A SAPERSI
+• Funziona meglio vicino al suono (circa 30 cm). Da più lontano risponde più spesso «Non è nella mia lista».
+• È stato provato con recitazioni in studio. Le preghiere dal vivo, con eco e folla, sono più difficili.
+• Un recitatore che non è nella lista non può essere nominato. Altri recitatori saranno aggiunti.
+
+Qari Finder è un'app Open Waqf: gratuita per tutti, per sempre.

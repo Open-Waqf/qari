@@ -35,6 +35,9 @@ Also needed: `ffmpeg` (and `ffplay` for the recording rig).
 
 ## How the numbers were measured
 
+- The lead rule (the best reciter must be 0.05 ahead of the second) was measured in December 2026 on the
+  simulated phone test and the real recordings: wrong names at normal pace 0.8% to 0%, for 0.4% fewer right names.
+  `enroll.py` writes it into the voiceprints file as `lead`; the app and `evaluate.py` apply it.
 - The 0.60 limit was set on clean audio only, with each test reciter removed from the list in turn (the right
   answer is then no name). It was not tuned on the phone recordings.
 - The phone recordings are the final check: 31 clips at 30 cm and 31 at 2 m, moto g75, laptop loudspeaker.
@@ -52,6 +55,9 @@ Both were tested on held-out audio of every source through the simulated phone p
   limit raised to keep false names equal, the gain is about 2 points for three times the waiting.
 - **Several voiceprints per source** (2, 3 or 5 clusters, or every chunk). Never better than one mean per source
   at the same false-name rate, and clearly worse at a strict one.
+- **Shahriar Parhizgar** (everyayah `Parhizgar_48kbps`) was added and removed again in December 2026: named in 0 of
+  42 held-out listens, even on clean audio (his own score median 0.48). A reciter the app can never name should not
+  be in its list.
 - **Mujawwad** stays hard in every variant: the right reciter is ranked first in only about 60% of 10-second
   listens. Pauses are not the cause (1.2% of listens are mostly pause). A model trained on recitation or singing
   would be the real fix.

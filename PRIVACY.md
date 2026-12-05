@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 4 December 2026.
+Last updated: 5 December 2026.
 
 Qari Finder has no server, no account, no ads and no analytics.
 
@@ -34,7 +34,10 @@ technical data of each visit (such as your IP address) and may log it. See the
 We have no access to these logs.
 
 The Android app holds all its files in the app package. It does not have the internet permission, so Android
-itself stops it from sending or receiving anything.
+itself stops it from sending or receiving anything. It also turns off Android backup and phone-to-phone transfer,
+so its settings stay on your phone.
+
+The "Privacy" and "Source code" links at the bottom of the app open this page and the code in your browser.
 
 ## Contact
 

@@ -1,0 +1,45 @@
+<en-GB>
+• 47 reciters: Ibrahim Al-Dosary and Yassin Al-Jazaery (Warsh) are new.
+• Fewer wrong names: a name is given only when one reciter is clearly ahead.
+• New answer "Not sure" when it is close: move nearer and try again.
+• Fits small phones.
+• Smaller first download: 28 MB instead of 41 MB.
+• Clear messages when the download or the microphone fails.
+• Links to the privacy policy and the source code.
+</en-GB>
+<ar>
+• 47 قارئاً: جديد إبراهيم الدوسري وياسين الجزائري (ورش).
+• أخطاء أقل في الأسماء: لا يُذكر اسم إلا إذا تقدّم قارئ واحد بوضوح.
+• جواب جديد «لست متأكداً» عند الاقتراب: اقترب من الصوت وحاول مرة أخرى.
+• يناسب الهواتف الصغيرة.
+• تنزيل أول أصغر: 28 ميغابايت بدلاً من 41.
+• رسائل واضحة عند تعذّر التنزيل أو عند مشكلة في الميكروفون.
+• روابط إلى سياسة الخصوصية والشيفرة المصدرية.
+</ar>
+<es-ES>
+• 47 recitadores: nuevos Ibrahim Al-Dosary y Yassin Al-Jazaery (Warsh).
+• Menos nombres equivocados: solo da un nombre si un recitador destaca claramente.
+• Nueva respuesta «No estoy seguro» cuando está cerca: acércate y vuelve a intentarlo.
+• Se adapta a teléfonos pequeños.
+• Primera descarga más pequeña: 28 MB en lugar de 41.
+• Mensajes claros si falla la descarga o el micrófono.
+• Enlaces a la política de privacidad y al código fuente.
+</es-ES>
+<fr-FR>
+• 47 récitateurs : nouveaux Ibrahim Al-Dosary et Yassin Al-Jazaery (Warsh).
+• Moins de noms erronés : un nom n'est donné que si un récitateur se détache nettement.
+• Nouvelle réponse « Pas sûr » quand c'est proche : rapprochez-vous et réessayez.
+• S'adapte aux petits téléphones.
+• Premier téléchargement plus léger : 28 Mo au lieu de 41.
+• Messages clairs si le téléchargement ou le microphone échoue.
+• Liens vers la politique de confidentialité et le code source.
+</fr-FR>
+<it-IT>
+• 47 recitatori: nuovi Ibrahim Al-Dosary e Yassin Al-Jazaery (Warsh).
+• Meno nomi sbagliati: un nome solo se un recitatore è chiaramente davanti.
+• Nuova risposta «Non sono sicuro» quando è vicino: avvicinati e riprova.
+• Si adatta ai telefoni piccoli.
+• Primo download più leggero: 28 MB invece di 41.
+• Messaggi chiari se il download o il microfono non funzionano.
+• Link all'informativa sulla privacy e al codice sorgente.
+</it-IT>
