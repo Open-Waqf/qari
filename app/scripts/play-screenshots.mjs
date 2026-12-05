@@ -4,6 +4,8 @@
  *
  *   npm run build && npm run play:screenshots            -> ~/Downloads/Apps/qari-release/pictures/
  *   npm run play:screenshots -- /some/folder
+ *   npm run play:screenshots -- --og                     -> the link preview pictures in public/
+ *                                                           (og-image.jpg for English, og-image-<lang>.jpg)
  *
  * Writes, for each language (en, ar, fr, es, it):
  *   screenshots/<lang>-1-home.png, -2-listening.png, -3-found.png, -4-reciters.png   1080 x 2160
@@ -22,12 +24,14 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from '@playwright/test';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.resolve(process.argv[2] || path.join(os.homedir(), 'Downloads/Apps/qari-release/pictures'));
+const OG = process.argv.includes('--og');
+const OUT = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(os.homedir(), 'Downloads/Apps/qari-release/pictures'));
 const PORT = 5188;
 const BASE = `http://localhost:${PORT}`;
 const LANGS = ['en', 'ar', 'fr', 'es', 'it'];
 const PHONE = {width: 400, height: 800, scale: 2.7}; // 1080 x 2160, the tallest shape Google Play accepts
 const BANNER = {width: 1024, height: 500};
+const OG_SIZE = {width: 1200, height: 630}; // what link previews (WhatsApp, X, Facebook) expect
 const MIC = path.join(ROOT, 'tests/fixtures/phone/near/Alafasy_128kbps.wav');
 
 const BANNER_TEXT = {
@@ -42,7 +46,7 @@ if (!fs.existsSync(path.join(ROOT, 'dist/index.html'))) {
     console.error('No dist/ folder. Run "npm run build" first.');
     process.exit(1);
 }
-fs.mkdirSync(path.join(OUT, 'screenshots'), {recursive: true});
+if (!OG) fs.mkdirSync(path.join(OUT, 'screenshots'), {recursive: true});
 
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {cwd: ROOT, stdio: 'ignore', detached: true});
 const stopServer = () => {
@@ -97,9 +101,9 @@ async function screenshots(browser, lang) {
     await context.close();
 }
 
-async function banner(browser, lang) {
+async function banner(browser, lang, size = BANNER, file = path.join(OUT, `feature-graphic-${lang}.png`)) {
     const t = BANNER_TEXT[lang];
-    const context = await browser.newContext({viewport: BANNER, deviceScaleFactor: 1, bypassCSP: true, serviceWorkers: 'block'});
+    const context = await browser.newContext({viewport: size, deviceScaleFactor: 1, bypassCSP: true, serviceWorkers: 'block'});
     const page = await context.newPage();
     await page.addInitScript(l => {
         localStorage.setItem('qari_has_onboarded', 'true');
@@ -117,7 +121,7 @@ async function banner(browser, lang) {
         const style = document.createElement('style');
         style.textContent = `
             html, body { margin: 0; overflow: hidden; background: var(--bg-dark); }
-            .banner { position: relative; width: 1024px; height: 500px; display: flex; align-items: center; gap: 56px;
+            .banner { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; gap: 56px;
                       padding: 0 80px; box-sizing: border-box; color: var(--text-main); overflow: hidden; }
             .glow { position: absolute; inset: 0;
                     background: radial-gradient(circle at 20% 50%, rgba(0, 119, 255, 0.35), transparent 55%),
@@ -132,7 +136,7 @@ async function banner(browser, lang) {
     }, {t, rtl: lang === 'ar'});
     await page.evaluate(() => document.fonts.ready);
     await page.locator('.banner img').evaluate(img => img.decode());
-    await page.screenshot({path: path.join(OUT, `feature-graphic-${lang}.png`)});
+    await page.screenshot(file.endsWith('.jpg') ? {path: file, type: 'jpeg', quality: 88} : {path: file});
     await context.close();
 }
 
@@ -142,13 +146,21 @@ try {
         args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${MIC}`],
     });
     for (const lang of LANGS) {
-        await screenshots(browser, lang);
-        await banner(browser, lang);
+        if (OG) {
+            await banner(browser, lang, OG_SIZE, path.join(ROOT, 'public', lang === 'en' ? 'og-image.jpg' : `og-image-${lang}.jpg`));
+        } else {
+            await screenshots(browser, lang);
+            await banner(browser, lang);
+        }
         console.log(`✓ ${lang}`);
     }
     await browser.close();
-    fs.copyFileSync(path.join(ROOT, 'public/pwa/icon-512x512.png'), path.join(OUT, 'icon-512.png'));
-    console.log(`Saved in ${OUT}`);
+    if (OG) {
+        console.log('Saved in public/. Run "npm run build" again so the site gets them.');
+    } else {
+        fs.copyFileSync(path.join(ROOT, 'public/pwa/icon-512x512.png'), path.join(OUT, 'icon-512.png'));
+        console.log(`Saved in ${OUT}`);
+    }
 } finally {
     stopServer();
 }

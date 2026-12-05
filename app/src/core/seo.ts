@@ -2,8 +2,10 @@ import {type Lang, langDir, langPath} from './langs';
 
 export const SITE = {
     origin: 'https://qari.open-waqf.org',
-    ogImage: 'https://qari.open-waqf.org/og-image.jpg',
 } as const;
+
+/** The link preview picture, in the page's language (made by `npm run play:screenshots -- --og`). */
+export const ogImage = (lang: Lang) => `${SITE.origin}/${lang === 'en' ? 'og-image.jpg' : `og-image-${lang}.jpg`}`;
 
 interface SeoText {
     title: string;

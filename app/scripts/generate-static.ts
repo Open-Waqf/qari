@@ -2,7 +2,7 @@
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {type Lang, LANGS} from '../src/core/langs';
-import {manifestPath, seo, SITE} from '../src/core/seo';
+import {manifestPath, ogImage, seo, SITE} from '../src/core/seo';
 
 const root = resolve(process.cwd());
 const template = readFileSync(resolve(root, 'index.template.html'), 'utf-8');
@@ -31,7 +31,7 @@ function renderIndex(lang: Lang) {
         __OG_URL__: SITE.origin + s.path,
         __OG_TITLE__: esc(s.shortTitle),
         __OG_DESC__: esc(s.description),
-        __OG_IMAGE__: SITE.ogImage,
+        __OG_IMAGE__: ogImage(lang),
         __TW_TITLE__: esc(s.shortTitle),
         __TW_DESC__: esc(s.description),
         __MANIFEST__: manifestPath(lang),
