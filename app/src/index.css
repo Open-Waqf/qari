@@ -38,6 +38,7 @@
 
 /* 2. Variables */
 :root {
+    --ring-size: 240px;
     --bg-dark: #02040a;
     --accent: #0077ff;
     --accent-glow: rgba(0, 119, 255, 0.4);
@@ -200,8 +201,8 @@ button:focus-visible {
 /* The Stacking Context for Halo + Ring */
 .orb-container {
     position: relative;
-    width: 260px;
-    height: 260px;
+    width: calc(var(--ring-size) + 20px);
+    height: calc(var(--ring-size) + 20px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -486,4 +487,44 @@ button:focus-visible {
 
 [dir="rtl"] .install-actions {
     flex-direction: row-reverse;
+}
+.version-line a {
+    color: inherit;
+    text-underline-offset: 3px;
+}
+
+/* --- SHORTER SCREENS ---
+   Measured: the layout needs about 850 px of height. On shorter phones the Listen button was cut off
+   (by 41 to 113 px at 640 to 667 px high). Everything shrinks a little so the button stays visible. */
+@media (max-height: 800px) {
+    :root { --ring-size: 200px; }
+    .app-header { padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 6px; }
+    .top-nav { margin-bottom: 4px; }
+    .logo-title { font-size: 1.9rem; }
+    .stage { padding: 8px 0; }
+    .pill-container { margin-top: 16px; }
+    .hint { margin-top: 8px; font-size: 0.9rem; line-height: 1.4; min-height: 4.2em; }
+    .app-footer { padding-top: 8px; }
+    .text-btn.wide { margin-top: 4px; }
+    .version-line { margin-top: 8px; }
+}
+
+@media (max-height: 680px) {
+    :root { --ring-size: 160px; }
+    .top-nav { height: 40px; }
+    .lang-select { min-height: 40px; }
+    .logo-title { font-size: 1.6rem; }
+    [dir="rtl"] .logo-title { line-height: 1.25; }
+    .subtitle { margin-top: 0; }
+    .stage { padding: 4px 0; }
+    .pill-container { margin-top: 10px; height: 40px; }
+    .hint { margin-top: 4px; font-size: 0.85rem; line-height: 1.35; min-height: 4em; }
+    .primary-btn, .secondary-btn.tall { padding: 15px 28px; }
+    .version-line { margin-top: 4px; }
+}
+
+@media (max-height: 600px) {
+    :root { --ring-size: 140px; }
+    .subtitle { display: none; }
+    .pill-container { margin-top: 8px; height: 36px; }
 }

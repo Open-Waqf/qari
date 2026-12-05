@@ -15,8 +15,8 @@ export class ListenRing extends LitElement {
         :host {
             display: block;
             position: relative;
-            width: 240px;
-            height: 240px;
+            width: var(--ring-size, 240px);
+            height: var(--ring-size, 240px);
         }
 
         svg {
@@ -79,15 +79,16 @@ export class ListenRing extends LitElement {
 
         .heading {
             color: #fff;
-            font-size: 1.25rem;
+            /* follows the ring size, so a long answer still fits inside a small ring */
+            font-size: clamp(0.85rem, calc(var(--ring-size, 240px) / 12), 1.25rem);
             font-weight: 700;
-            line-height: 1.3;
+            line-height: 1.25;
             overflow-wrap: anywhere;
-            max-width: 180px;
+            max-width: calc(var(--ring-size, 240px) * 0.75);
         }
 
         .match .heading {
-            font-size: 1.4rem;
+            font-size: clamp(0.95rem, calc(var(--ring-size, 240px) / 10.5), 1.4rem);
         }
 
         .idle .heading, .busy .heading, .listening .heading {
