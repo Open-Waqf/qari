@@ -34,6 +34,28 @@ describe('Voiceprints.decide', () => {
         expect(d.match).toBeNull();
         expect(d.ranked[0].reciter.id).toBe('a');
     });
+    it('gives no name when two reciters score about the same, even above the threshold (lead rule)', () => {
+        const d = vp.decide(Float32Array.of(Math.SQRT1_2, Math.SQRT1_2, 0));
+        expect(d.ranked[0].score).toBeGreaterThan(0.6);
+        expect(d.match).toBeNull();
+        expect(d.unsure).toBe(true);
+    });
+    it('names a reciter that is clearly ahead of the second', () => {
+        const d = vp.decide(Float32Array.of(0.8, 0.6, 0));
+        expect(d.ranked[0].score - d.ranked[1].score).toBeGreaterThanOrEqual(0.05);
+        expect(d.match?.id).toBe('a');
+        expect(d.unsure).toBe(false);
+    });
+    it('a near miss is "unsure", never with a name', () => {
+        const d = new Voiceprints(file(0.8)).decide(Float32Array.of(0, 0, 1));
+        expect(d.match).toBeNull();
+        expect(d.unsure).toBe(true);
+    });
+    it('a far miss is not "unsure"', () => {
+        const d = vp.decide(Float32Array.of(1, 0, 0), 'a');
+        expect(d.match).toBeNull();
+        expect(d.unsure).toBe(false);
+    });
     it('can leave a reciter out', () => {
         expect(vp.decide(Float32Array.of(1, 0, 0), 'a').match).toBeNull();
     });

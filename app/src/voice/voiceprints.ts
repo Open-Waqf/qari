@@ -10,6 +10,8 @@ export interface VoiceprintFile {
     model: string;
     dim: number;
     threshold: number;
+    /** Optional: how far the best reciter must be ahead of the second (default DEFAULT_LEAD). */
+    lead?: number;
     reciters: Reciter[];
     prints: { r: number; src: string; phone: boolean }[];
     data: string; // base64 of float32 little-endian [prints x dim], each row unit length
@@ -20,9 +22,20 @@ export interface Candidate {
     score: number;
 }
 
+/**
+ * The best reciter must also be this far ahead of the second one. Measured on 2026-12-04: at normal pace it
+ * took wrong names from 0.8% to 0% and "removed reciter still named" from 3.8% to 2.0%, for 0.4% fewer
+ * right names (simulated phone test, 710 listens); 62 real phone recordings: right 50 -> 50, removed-named 2 -> 1.
+ */
+export const DEFAULT_LEAD = 0.05;
+/** Under the threshold but at least this: a near miss, answered "not sure" instead of "not in my list". */
+export const UNSURE_FLOOR = 0.5;
+
 export interface Decision {
-    /** The named reciter, or null when the best score is under the threshold ("not in my list"). */
+    /** The named reciter, or null when the best score is under the threshold or not far enough ahead of the second. */
     match: Reciter | null;
+    /** No name, but close: the best score is at least UNSURE_FLOOR. Never comes with a name. */
+    unsure: boolean;
     /** Best candidates, best first, whatever the threshold says. */
     ranked: Candidate[];
 }
@@ -30,6 +43,7 @@ export interface Decision {
 export class Voiceprints {
     readonly reciters: Reciter[];
     readonly threshold: number;
+    readonly lead: number;
     readonly dim: number;
     private readonly owner: Int32Array;
     private readonly data: Float32Array;
@@ -43,6 +57,7 @@ export class Voiceprints {
         if (this.data.length !== file.prints.length * file.dim) throw new Error('Voiceprints file is damaged');
         this.reciters = file.reciters;
         this.threshold = file.threshold;
+        this.lead = file.lead ?? DEFAULT_LEAD;
         this.dim = file.dim;
         this.owner = Int32Array.from(file.prints, p => p.r);
     }
@@ -61,7 +76,10 @@ export class Voiceprints {
             .filter(c => c.reciter.id !== exclude)
             .sort((a, b) => b.score - a.score)
             .slice(0, 3);
-        return {match: ranked.length && ranked[0].score >= this.threshold ? ranked[0].reciter : null, ranked};
+        const top = ranked[0]?.score ?? -2;
+        const ahead = ranked.length < 2 || top - ranked[1].score >= this.lead;
+        const match = ranked.length && top >= this.threshold && ahead ? ranked[0].reciter : null;
+        return {match, unsure: !match && top >= UNSURE_FLOOR, ranked};
     }
 }
 

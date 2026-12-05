@@ -13,6 +13,7 @@ from qari_voice import (PhonePath, VOICEPRINTS_PATH, VoiceModel, load, reciters,
                         spaced_chunks, unit_mean)
 
 THRESHOLD = 0.60          # fixed on clean audio of reciters outside the list; see README "How the numbers were measured"
+LEAD = 0.05               # the best must be this far ahead of the second (measured December 2026, see README)
 CHUNK_S, PER_FILE, PER_SOURCE = 3.0, 12, 90
 
 model, phone = VoiceModel(), PhonePath()
@@ -33,7 +34,7 @@ for i, r in enumerate(rs):
             prints.append({"r": i, "src": source_name(s), "phone": is_phone})
         print(f"{r['id']:26s} {source_name(s):52s} {len(chunks)} chunks", flush=True)
 data = np.stack(vectors).astype("<f4")
-out = {"version": 1, "model": "wespeaker-voxceleb-resnet34-LM", "dim": int(data.shape[1]), "threshold": THRESHOLD,
+out = {"version": 1, "model": "wespeaker-voxceleb-resnet34-LM", "dim": int(data.shape[1]), "threshold": THRESHOLD, "lead": LEAD,
        "reciters": [{"id": r["id"], "en": r["en"], "ar": r["ar"]} for r in rs], "prints": prints,
        "data": base64.b64encode(data.tobytes()).decode()}
 json.dump(out, open(VOICEPRINTS_PATH, "w", encoding="utf-8"), ensure_ascii=False)

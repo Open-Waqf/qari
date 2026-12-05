@@ -21,6 +21,8 @@ const en = {
     notInListHint: 'I only give a name when I am sure. This voice does not match a reciter I know well enough. Slow, melodic recitation (Mujawwad) is harder for me.',
     noVoice: 'I do not hear a recitation',
     noVoiceHint: 'Move closer to the sound and try again.',
+    unsure: 'Not sure',
+    unsureHint: 'Move closer to the sound and try again. If it still fails, this reciter may not be in my list.',
     secondsLeft: 'seconds left',
 
     historyTitle: 'Found this session',
@@ -35,6 +37,10 @@ const en = {
 
     micDenied: 'Microphone access was refused',
     errorGeneric: 'Something went wrong. Try again.',
+    downloadFailed: 'Download failed',
+    downloadFailedHint: 'The voice model is downloaded once. Connect to the internet and try again. After that the app works offline.',
+    noAudio: 'No sound from the microphone',
+    noAudioHint: 'Close other apps that use the microphone and try again.',
 
     install: 'Install app',
     installPrompt: 'Install Qari Finder to use it offline.',
@@ -42,6 +48,8 @@ const en = {
     newUpdate: 'A new version is available.',
     refresh: 'Update',
     dismiss: 'Later',
+    privacy: 'Privacy',
+    source: 'Source code',
 };
 
 export type Dict = typeof en;
@@ -68,6 +76,8 @@ export const translations: Record<Lang, Dict> = {
         notInListHint: 'لا أذكر اسماً إلا إذا كنت متأكداً. هذا الصوت لا يطابق قارئاً أعرفه بما يكفي. التلاوة المجوّدة البطيئة أصعب عليّ.',
         noVoice: 'لا أسمع تلاوة',
         noVoiceHint: 'اقترب من مصدر الصوت وحاول مرة أخرى.',
+        unsure: 'لست متأكداً',
+        unsureHint: 'اقترب من مصدر الصوت وحاول مرة أخرى. إن لم ينجح ذلك، فقد لا يكون هذا القارئ في قائمتي.',
         secondsLeft: 'ثوانٍ متبقية',
 
         historyTitle: 'تم التعرف عليهم في هذه الجلسة',
@@ -82,6 +92,10 @@ export const translations: Record<Lang, Dict> = {
 
         micDenied: 'تم رفض الوصول إلى الميكروفون',
         errorGeneric: 'حدث خطأ. حاول مرة أخرى.',
+        downloadFailed: 'تعذّر التنزيل',
+        downloadFailedHint: 'يُنزَّل نموذج الصوت مرة واحدة. اتصل بالإنترنت وحاول مرة أخرى. بعد ذلك يعمل التطبيق بدون إنترنت.',
+        noAudio: 'لا يصل صوت من الميكروفون',
+        noAudioHint: 'أغلق التطبيقات الأخرى التي تستخدم الميكروفون وحاول مرة أخرى.',
 
         install: 'تثبيت التطبيق',
         installPrompt: 'ثبّت قارئ فايندر لاستخدامه بدون إنترنت.',
@@ -89,6 +103,8 @@ export const translations: Record<Lang, Dict> = {
         newUpdate: 'يوجد إصدار جديد.',
         refresh: 'تحديث',
         dismiss: 'لاحقاً',
+        privacy: 'الخصوصية',
+        source: 'الشيفرة المصدرية',
     },
     fr: {
         appTitle: 'Qari',
@@ -110,6 +126,8 @@ export const translations: Record<Lang, Dict> = {
         notInListHint: 'Je ne donne un nom que si je suis sûr. Cette voix ne correspond pas assez à un récitateur que je connais. La récitation lente et mélodique (Mujawwad) est plus difficile pour moi.',
         noVoice: 'Je n\'entends pas de récitation',
         noVoiceHint: 'Rapprochez-vous du son et réessayez.',
+        unsure: 'Pas sûr',
+        unsureHint: 'Rapprochez-vous du son et réessayez. Si cela échoue encore, ce récitateur n\'est peut-être pas dans ma liste.',
         secondsLeft: 'secondes restantes',
 
         historyTitle: 'Trouvés pendant cette session',
@@ -124,6 +142,10 @@ export const translations: Record<Lang, Dict> = {
 
         micDenied: 'L\'accès au microphone a été refusé',
         errorGeneric: 'Une erreur est survenue. Réessayez.',
+        downloadFailed: 'Échec du téléchargement',
+        downloadFailedHint: 'Le modèle vocal se télécharge une seule fois. Connectez-vous à Internet et réessayez. Ensuite, l\'application fonctionne hors ligne.',
+        noAudio: 'Aucun son du microphone',
+        noAudioHint: 'Fermez les autres applications qui utilisent le microphone et réessayez.',
 
         install: 'Installer l\'application',
         installPrompt: 'Installez Qari Finder pour l\'utiliser hors ligne.',
@@ -131,6 +153,8 @@ export const translations: Record<Lang, Dict> = {
         newUpdate: 'Une nouvelle version est disponible.',
         refresh: 'Mettre à jour',
         dismiss: 'Plus tard',
+        privacy: 'Confidentialité',
+        source: 'Code source',
     },
     es: {
         appTitle: 'Qari',
@@ -152,6 +176,8 @@ export const translations: Record<Lang, Dict> = {
         notInListHint: 'Solo doy un nombre cuando estoy seguro. Esta voz no coincide lo suficiente con un recitador que conozco. La recitación lenta y melódica (Mujawwad) me resulta más difícil.',
         noVoice: 'No oigo ninguna recitación',
         noVoiceHint: 'Acércate al sonido e inténtalo de nuevo.',
+        unsure: 'No estoy seguro',
+        unsureHint: 'Acércate al sonido e inténtalo de nuevo. Si sigue sin funcionar, puede que este recitador no esté en mi lista.',
         secondsLeft: 'segundos restantes',
 
         historyTitle: 'Encontrados en esta sesión',
@@ -166,6 +192,10 @@ export const translations: Record<Lang, Dict> = {
 
         micDenied: 'Se rechazó el acceso al micrófono',
         errorGeneric: 'Algo salió mal. Inténtalo de nuevo.',
+        downloadFailed: 'Error de descarga',
+        downloadFailedHint: 'El modelo de voz se descarga una sola vez. Conéctate a internet e inténtalo de nuevo. Después, la app funciona sin conexión.',
+        noAudio: 'El micrófono no envía sonido',
+        noAudioHint: 'Cierra las otras apps que usan el micrófono e inténtalo de nuevo.',
 
         install: 'Instalar la aplicación',
         installPrompt: 'Instala Qari Finder para usarlo sin conexión.',
@@ -173,6 +203,8 @@ export const translations: Record<Lang, Dict> = {
         newUpdate: 'Hay una nueva versión disponible.',
         refresh: 'Actualizar',
         dismiss: 'Más tarde',
+        privacy: 'Privacidad',
+        source: 'Código fuente',
     },
     it: {
         appTitle: 'Qari',
@@ -194,6 +226,8 @@ export const translations: Record<Lang, Dict> = {
         notInListHint: 'Do un nome solo quando sono sicuro. Questa voce non corrisponde abbastanza a un recitatore che conosco. La recitazione lenta e melodica (Mujawwad) è più difficile per me.',
         noVoice: 'Non sento nessuna recitazione',
         noVoiceHint: 'Avvicinati al suono e riprova.',
+        unsure: 'Non sono sicuro',
+        unsureHint: 'Avvicinati al suono e riprova. Se ancora non funziona, forse questo recitatore non è nella mia lista.',
         secondsLeft: 'secondi rimanenti',
 
         historyTitle: 'Trovati in questa sessione',
@@ -208,6 +242,10 @@ export const translations: Record<Lang, Dict> = {
 
         micDenied: 'Accesso al microfono negato',
         errorGeneric: 'Qualcosa è andato storto. Riprova.',
+        downloadFailed: 'Download non riuscito',
+        downloadFailedHint: 'Il modello vocale si scarica una sola volta. Connettiti a internet e riprova. Dopo, l\'app funziona offline.',
+        noAudio: 'Nessun suono dal microfono',
+        noAudioHint: 'Chiudi le altre app che usano il microfono e riprova.',
 
         install: 'Installa l\'app',
         installPrompt: 'Installa Qari Finder per usarlo offline.',
@@ -215,6 +253,8 @@ export const translations: Record<Lang, Dict> = {
         newUpdate: 'È disponibile una nuova versione.',
         refresh: 'Aggiorna',
         dismiss: 'Più tardi',
+        privacy: 'Privacy',
+        source: 'Codice sorgente',
     },
 };
 

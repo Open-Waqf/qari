@@ -49,6 +49,6 @@ describe('phone recordings, 45 reciters, 10 s listen', () => {
     });
     it('names the right reciter at 30 cm (measured 27/31)', () => expect(tally.near.right).toBeGreaterThanOrEqual(26));
     it('names the right reciter at 2 m (measured 23/31)', () => expect(tally.far.right).toBeGreaterThanOrEqual(22));
-    it('rarely names someone when the reciter is not in the list (measured 2/62)', () =>
-        expect(tally.near.removedNamed + tally.far.removedNamed).toBeLessThanOrEqual(3));
+    it('rarely names someone when the reciter is not in the list (measured 1/62 with the lead rule, 2/62 without)', () =>
+        expect(tally.near.removedNamed + tally.far.removedNamed).toBeLessThanOrEqual(2));
 });

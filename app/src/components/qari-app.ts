@@ -6,7 +6,7 @@ import {i18n} from '../core/i18n';
 import {type Lang, LANG_NAMES, LANGS} from '../core/langs';
 import {platform} from '../core/platform-service';
 import {DEFAULT_LISTEN} from '../voice/listen-session';
-import {ListenCancelled, voiceEngine} from '../voice/voice-engine';
+import {DownloadFailed, ListenCancelled, NoAudio, voiceEngine} from '../voice/voice-engine';
 import type {Reciter} from '../voice/voiceprints';
 
 import './visualizer/halo-visualizer';
@@ -20,9 +20,17 @@ import type {RingMode} from './ui/listen-ring';
 import type {ReciterList} from './ui/reciter-list';
 import type {StatusState} from './ui/status-pill';
 
-type Phase = 'idle' | 'loading' | 'listening' | 'thinking' | 'match' | 'nomatch' | 'quiet' | 'error';
+type Phase = 'idle' | 'loading' | 'listening' | 'thinking' | 'match' | 'unsure' | 'nomatch' | 'quiet' | 'error';
 
 const ONBOARDED_KEY = 'qari_has_onboarded';
+const SOURCE_URL = 'https://github.com/Open-Waqf/qari';
+const PRIVACY_URL = `${SOURCE_URL}/blob/develop/PRIVACY.md`;
+
+/** True when the browser says the connection is mobile data, slow, or in data-saver mode. */
+export function meteredConnection(): boolean {
+    const c = (navigator as Navigator & { connection?: { saveData?: boolean; type?: string; effectiveType?: string } }).connection;
+    return !!c && (c.saveData === true || c.type === 'cellular' || /(^|-)(2g|3g)$/.test(c.effectiveType ?? ''));
+}
 
 @customElement('qari-app')
 export class QariApp extends LitElement {
@@ -33,6 +41,7 @@ export class QariApp extends LitElement {
     @state() private found: Reciter[] = [];
     @state() private reciters: Reciter[] = [];
     @state() private errorMsg = '';
+    @state() private errorHint = '';
     /** 0..1 while the voice model is downloaded for the first time, else null. */
     @state() private download: number | null = null;
     @state() private showOnboard = !localStorage.getItem(ONBOARDED_KEY);
@@ -53,8 +62,9 @@ export class QariApp extends LitElement {
         window.addEventListener(EVENTS.APP_STATE_CHANGE, this.onAppState);
         voiceEngine.onDownload = f => this.download = f;
         void voiceEngine.loadReciters().then(r => this.reciters = r).catch(() => undefined);
-        // Fetch the model in the background once the page is shown, so the first listen starts at once
-        setTimeout(() => void voiceEngine.load().catch(() => undefined), 300);
+        // Fetch the model in the background once the page is shown, so the first listen starts at once.
+        // Not on mobile data or with data saver: the model (28 MB) is then fetched only when the user presses Listen.
+        if (!platform.isWeb || !meteredConnection()) setTimeout(() => void voiceEngine.load().catch(() => undefined), 300);
     }
 
     disconnectedCallback() {
@@ -81,6 +91,7 @@ export class QariApp extends LitElement {
         if (this.busy) return;
         const run = ++this.run;
         this.errorMsg = '';
+        this.errorHint = '';
         this.match = null;
         this.progress = 0;
         this.phase = voiceEngine.ready ? 'listening' : 'loading';
@@ -98,7 +109,7 @@ export class QariApp extends LitElement {
                 this.phase = 'match';
                 void platform.hapticSuccess();
             } else {
-                this.phase = result.noVoice ? 'quiet' : 'nomatch';
+                this.phase = result.noVoice ? 'quiet' : result.unsure ? 'unsure' : 'nomatch';
             }
         } catch (err) {
             if (run !== this.run) return;
@@ -106,8 +117,12 @@ export class QariApp extends LitElement {
                 this.phase = 'idle';
                 return;
             }
-            const name = (err as { name?: string })?.name;
-            this.errorMsg = name === 'NotAllowedError' || name === 'SecurityError' ? this.t.micDenied : this.t.errorGeneric;
+            const t = this.t, name = (err as { name?: string })?.name;
+            if (name === 'NotAllowedError' || name === 'SecurityError') [this.errorMsg, this.errorHint] = [t.micDenied, ''];
+            else if (err instanceof DownloadFailed) [this.errorMsg, this.errorHint] = [t.downloadFailed, t.downloadFailedHint];
+            else if (err instanceof NoAudio || name === 'NotFoundError' || name === 'NotReadableError') [this.errorMsg, this.errorHint] = [t.noAudio, t.noAudioHint];
+            else [this.errorMsg, this.errorHint] = [t.errorGeneric, ''];
+            this.download = null;
             this.phase = 'error';
         }
     };
@@ -144,12 +159,14 @@ export class QariApp extends LitElement {
                 return {ring: 'busy', heading: t.thinking, detail: '', pill: 'listening', pillText: t.thinking, hint: ''};
             case 'match':
                 return {ring: 'match', heading: this.match ? this.nameOf(this.match) : '', detail: '', pill: 'match', pillText: t.matchFound, hint: ''};
+            case 'unsure':
+                return {ring: 'miss', heading: t.unsure, detail: '', pill: 'idle', pillText: t.unsure, hint: t.unsureHint};
             case 'nomatch':
                 return {ring: 'miss', heading: t.notInList, detail: '', pill: 'idle', pillText: t.notInList, hint: t.notInListHint};
             case 'quiet':
                 return {ring: 'miss', heading: t.noVoice, detail: '', pill: 'quiet', pillText: t.noVoice, hint: t.noVoiceHint};
             case 'error':
-                return {ring: 'miss', heading: this.errorMsg, detail: '', pill: 'quiet', pillText: this.errorMsg, hint: ''};
+                return {ring: 'miss', heading: this.errorMsg, detail: '', pill: 'quiet', pillText: this.errorMsg, hint: this.errorHint};
             default:
                 return {ring: 'idle', heading: t.ready, detail: '', pill: 'idle', pillText: t.ready, hint: t.holdNear};
         }
@@ -216,7 +233,11 @@ export class QariApp extends LitElement {
                     <match-history id="match-history" ?hidden=${!this.found.length}
                                    .heading=${t.historyTitle} .names=${this.found.map(this.nameOf)}></match-history>
 
-                    <p class="version-line">v${__APP_VERSION__}</p>
+                    <p class="version-line">
+                        v${__APP_VERSION__} ·
+                        <a id="privacy-link" href=${PRIVACY_URL} target="_blank" rel="noopener">${t.privacy}</a> ·
+                        <a id="source-link" href=${SOURCE_URL} target="_blank" rel="noopener">${t.source}</a>
+                    </p>
                     <pwa-install-banner .dict=${t}></pwa-install-banner>
                 </footer>
             </div>

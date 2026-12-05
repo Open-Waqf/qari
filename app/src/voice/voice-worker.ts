@@ -8,6 +8,8 @@ ort.env.wasm.numThreads = 1; // threads need special server headers; one thread 
 
 const CACHE_PREFIX = 'qari-voice-';
 const CACHE_NAME = CACHE_PREFIX + __ASSET_VERSION__;
+/** Start of the error message of a failed download (read by voice-engine.ts). */
+const DOWNLOAD_ERROR = 'DOWNLOAD_FAILED';
 
 /**
  * Downloads a big file once and keeps it on the device, so the app works offline afterwards.
@@ -17,9 +19,14 @@ async function getFile(url: string, keep: boolean): Promise<ArrayBuffer> {
     const cache = keep && 'caches' in self ? await caches.open(CACHE_NAME).catch(() => null) : null;
     const hit = await cache?.match(url);
     if (hit) return hit.arrayBuffer();
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${url} missing (${res.status})`);
-    const data = await readWithProgress(res, keep);
+    // A failed download is told apart from other errors, so the page can say "connect to the internet once".
+    const res = await fetch(url).catch(e => {
+        throw new Error(`${DOWNLOAD_ERROR} ${url}: ${e}`);
+    });
+    if (!res.ok) throw new Error(`${DOWNLOAD_ERROR} ${url} (${res.status})`);
+    const data = await readWithProgress(res, keep).catch(e => {
+        throw new Error(`${DOWNLOAD_ERROR} ${url}: ${e}`);
+    });
     // a full disk must not stop the listen: the copy is only for next time
     await cache?.put(url, new Response(data.slice(0), {headers: {'Content-Type': 'application/octet-stream'}})).catch(() => undefined);
     return data;
@@ -63,6 +70,7 @@ async function dropOldCopies() {
 }
 
 async function createEmbedder(keep: boolean): Promise<Embedder> {
+    downloaded = 0; // a retry after a failed download starts the percent again from 0
     const [runtime, model] = await Promise.all([
         getFile(runtimeUrl, keep),
         getFile('/models/voice.onnx', keep),

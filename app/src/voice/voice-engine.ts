@@ -7,6 +7,19 @@ import {type Reciter, type VoiceprintFile, Voiceprints} from './voiceprints';
 export class ListenCancelled extends Error {
 }
 
+/** The voice model could not be downloaded (first use without internet). */
+export class DownloadFailed extends Error {
+}
+
+/** The microphone opened but sent no sound, or the voice model stopped answering. */
+export class NoAudio extends Error {
+}
+
+/** No sound at all this long after the microphone opened: something else holds it. */
+const NO_AUDIO_MS = 5000;
+/** A listen takes about 10 s plus the model work; past this, give up instead of waiting forever. */
+const LISTEN_LIMIT_MS = 45000;
+
 /** Loads the model and the reciter list once, then runs listens: microphone in, a name or "not in my list" out. */
 class VoiceEngine {
     private worker: Worker | null = null;
@@ -57,9 +70,25 @@ class VoiceEngine {
                 this.calls.delete(e.data.id);
                 e.data.error ? call.reject(new Error(e.data.error)) : call.resolve(e.data.embedding);
             };
+            // The worker crashed (out of memory, broken file): fail every waiting call and start fresh next time.
+            this.worker.onerror = e => {
+                e.preventDefault();
+                this.dropWorker(new Error(`voice worker failed: ${e.message}`));
+            };
         }
-        await this.call('load');
+        await this.call('load').catch(e => {
+            throw String(e?.message ?? e).includes('DOWNLOAD_FAILED') ? new DownloadFailed(String(e?.message ?? e)) : e;
+        });
         this.ready = true;
+    }
+
+    private dropWorker(reason: Error) {
+        this.worker?.terminate();
+        this.worker = null;
+        this.ready = false;
+        this.loading = null;
+        for (const call of this.calls.values()) call.reject(reason);
+        this.calls.clear();
     }
 
     private call(type: 'load' | 'embed', audio?: Float32Array): Promise<any> {
@@ -76,25 +105,37 @@ class VoiceEngine {
         this.cancel();
         const session = new ListenSession(chunk => this.call('embed', chunk), this.voiceprints!);
         let cancelled = false;
-        await new Promise<void>((resolve, reject) => {
-            this.cancelCurrent = () => {
+        let noSound: ReturnType<typeof setTimeout> | undefined;
+        let limit: ReturnType<typeof setTimeout> | undefined;
+        const result = new Promise<ListenResult>((resolve, reject) => {
+            const fail = (e: Error) => {
                 cancelled = true;
-                reject(new ListenCancelled());
+                reject(e);
             };
+            this.cancelCurrent = () => fail(new ListenCancelled());
+            limit = setTimeout(() => fail(new NoAudio('the listen took too long')), LISTEN_LIMIT_MS);
             audioManager.start(chunk => {
                 if (cancelled || session.isFull) return;
+                clearTimeout(noSound);
                 const full = session.push(chunk);
                 onProgress(session.progress);
-                if (full) resolve();
+                if (!full) return;
+                audioManager.stop(); // the microphone closes as soon as 10 s are heard, before the model finishes
+                session.finish().then(resolve, reject);
             }).then(() => {
                 // stopped while the permission question was still open: close the microphone that just opened
-                if (cancelled) audioManager.stop();
+                if (cancelled) return audioManager.stop();
+                noSound = setTimeout(() => fail(new NoAudio('no sound from the microphone')), NO_AUDIO_MS);
             }, reject);
-        }).finally(() => {
+        });
+        try {
+            return await result;
+        } finally {
+            clearTimeout(noSound);
+            clearTimeout(limit);
             this.cancelCurrent = null;
             audioManager.stop();
-        });
-        return session.finish();
+        }
     }
 
     /** Stops a listen in progress; its promise rejects with ListenCancelled. */
