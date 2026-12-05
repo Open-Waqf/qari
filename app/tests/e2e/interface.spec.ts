@@ -59,10 +59,10 @@ test('the language picker switches the language and remembers it', async ({page}
 
 test('the reciter list shows every reciter the app knows', async ({page}) => {
     await openApp(page, '/', 'en');
-    await expect(page.locator('#reciters-btn')).toContainText('(45)');
+    await expect(page.locator('#reciters-btn')).toContainText('(47)');
     await page.locator('#reciters-btn').click();
     const list = page.locator('reciter-list');
-    await expect(list.locator('li')).toHaveCount(45);
+    await expect(list.locator('li')).toHaveCount(47);
     await expect(list).toContainText('Mishary');
     await page.keyboard.press('Escape');
     await expect(list.locator('dialog')).toBeHidden();
@@ -78,7 +78,16 @@ test('nothing is sent to another server', async ({page}) => {
     const foreign: string[] = [];
     page.on('request', r => !r.url().startsWith('http://localhost:4174') && !r.url().startsWith('data:') && !r.url().startsWith('blob:') && foreign.push(r.url()));
     await openApp(page, '/', 'en');
-    await expect(page.locator('#reciters-btn')).toContainText('(45)');
+    await expect(page.locator('#reciters-btn')).toContainText('(47)');
     await page.waitForLoadState('networkidle');
     expect(foreign).toEqual([]);
+});
+
+test('the privacy policy and the source code are one tap away, in every language', async ({page}) => {
+    for (const [lang, path, privacy] of [['en', '/', 'Privacy'], ['ar', '/ar/', 'الخصوصية'], ['fr', '/fr/', 'Confidentialité']]) {
+        await openApp(page, path, lang);
+        await expect(page.locator('#privacy-link')).toHaveText(privacy);
+        await expect(page.locator('#privacy-link')).toHaveAttribute('href', 'https://github.com/Open-Waqf/qari/blob/develop/PRIVACY.md');
+        await expect(page.locator('#source-link')).toHaveAttribute('href', 'https://github.com/Open-Waqf/qari');
+    }
 });

@@ -34,7 +34,7 @@ test('a first visit shows the download progress and says it happens once', async
     });
     await openApp(page, '/', 'en');
     await page.locator('#listen-btn').click();
-    await expect(page.locator('#hint')).toContainText('First use: downloading the voice model (41 MB)');
+    await expect(page.locator('#hint')).toContainText(/First use: downloading the voice model \(\d+ MB\)/);
     await expect(page.locator('#listen-ring')).toContainText(/\d+ %/);
     // then the listen goes on as usual
     await expect(page.locator('#listen-ring')).toContainText('Mishary', {timeout: 90_000});

@@ -20,7 +20,7 @@
     {"id": "salman_al_otaibi", "en": "Salman Al-Utaybi", "ar": "سلمان العتيبي", "sources": [{"manhuw": "salman_al_otaibi"}]},
     {"id": "saud_shuraim", "en": "Saud Ash-Shuraim", "ar": "سعود الشريم", "sources": [{"manhuw": "saud_shuraim"}, {"everyayah": "Saood_ash-Shuraym_128kbps"}]},
     {"id": "yasser_al_dossary", "en": "Yasser Ad-Dossari", "ar": "ياسر الدوسري", "sources": [{"manhuw": "yasser_al_dossary"}, {"everyayah": "Yasser_Ad-Dussary_128kbps"}]},
-    {"id": "husary", "en": "Mahmoud Khalil Al-Husary", "ar": "محمود خليل الحصري", "sources": [{"everyayah": "Husary_128kbps"}]},
+    {"id": "husary", "en": "Mahmoud Khalil Al-Husary", "ar": "محمود خليل الحصري", "sources": [{"everyayah": "Husary_128kbps"}, {"everyayah": "Husary_128kbps_Mujawwad"}]},
     {"id": "abu_bakr_shatri", "en": "Abu Bakr Ash-Shatri", "ar": "أبو بكر الشاطري", "sources": [{"everyayah": "Abu_Bakr_Ash-Shaatree_128kbps"}]},
     {"id": "hani_rifai", "en": "Hani Ar-Rifai", "ar": "هاني الرفاعي", "sources": [{"everyayah": "Hani_Rifai_192kbps"}]},
     {"id": "muhammad_ayyub", "en": "Muhammad Ayyub", "ar": "محمد أيوب", "sources": [{"everyayah": "Muhammad_Ayyoub_128kbps"}]},
@@ -45,6 +45,8 @@
     {"id": "yasser_salamah", "en": "Yasser Salamah", "ar": "ياسر سلامة", "sources": [{"everyayah": "Yaser_Salamah_128kbps"}]},
     {"id": "aziz_alili", "en": "Aziz Alili", "ar": "عزيز عليلي", "sources": [{"everyayah": "aziz_alili_128kbps"}]},
     {"id": "khalifa_al_tunaiji", "en": "Khalifa Al-Tunaiji", "ar": "خليفة الطنيجي", "sources": [{"everyayah": "khalefa_al_tunaiji_64kbps"}]},
-    {"id": "mahmoud_al_banna", "en": "Mahmoud Ali Al-Banna", "ar": "محمود علي البنا", "sources": [{"everyayah": "mahmoud_ali_al_banna_32kbps"}]}
+    {"id": "mahmoud_al_banna", "en": "Mahmoud Ali Al-Banna", "ar": "محمود علي البنا", "sources": [{"everyayah": "mahmoud_ali_al_banna_32kbps"}]},
+    {"id": "ibrahim_al_dosary", "en": "Ibrahim Al-Dosary (Warsh)", "ar": "إبراهيم الدوسري (ورش)", "sources": [{"everyayah": "warsh/warsh_ibrahim_aldosary_128kbps"}]},
+    {"id": "yassin_al_jazaery", "en": "Yassin Al-Jazaery (Warsh)", "ar": "ياسين الجزائري (ورش)", "sources": [{"everyayah": "warsh/warsh_yassin_al_jazaery_64kbps"}]}
   ]
 }
