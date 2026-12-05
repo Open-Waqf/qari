@@ -1,0 +1,7 @@
+• 47 reciters: Ibrahim Al-Dosary and Yassin Al-Jazaery (Warsh) are new.
+• Fewer wrong names: a name is given only when one reciter is clearly ahead.
+• New answer "Not sure" when it is close: move nearer and try again.
+• Fits small phones.
+• Smaller first download: 28 MB instead of 41 MB.
+• Clear messages when the download or the microphone fails.
+• Links to the privacy policy and the source code.
