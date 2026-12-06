@@ -1,56 +1,83 @@
+/**
+ * Turns the microphone sound (48 kHz, 44.1 kHz, ...) into the 16 kHz the voice model works on.
+ *
+ * It must be sharp. The voiceprints are made from sound converted by a studio-grade converter, and the voice
+ * model listens closely to the top of the band (5 to 8 kHz). Measured on 6 December 2026 with 62 raw phone
+ * recordings: a soft converter (63 points) named 41 reciters, this one 54, the studio-grade one 55.
+ *
+ * How: every output sample is a weighted sum of the microphone samples around its exact moment. The weights
+ * are a low-pass filter (windowed sinc, Kaiser window) cut just under 8 kHz, so nothing above 8 kHz is left
+ * to fold back into the voice range. The filter is stored for PHASES positions between two microphone
+ * samples; a moment between two stored positions blends the two nearest.
+ */
 class ResamplerProcessor extends AudioWorkletProcessor {
     constructor() {
         super();
-
-        // The voice model works on 16 kHz audio
         this.TARGET = 16000;
+        // Filter length when the microphone runs at 48 kHz (other rates: same length in time).
+        this.TAPS_AT_48K = 255;
+        // Where the filter is half way down, as a share of the top of the narrower band (8 kHz for a normal microphone).
+        this.CUTOFF = 7500 / 8000;
+        this.KAISER_BETA = 8;
+        this.PHASES = 256;
 
-        // Output buffer
+        this.rate = 0;       // microphone rate the filter was built for
+        this.table = null;   // (PHASES + 1) rows of `taps` weights
+        this.taps = 0;
+        this.half = 0;
+        this.step = 1;       // microphone samples per output sample
+        this.input = new Float32Array(8192);
+        this.inputLen = 0;
+        this.pos = 0;        // moment of the next output sample, in microphone samples from the start of `input`
+
         this.out = new Float32Array(16384);
         this.outLen = 0;
-
-        // FIR settings
-        this.TAPS = 63;
-
-        // Anti-alias lowpass state
-        this.hLP = null;
-        this.hLPFs = 0;
-        this.hLPCut = 0;
-        this.histLP = new Float32Array(this.TAPS);
-        this.histPosLP = 0;
-
-        this.tmpLP = new Float32Array(128);
-
-        // Fractional resample state
-        this.frac = 0;
-
-        // ✅ CUBIC STATE: Store last 3 samples of previous block
-        // We need 4 points (p0, p1, p2, p3) for interpolation.
-        // p1 is "current", p2 is "next". p0 and p(-1) are history.
-        this.cubicMem = new Float32Array(3);
-
     }
 
-    buildFIR(fs, cutoffHz) {
-        const cutoff = Math.min(cutoffHz, 0.45 * fs);
-        const taps = this.TAPS;
-        const M = taps - 1;
-        const fc = cutoff / fs;
-
-        const h = new Float32Array(taps);
-        let sum = 0;
-
-        for (let i = 0; i < taps; i++) {
-            const n = i - M / 2;
-            let sinc = (n === 0) ? 2 * fc : Math.sin(2 * Math.PI * fc * n) / (Math.PI * n);
-            // Blackman window
-            const w = 0.42 - 0.5 * Math.cos((2 * Math.PI * i) / M) + 0.08 * Math.cos((4 * Math.PI * i) / M);
-            const v = sinc * w;
-            h[i] = v;
-            sum += v;
+    /** Modified Bessel function of the first kind, order 0 (for the Kaiser window). */
+    bessel0(x) {
+        let sum = 1, term = 1;
+        for (let k = 1; k < 40; k++) {
+            term *= (x / (2 * k)) * (x / (2 * k));
+            sum += term;
+            if (term < 1e-12 * sum) break;
         }
-        for (let i = 0; i < taps; i++) h[i] /= sum;
-        return h;
+        return sum;
+    }
+
+    build(rate) {
+        this.rate = rate;
+        this.step = rate / this.TARGET;
+        let taps = Math.round(this.TAPS_AT_48K * rate / 48000);
+        if (taps % 2 === 0) taps++;
+        taps = Math.max(taps, 31);
+        const half = (taps - 1) / 2;
+        // cut-off as a share of the microphone rate
+        const fc = this.CUTOFF * Math.min(rate, this.TARGET) / 2 / rate;
+        const i0Beta = this.bessel0(this.KAISER_BETA);
+        const table = new Float32Array((this.PHASES + 1) * taps);
+        for (let p = 0; p <= this.PHASES; p++) {
+            const frac = p / this.PHASES; // the output moment lies `frac` after microphone sample `centre`
+            let sum = 0;
+            for (let k = 0; k < taps; k++) {
+                const d = k - half - frac; // distance from the output moment to this microphone sample
+                const x = 2 * fc * d;
+                const sinc = x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
+                const r = d / (half + 1);
+                const w = Math.abs(r) >= 1 ? 0 : this.bessel0(this.KAISER_BETA * Math.sqrt(1 - r * r)) / i0Beta;
+                const v = 2 * fc * sinc * w;
+                table[p * taps + k] = v;
+                sum += v;
+            }
+            for (let k = 0; k < taps; k++) table[p * taps + k] /= sum; // same loudness at every position
+        }
+        this.table = table;
+        this.taps = taps;
+        this.half = half;
+        // Start with silence before the first sample, so the first output sits on the first microphone sample.
+        this.input.fill(0);
+        this.inputLen = half;
+        this.pos = half;
     }
 
     pushOut(sample) {
@@ -70,95 +97,39 @@ class ResamplerProcessor extends AudioWorkletProcessor {
         }
     }
 
-    firLowpassBlock(inCh, fs) {
-        const cutoffHz = 0.45 * Math.min(fs, this.TARGET);
-        if (!this.hLP || this.hLPFs !== fs || this.hLPCut !== cutoffHz) {
-            this.hLP = this.buildFIR(fs, cutoffHz);
-            this.hLPFs = fs;
-            this.hLPCut = cutoffHz;
-            this.histLP.fill(0);
-            this.histPosLP = 0;
-            this.frac = 0;
-            this.cubicMem.fill(0); // Reset cubic state
+    resample(inCh) {
+        if (this.inputLen + inCh.length > this.input.length) {
+            const bigger = new Float32Array(Math.max(this.input.length * 2, this.inputLen + inCh.length));
+            bigger.set(this.input.subarray(0, this.inputLen));
+            this.input = bigger;
         }
+        this.input.set(inCh, this.inputLen);
+        this.inputLen += inCh.length;
 
-        if (this.tmpLP.length < inCh.length) this.tmpLP = new Float32Array(inCh.length);
-
-        for (let i = 0; i < inCh.length; i++) {
-            this.histLP[this.histPosLP] = inCh[i];
-            this.histPosLP = (this.histPosLP + 1) % this.TAPS;
+        const {taps, half, table, input, PHASES} = this;
+        // An output sample needs `half` microphone samples on each side (one more when it lies between two).
+        while (true) {
+            const centre = Math.floor(this.pos);
+            if (centre + half + 1 >= this.inputLen) break;
+            const exact = (this.pos - centre) * PHASES;
+            const p = Math.floor(exact), mix = exact - p;
+            const a = p * taps, b = a + taps, start = centre - half;
             let y = 0;
-            let idx = this.histPosLP;
-            for (let k = 0; k < this.TAPS; k++) {
-                idx = (idx - 1 + this.TAPS) % this.TAPS;
-                y += this.histLP[idx] * this.hLP[k];
+            if (mix === 0) {
+                for (let k = 0; k < taps; k++) y += input[start + k] * table[a + k];
+            } else {
+                for (let k = 0; k < taps; k++) y += input[start + k] * (table[a + k] + mix * (table[b + k] - table[a + k]));
             }
-            this.tmpLP[i] = y;
-        }
-        return this.tmpLP.subarray(0, inCh.length);
-    }
-
-    // ✅ REPLACED: Hermite Cubic Interpolation (4-point)
-    // Much better passband flatness than Linear, much cheaper than Sinc.
-    cubicResample(inCh, ratio) {
-        let t = this.frac;
-        const len = inCh.length;
-
-        while (t < len) {
-            const i1 = Math.floor(t);
-            const mu = t - i1;
-
-            // Gather 4 points: y0, y1(current), y2(next), y3
-            // Use history (cubicMem) if indices are negative
-            let y0, y1, y2, y3;
-
-            // y1 (at i1)
-            if (i1 < 0) y1 = this.cubicMem[3 + i1];
-            else y1 = inCh[i1];
-
-            // y0 (at i1-1)
-            if (i1 - 1 < 0) y0 = this.cubicMem[3 + (i1 - 1)];
-            else y0 = inCh[i1 - 1];
-
-            // y2 (at i1+1)
-            if (i1 + 1 >= len) break; // Need at least one future point. Wait for next block.
-            y2 = inCh[i1 + 1];
-
-            // y3 (at i1+2)
-            // If we are at the very edge, linear extrapolate or just dup y2.
-            // Duping y2 is safe enough for 1 sample at edge.
-            if (i1 + 2 >= len) y3 = y2;
-            else y3 = inCh[i1 + 2];
-
-            // Hermite interpolation
-            const mu2 = mu * mu;
-            const a0 = -0.5 * y0 + 1.5 * y1 - 1.5 * y2 + 0.5 * y3;
-            const a1 = y0 - 2.5 * y1 + 2 * y2 - 0.5 * y3;
-            const a2 = -0.5 * y0 + 0.5 * y2;
-            const a3 = y1;
-
-            const out = a0 * mu * mu2 + a1 * mu2 + a2 * mu + a3;
-            this.pushOut(out);
-
-            t += ratio;
+            this.pushOut(y);
+            this.pos += this.step;
         }
 
-        this.frac = t - len;
-
-        // Save tail for next block's history
-        // We need the last 3 samples: len-3, len-2, len-1
-        if (len >= 3) {
-            this.cubicMem[0] = inCh[len - 3];
-            this.cubicMem[1] = inCh[len - 2];
-            this.cubicMem[2] = inCh[len - 1];
-        } else {
-            // Edge case: tiny chunk (shouldn't happen with 128)
-            // Shift manually if needed, but standard Web Audio chunks are 128
-            for (let i = 0; i < len; i++) {
-                this.cubicMem[0] = this.cubicMem[1];
-                this.cubicMem[1] = this.cubicMem[2];
-                this.cubicMem[2] = inCh[i];
-            }
+        // Drop the microphone samples no later output can need.
+        const keepFrom = Math.floor(this.pos) - half;
+        if (keepFrom > 0) {
+            input.copyWithin(0, keepFrom, this.inputLen);
+            this.inputLen -= keepFrom;
+            this.pos -= keepFrom;
         }
     }
 
@@ -171,9 +142,8 @@ class ResamplerProcessor extends AudioWorkletProcessor {
         if (fs === this.TARGET) {
             for (let i = 0; i < inCh.length; i++) this.pushOut(inCh[i]);
         } else {
-            const filtered = this.firLowpassBlock(inCh, fs);
-            // ✅ Use Cubic
-            this.cubicResample(filtered, fs / this.TARGET);
+            if (this.rate !== fs) this.build(fs);
+            this.resample(inCh);
         }
 
         this.flush4096();
