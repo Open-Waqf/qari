@@ -1,7 +1,7 @@
 import {css, html, LitElement} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 
-export type RingMode = 'idle' | 'busy' | 'listening' | 'match' | 'miss';
+export type RingMode = 'idle' | 'busy' | 'listening' | 'match' | 'maybe' | 'miss';
 
 /** The big circle: fills while listening, then shows the answer. It never shows a score. */
 @customElement('listen-ring')
@@ -51,6 +51,13 @@ export class ListenRing extends LitElement {
             filter: none;
         }
 
+        /* a guess, not a found reciter: amber and dashed, never the green of a match */
+        .maybe .progress {
+            stroke: #ffaa00;
+            stroke-dasharray: 6 10;
+            filter: none;
+        }
+
         .busy .progress {
             transition: none;
             animation: spin 1.1s linear infinite;
@@ -91,6 +98,14 @@ export class ListenRing extends LitElement {
             font-size: clamp(0.95rem, calc(var(--ring-size, 240px) / 10.5), 1.4rem);
         }
 
+        .maybe .heading {
+            color: #ffcc66;
+        }
+
+        .maybe .detail {
+            color: #ffaa00;
+        }
+
         .idle .heading, .busy .heading, .listening .heading {
             color: rgba(255, 255, 255, 0.75);
             font-size: 1rem;
@@ -121,7 +136,7 @@ export class ListenRing extends LitElement {
     render() {
         const r = 100;
         const c = 2 * Math.PI * r;
-        const shown = this.mode === 'busy' ? 0.25 : this.mode === 'match' || this.mode === 'miss' ? 1 : this.mode === 'idle' ? 0 : this.progress;
+        const shown = this.mode === 'busy' ? 0.25 : this.mode === 'match' || this.mode === 'maybe' || this.mode === 'miss' ? 1 : this.mode === 'idle' ? 0 : this.progress;
         return html`
             <div class=${this.mode}>
                 <svg viewBox="0 0 240 240" aria-hidden="true">

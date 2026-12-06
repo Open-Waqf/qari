@@ -20,7 +20,7 @@ import type {RingMode} from './ui/listen-ring';
 import type {ReciterList} from './ui/reciter-list';
 import type {StatusState} from './ui/status-pill';
 
-type Phase = 'idle' | 'loading' | 'listening' | 'thinking' | 'match' | 'unsure' | 'nomatch' | 'quiet' | 'error';
+type Phase = 'idle' | 'loading' | 'listening' | 'thinking' | 'match' | 'maybe' | 'unsure' | 'nomatch' | 'quiet' | 'error';
 
 const ONBOARDED_KEY = 'qari_has_onboarded';
 const SOURCE_URL = 'https://github.com/Open-Waqf/qari';
@@ -108,6 +108,10 @@ export class QariApp extends LitElement {
                 this.found = [m, ...this.found.filter(r => r.id !== m.id)];
                 this.phase = 'match';
                 void platform.hapticSuccess();
+            } else if (result.maybe) {
+                // a guess: shown in another colour, never added to the found list
+                this.match = result.maybe;
+                this.phase = 'maybe';
             } else {
                 this.phase = result.noVoice ? 'quiet' : result.unsure ? 'unsure' : 'nomatch';
             }
@@ -159,6 +163,8 @@ export class QariApp extends LitElement {
                 return {ring: 'busy', heading: t.thinking, detail: '', pill: 'listening', pillText: t.thinking, hint: ''};
             case 'match':
                 return {ring: 'match', heading: this.match ? this.nameOf(this.match) : '', detail: '', pill: 'match', pillText: t.matchFound, hint: ''};
+            case 'maybe':
+                return {ring: 'maybe', heading: this.match ? this.nameOf(this.match) : '', detail: t.maybe, pill: 'quiet', pillText: t.maybe, hint: t.unsureHint};
             case 'unsure':
                 return {ring: 'miss', heading: t.unsure, detail: '', pill: 'idle', pillText: t.unsure, hint: t.unsureHint};
             case 'nomatch':

@@ -46,10 +46,26 @@ describe('Voiceprints.decide', () => {
         expect(d.match?.id).toBe('a');
         expect(d.unsure).toBe(false);
     });
-    it('a near miss is "unsure", never with a name', () => {
+    it('a near miss is "unsure", never a found reciter', () => {
         const d = new Voiceprints(file(0.8)).decide(Float32Array.of(0, 0, 1));
         expect(d.match).toBeNull();
         expect(d.unsure).toBe(true);
+    });
+    it('a near miss far ahead of the second reciter (0.10) gives a "maybe" name', () => {
+        // A scores 0.707, B scores 0: under the 0.8 threshold, far ahead
+        const d = new Voiceprints(file(0.8)).decide(Float32Array.of(0, 0, 1));
+        expect(d.match).toBeNull();
+        expect(d.maybe?.id).toBe('a');
+    });
+    it('a near miss with the second reciter close behind gives no "maybe" name', () => {
+        // A 0.59, B 0.52: unsure, lead 0.07 (enough for a name above the threshold, not for a guess under it)
+        const d = vp.decide(Float32Array.of(0.59, 0.52, 0));
+        expect(d.unsure).toBe(true);
+        expect(d.maybe).toBeNull();
+    });
+    it('never gives a "maybe" name with a found reciter, or for a far miss', () => {
+        expect(vp.decide(Float32Array.of(0, 1, 0)).maybe).toBeNull();          // found
+        expect(vp.decide(Float32Array.of(0.3, 0, 0)).maybe).toBeNull();        // 0.3: far miss, although far ahead
     });
     it('a far miss is not "unsure"', () => {
         const d = vp.decide(Float32Array.of(1, 0, 0), 'a');

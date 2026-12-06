@@ -22,6 +22,7 @@ const en = {
     noVoice: 'I do not hear a recitation',
     noVoiceHint: 'Move closer to the sound and try again.',
     unsure: 'Not sure',
+    maybe: 'Maybe, not sure',
     unsureHint: 'Move closer to the sound and try again. If it still fails, this reciter may not be in my list.',
     secondsLeft: 'seconds left',
 
@@ -77,6 +78,7 @@ export const translations: Record<Lang, Dict> = {
         noVoice: 'لا أسمع تلاوة',
         noVoiceHint: 'اقترب من مصدر الصوت وحاول مرة أخرى.',
         unsure: 'لست متأكداً',
+        maybe: 'ربما، لست متأكداً',
         unsureHint: 'اقترب من مصدر الصوت وحاول مرة أخرى. إن لم ينجح ذلك، فقد لا يكون هذا القارئ في قائمتي.',
         secondsLeft: 'ثوانٍ متبقية',
 
@@ -127,6 +129,7 @@ export const translations: Record<Lang, Dict> = {
         noVoice: 'Je n\'entends pas de récitation',
         noVoiceHint: 'Rapprochez-vous du son et réessayez.',
         unsure: 'Pas sûr',
+        maybe: 'Peut-être, pas sûr',
         unsureHint: 'Rapprochez-vous du son et réessayez. Si cela échoue encore, ce récitateur n\'est peut-être pas dans ma liste.',
         secondsLeft: 'secondes restantes',
 
@@ -177,6 +180,7 @@ export const translations: Record<Lang, Dict> = {
         noVoice: 'No oigo ninguna recitación',
         noVoiceHint: 'Acércate al sonido e inténtalo de nuevo.',
         unsure: 'No estoy seguro',
+        maybe: 'Quizás, no estoy seguro',
         unsureHint: 'Acércate al sonido e inténtalo de nuevo. Si sigue sin funcionar, puede que este recitador no esté en mi lista.',
         secondsLeft: 'segundos restantes',
 
@@ -227,6 +231,7 @@ export const translations: Record<Lang, Dict> = {
         noVoice: 'Non sento nessuna recitazione',
         noVoiceHint: 'Avvicinati al suono e riprova.',
         unsure: 'Non sono sicuro',
+        maybe: 'Forse, non sono sicuro',
         unsureHint: 'Avvicinati al suono e riprova. Se ancora non funziona, forse questo recitatore non è nella mia lista.',
         secondsLeft: 'secondi rimanenti',
 

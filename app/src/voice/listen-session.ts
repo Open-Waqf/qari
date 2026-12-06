@@ -66,11 +66,11 @@ export class ListenSession {
         let sum = 0;
         for (let i = 0; i < this.filled; i++) sum += this.buf[i] * this.buf[i];
         const rms = Math.sqrt(sum / Math.max(1, this.filled));
-        if (!embeddings.length) return {match: null, unsure: false, ranked: [], noVoice: true, rms};
+        if (!embeddings.length) return {match: null, unsure: false, maybe: null, ranked: [], noVoice: true, rms};
         const d = this.voiceprints.decide(unitMean(embeddings));
         // Checked before any name is given: on a real phone, plain room noise once scored 0.605 for a reciter.
         const noVoice = rms < this.opts.quietRms || this.loudSoftRatio() < this.opts.steadyRatio;
-        return noVoice ? {match: null, unsure: false, ranked: d.ranked, noVoice, rms} : {...d, noVoice, rms};
+        return noVoice ? {match: null, unsure: false, maybe: null, ranked: d.ranked, noVoice, rms} : {...d, noVoice, rms};
     }
 
     /**
