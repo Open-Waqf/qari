@@ -1,0 +1,35 @@
+{
+ "note": "Recitation excerpts recorded by a phone microphone from a loudspeaker, at the microphone's own rate. Test audio only; none of it was used to make voiceprints. The recitations belong to their reciters.",
+ "clips": [
+  {
+   "file": "phone-raw/Abdullah_Basfar_192kbps.wav",
+   "position": "a30",
+   "reciter": "abdullah_basfar"
+  },
+  {
+   "file": "phone-raw/Ayman_Sowaid_64kbps.wav",
+   "position": "a30",
+   "reciter": "ayman_suwaid"
+  },
+  {
+   "file": "phone-raw/Muhammad_Jibreel_128kbps.wav",
+   "position": "a30",
+   "reciter": "muhammad_jibreel"
+  },
+  {
+   "file": "phone-raw/mh_islam_sobhi.wav",
+   "position": "a30",
+   "reciter": "islam_sobhi"
+  },
+  {
+   "file": "phone-raw/Husary_128kbps_Mujawwad.wav",
+   "position": "a30",
+   "reciter": "husary"
+  },
+  {
+   "file": "phone-raw/Muhsin_Al_Qasim_192kbps.wav",
+   "position": "a30",
+   "reciter": "muhsin_al_qasim"
+  }
+ ]
+}

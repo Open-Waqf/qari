@@ -34,3 +34,24 @@ export function loadEmbedder(): Promise<Embedder> {
     ort.env.wasm.numThreads = 1;
     return embedder ??= Embedder.create(ort as any, new Uint8Array(readFileSync(resolve(MODELS, 'voice.onnx'))));
 }
+
+/**
+ * Runs the app's microphone converter (the audio worklet) outside a browser: microphone samples at `rate` in,
+ * the 16 kHz samples the voice code receives out (whole 4096-sample chunks, like in the app).
+ */
+export function runResampler(rate: number, input: Float32Array): Float32Array {
+    const code = readFileSync(resolve(__dirname, '../../public/processors/resampler-processor.js'), 'utf-8');
+    const chunks: Float32Array[] = [];
+    let Processor: any;
+
+    class AudioWorkletProcessor {
+        port = {postMessage: (c: Float32Array) => chunks.push(c)};
+    }
+
+    new Function('AudioWorkletProcessor', 'registerProcessor', 'sampleRate', code)(AudioWorkletProcessor, (_: string, p: any) => Processor = p, rate);
+    const node = new Processor();
+    for (let n = 0; n + 128 <= input.length; n += 128) node.process([[input.subarray(n, n + 128)]]);
+    const out = new Float32Array(chunks.length * 4096);
+    chunks.forEach((c, i) => out.set(c, i * 4096));
+    return out;
+}
