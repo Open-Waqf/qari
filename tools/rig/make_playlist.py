@@ -24,7 +24,7 @@ for r in reciters():
         else:
             lst = out / "_concat.txt"
             lst.write_text("".join(f"file '{p}'\n" for p in files))
-            name, args, start = s["everyayah"], ["-f", "concat", "-safe", "0", "-i", str(lst)], 6
+            name, args, start = s["everyayah"].replace("/", "_"), ["-f", "concat", "-safe", "0", "-i", str(lst)], 6
         dst = out / f"known__{name}.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", *args, "-ss", str(start), "-t", "10", "-ac", "1", "-ar", "44100", str(dst)], check=True)
         playlist.append({"id": f"known__{name}", "label": r["id"], "file": str(dst)})

@@ -16,7 +16,7 @@ rig = Path(sys.argv[1])
 by_dir = {}
 for r in reciters():
     for s in r["sources"]:
-        by_dir[s.get("everyayah") or "mh_" + s["manhuw"]] = r["id"]
+        by_dir[s["everyayah"].replace("/", "_") if "everyayah" in s else "mh_" + s["manhuw"]] = r["id"]
 manifest = []
 for pos in sorted(p.name for p in (rig / "phone").iterdir() if p.is_dir()):
     out = FIXTURES / "phone" / pos
