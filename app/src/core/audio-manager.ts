@@ -1,5 +1,6 @@
 import {platform} from "./platform-service";
 import {type AppStatePayload, EVENTS} from "./events";
+import {CLEANING_OFF, ensureRawMic, type MicInfo} from "./raw-mic";
 
 export class AudioManager {
     private static instance: AudioManager;
@@ -13,6 +14,8 @@ export class AudioManager {
     // State
     private isModuleLoaded = false;
     public isRunning = false;
+    /** What the browser really applied to the last opened microphone (see raw-mic.ts). */
+    public micInfo: MicInfo | null = null;
 
     // Configuration
     private config = {
@@ -79,13 +82,13 @@ export class AudioManager {
                     channelCount: 1,
 
                     // Raw microphone: the voiceprints were measured without phone-call processing
-                    echoCancellation: false,
-                    noiseSuppression: false,
-                    autoGainControl: false,
+                    ...CLEANING_OFF,
                 }
             });
 
             const track = this._stream.getAudioTracks()[0];
+            // Some browsers ignore the request above: check, and ask the open microphone again.
+            this.micInfo = await ensureRawMic(track);
             const settings = track.getSettings();
             const trackSr = (settings as any).sampleRate as number | undefined;
 

@@ -1,4 +1,5 @@
 import {audioManager} from '../core/audio-manager';
+import type {MicInfo} from '../core/raw-mic';
 import {platform} from '../core/platform-service';
 import {ListenSession, type ListenResult} from './listen-session';
 import {type Reciter, type VoiceprintFile, Voiceprints} from './voiceprints';
@@ -109,7 +110,7 @@ class VoiceEngine {
 
     /** Debug mode only: keep the last listen (the sound the model was given and the full answer) in `last`. */
     keepLast = false;
-    last: { audio: Float32Array; micRate: number; result: ListenResult } | null = null;
+    last: { audio: Float32Array; micRate: number; result: ListenResult; mic: MicInfo | null } | null = null;
 
     /** Listens once (about 10 s). onProgress gets 0..1 while the microphone is open. */
     async listen(onProgress: (p: number) => void): Promise<ListenResult> {
@@ -144,7 +145,7 @@ class VoiceEngine {
         });
         try {
             const r = await result;
-            if (this.keepLast) this.last = {audio: session.audio, micRate, result: r};
+            if (this.keepLast) this.last = {audio: session.audio, micRate, result: r, mic: audioManager.micInfo};
             return r;
         } finally {
             clearTimeout(noSound);

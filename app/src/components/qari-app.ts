@@ -6,6 +6,8 @@ import {i18n} from '../core/i18n';
 import {type Lang, LANG_NAMES, LANGS} from '../core/langs';
 import {platform} from '../core/platform-service';
 import {DEFAULT_LISTEN} from '../voice/listen-session';
+import {audioManager} from '../core/audio-manager';
+import {stillCleaned} from '../core/raw-mic';
 import {DownloadFailed, ListenCancelled, NoAudio, voiceEngine} from '../voice/voice-engine';
 import type {Reciter} from '../voice/voiceprints';
 
@@ -50,6 +52,8 @@ export class QariApp extends LitElement {
     @state() private download: number | null = null;
     @state() private showOnboard = !localStorage.getItem(ONBOARDED_KEY);
     @state() private lastListen: DebugListen | null = null;
+    /** The browser kept cleaning the microphone sound although asked twice (see raw-mic.ts). */
+    @state() private micCleaned = false;
 
     @query('reciter-list') private reciterList!: ReciterList;
 
@@ -109,6 +113,7 @@ export class QariApp extends LitElement {
             });
             if (run !== this.run) return;
             this.lastListen = voiceEngine.last;
+            this.micCleaned = stillCleaned(audioManager.micInfo);
             if (result.match) {
                 const m = result.match;
                 this.match = m;
@@ -227,6 +232,7 @@ export class QariApp extends LitElement {
                         <status-pill id="status-pill" .state=${v.pill} .text=${v.pillText}></status-pill>
                     </div>
                     <p id="hint" class="hint">${v.hint}</p>
+                    ${this.micCleaned && !this.busy && this.phase !== 'match' ? html`<p id="mic-cleaned" class="hint">${t.micCleaned}</p>` : ''}
                 </main>
 
                 <footer class="app-footer">

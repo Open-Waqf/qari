@@ -21,6 +21,8 @@ test('?debug=1 shows the numbers behind the answer and saves the sound that was 
     await expect(report).toContainText(/lead: 0\.\d{3}/);
     await expect(report).toContainText(/steadiness \(loud\/soft\): \d+\.\d{2}/);
     await expect(report).toContainText(/microphone: \d{5} Hz, heard 10\.0 s/);
+    await expect(report).toContainText('browser cleaning: echo off, noise off, gain off');
+    await expect(page.locator('#mic-cleaned')).toHaveCount(0);
 
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#debug-panel #save-heard').click()]);
     expect(download.suggestedFilename()).toMatch(/^qari-heard-.*\.wav$/);

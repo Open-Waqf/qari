@@ -3,12 +3,16 @@ import {customElement, property} from 'lit/decorators.js';
 import {SAMPLE_RATE} from '../../voice/fbank';
 import {DEFAULT_LISTEN, type ListenResult} from '../../voice/listen-session';
 import {encodeWav} from '../../core/wav';
+import type {MicInfo} from '../../core/raw-mic';
 
 export interface DebugListen {
     audio: Float32Array;
     micRate: number;
     result: ListenResult;
+    mic: MicInfo | null;
 }
+
+const on = (b: boolean) => (b ? 'ON' : 'off');
 
 /**
  * Debug mode (open the page with ?debug=1): the numbers behind the last answer, and a button that saves the
@@ -64,6 +68,7 @@ export class DebugPanel extends LitElement {
             `loudness (rms): ${r.rms.toFixed(5)} (quiet under ${DEFAULT_LISTEN.quietRms})`,
             `steadiness (loud/soft): ${r.steadiness.toFixed(2)} (steady noise under ${DEFAULT_LISTEN.steadyRatio})`,
             `microphone: ${l.micRate} Hz, heard ${(l.audio.length / SAMPLE_RATE).toFixed(1)} s`,
+            `browser cleaning: ${l.mic ? `echo ${on(l.mic.echoCancellation)}, noise ${on(l.mic.noiseSuppression)}, gain ${on(l.mic.autoGainControl)}${l.mic.askedAgain ? ' (the browser ignored the first request: asked again)' : ''}` : 'unknown'}`,
             `version: ${__APP_VERSION__}, ${navigator.userAgent}`,
         ].join('\n');
     }
