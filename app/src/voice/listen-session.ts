@@ -12,7 +12,12 @@ export interface ListenOptions {
 export const DEFAULT_LISTEN: ListenOptions = {listenSeconds: 10, chunkSeconds: 4, hopSeconds: 2, quietRms: 0.0005, steadyRatio: 2.5};
 
 /** noVoice: what was heard is too quiet or too steady to be a recitation. Then no reciter is named, whatever the score. */
-export type ListenResult = Decision & { noVoice: boolean; rms: number };
+export type ListenResult = Decision & {
+    noVoice: boolean;
+    rms: number;
+    /** Loud moments over soft ones (see loudSoftRatio); under `steadyRatio` the sound counts as a steady noise. */
+    steadiness: number;
+};
 
 /**
  * One listen: takes 16 kHz audio as it arrives, embeds overlapping chunks while listening
@@ -43,6 +48,11 @@ export class ListenSession {
         return this.filled >= this.buf.length;
     }
 
+    /** A copy of the 16 kHz sound heard so far (for the debug mode: it is what the voice model was given). */
+    get audio(): Float32Array {
+        return this.buf.slice(0, this.filled);
+    }
+
     /** Add audio. Returns true once enough has been heard; then call finish(). */
     push(samples: Float32Array): boolean {
         const n = Math.min(samples.length, this.buf.length - this.filled);
@@ -66,11 +76,12 @@ export class ListenSession {
         let sum = 0;
         for (let i = 0; i < this.filled; i++) sum += this.buf[i] * this.buf[i];
         const rms = Math.sqrt(sum / Math.max(1, this.filled));
-        if (!embeddings.length) return {match: null, unsure: false, maybe: null, ranked: [], noVoice: true, rms};
+        if (!embeddings.length) return {match: null, unsure: false, maybe: null, ranked: [], noVoice: true, rms, steadiness: 0};
         const d = this.voiceprints.decide(unitMean(embeddings));
         // Checked before any name is given: on a real phone, plain room noise once scored 0.605 for a reciter.
-        const noVoice = rms < this.opts.quietRms || this.loudSoftRatio() < this.opts.steadyRatio;
-        return noVoice ? {match: null, unsure: false, maybe: null, ranked: d.ranked, noVoice, rms} : {...d, noVoice, rms};
+        const steadiness = this.loudSoftRatio();
+        const noVoice = rms < this.opts.quietRms || steadiness < this.opts.steadyRatio;
+        return noVoice ? {match: null, unsure: false, maybe: null, ranked: d.ranked, noVoice, rms, steadiness} : {...d, noVoice, rms, steadiness};
     }
 
     /**

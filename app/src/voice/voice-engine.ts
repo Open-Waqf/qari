@@ -99,12 +99,25 @@ class VoiceEngine {
         });
     }
 
+    get threshold(): number {
+        return this.voiceprints?.threshold ?? 0;
+    }
+
+    get lead(): number {
+        return this.voiceprints?.lead ?? 0;
+    }
+
+    /** Debug mode only: keep the last listen (the sound the model was given and the full answer) in `last`. */
+    keepLast = false;
+    last: { audio: Float32Array; micRate: number; result: ListenResult } | null = null;
+
     /** Listens once (about 10 s). onProgress gets 0..1 while the microphone is open. */
     async listen(onProgress: (p: number) => void): Promise<ListenResult> {
         await this.load();
         this.cancel();
         const session = new ListenSession(chunk => this.call('embed', chunk), this.voiceprints!);
         let cancelled = false;
+        let micRate = 0;
         let noSound: ReturnType<typeof setTimeout> | undefined;
         let limit: ReturnType<typeof setTimeout> | undefined;
         const result = new Promise<ListenResult>((resolve, reject) => {
@@ -117,6 +130,7 @@ class VoiceEngine {
             audioManager.start(chunk => {
                 if (cancelled || session.isFull) return;
                 clearTimeout(noSound);
+                micRate ||= audioManager.sampleRate;
                 const full = session.push(chunk);
                 onProgress(session.progress);
                 if (!full) return;
@@ -129,7 +143,9 @@ class VoiceEngine {
             }, reject);
         });
         try {
-            return await result;
+            const r = await result;
+            if (this.keepLast) this.last = {audio: session.audio, micRate, result: r};
+            return r;
         } finally {
             clearTimeout(noSound);
             clearTimeout(limit);

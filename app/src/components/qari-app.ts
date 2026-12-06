@@ -15,7 +15,9 @@ import './ui/match-history';
 import './ui/onboarding-modal';
 import './ui/reciter-list';
 import './ui/status-pill';
+import './ui/debug-panel';
 import './ui/pwa-install-banner';
+import type {DebugListen} from './ui/debug-panel';
 import type {RingMode} from './ui/listen-ring';
 import type {ReciterList} from './ui/reciter-list';
 import type {StatusState} from './ui/status-pill';
@@ -25,6 +27,8 @@ type Phase = 'idle' | 'loading' | 'listening' | 'thinking' | 'match' | 'maybe' |
 const ONBOARDED_KEY = 'qari_has_onboarded';
 const SOURCE_URL = 'https://github.com/Open-Waqf/qari';
 const PRIVACY_URL = `${SOURCE_URL}/blob/develop/PRIVACY.md`;
+/** Debug mode: the page was opened with ?debug=1. Shows the numbers behind each answer (see debug-panel.ts). */
+const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 
 /** True when the browser says the connection is mobile data, slow, or in data-saver mode. */
 export function meteredConnection(): boolean {
@@ -45,6 +49,7 @@ export class QariApp extends LitElement {
     /** 0..1 while the voice model is downloaded for the first time, else null. */
     @state() private download: number | null = null;
     @state() private showOnboard = !localStorage.getItem(ONBOARDED_KEY);
+    @state() private lastListen: DebugListen | null = null;
 
     @query('reciter-list') private reciterList!: ReciterList;
 
@@ -61,6 +66,7 @@ export class QariApp extends LitElement {
         window.addEventListener(EVENTS.LANG_CHANGE, this.onLangChange);
         window.addEventListener(EVENTS.APP_STATE_CHANGE, this.onAppState);
         voiceEngine.onDownload = f => this.download = f;
+        voiceEngine.keepLast = DEBUG;
         void voiceEngine.loadReciters().then(r => this.reciters = r).catch(() => undefined);
         // Fetch the model in the background once the page is shown, so the first listen starts at once.
         // Not on mobile data or with data saver: the model (28 MB) is then fetched only when the user presses Listen.
@@ -102,6 +108,7 @@ export class QariApp extends LitElement {
                 this.phase = p >= 1 ? 'thinking' : 'listening';
             });
             if (run !== this.run) return;
+            this.lastListen = voiceEngine.last;
             if (result.match) {
                 const m = result.match;
                 this.match = m;
@@ -244,6 +251,9 @@ export class QariApp extends LitElement {
                         <a id="privacy-link" href=${PRIVACY_URL} target="_blank" rel="noopener">${t.privacy}</a> ·
                         <a id="source-link" href=${SOURCE_URL} target="_blank" rel="noopener">${t.source}</a>
                     </p>
+                    ${DEBUG ? html`
+                        <debug-panel id="debug-panel" .listen=${this.lastListen} .answer=${`${this.phase}: ${v.pillText}`}
+                                     .threshold=${voiceEngine.threshold} .lead=${voiceEngine.lead}></debug-panel>` : ''}
                     <pwa-install-banner .dict=${t}></pwa-install-banner>
                 </footer>
             </div>
