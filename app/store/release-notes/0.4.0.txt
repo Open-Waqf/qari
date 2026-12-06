@@ -1,0 +1,40 @@
+<en-GB>
+• Names reciters much more often: better handling of the microphone sound.
+• New "Maybe" answer: when it is close, the app shows its best guess in amber.
+• 47 reciters: Ibrahim Al-Dosary and Yassin Al-Jazaery (Warsh) are new.
+• Fewer wrong names: a name is given only when one reciter is clearly ahead.
+• New answer "Not sure" when it is close: move nearer and try again.
+• Fits small phones.
+</en-GB>
+<ar>
+• يتعرّف على القرّاء أكثر بكثير: معالجة أفضل لصوت الميكروفون.
+• جواب جديد «ربما»: عند التقارب يعرض التطبيق أرجح تخمين له باللون الكهرماني.
+• 47 قارئاً: جديد إبراهيم الدوسري وياسين الجزائري (ورش).
+• أخطاء أقل في الأسماء: لا يُذكر اسم إلا إذا تقدّم قارئ واحد بوضوح.
+• جواب جديد «لست متأكداً» عند الاقتراب: اقترب من الصوت وحاول مرة أخرى.
+• يناسب الهواتف الصغيرة.
+</ar>
+<es-ES>
+• Reconoce a muchos más recitadores: mejor tratamiento del sonido del micrófono.
+• Nueva respuesta «Quizás»: cuando está cerca, la app muestra su mejor suposición en ámbar.
+• 47 recitadores: nuevos Ibrahim Al-Dosary y Yassin Al-Jazaery (Warsh).
+• Menos nombres equivocados: solo da un nombre si un recitador destaca claramente.
+• Nueva respuesta «No estoy seguro» cuando está cerca: acércate y vuelve a intentarlo.
+• Se adapta a teléfonos pequeños.
+</es-ES>
+<fr-FR>
+• Reconnaît bien plus de récitateurs : meilleur traitement du son du micro.
+• Nouvelle réponse « Peut-être » : quand c'est proche, l'app affiche sa meilleure piste en ambre.
+• 47 récitateurs : nouveaux Ibrahim Al-Dosary et Yassin Al-Jazaery (Warsh).
+• Moins de noms erronés : un nom n'est donné que si un récitateur se détache nettement.
+• Nouvelle réponse « Pas sûr » quand c'est proche : rapprochez-vous et réessayez.
+• S'adapte aux petits téléphones.
+</fr-FR>
+<it-IT>
+• Riconosce molti più recitatori: migliore trattamento del suono del microfono.
+• Nuova risposta «Forse»: quando è vicino, l'app mostra la sua ipotesi migliore in ambra.
+• 47 recitatori: nuovi Ibrahim Al-Dosary e Yassin Al-Jazaery (Warsh).
+• Meno nomi sbagliati: un nome solo se un recitatore è chiaramente davanti.
+• Nuova risposta «Non sono sicuro» quando è vicino: avvicinati e riprova.
+• Si adatta ai telefoni piccoli.
+</it-IT>

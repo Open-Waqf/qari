@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 5 December 2026.
+Last updated: 6 December 2026.
 
 Qari Finder has no server, no account, no ads and no analytics.
 
@@ -9,6 +9,9 @@ Qari Finder has no server, no account, no ads and no analytics.
 - The microphone is open only while you listen (about 10 seconds), and closes when the app goes to the background.
 - The sound is analysed on your device. It is never sent anywhere.
 - The sound is not recorded and not saved. It is dropped when the answer is shown.
+- One exception, which you must turn on yourself: the debug mode of the web app (opened by adding `?debug=1` to the
+  address) keeps the last 10 seconds in memory and shows a "Save what I heard" button. Pressing it saves that sound
+  as a file on your own device. It is still never sent anywhere, and it is gone when you close the page.
 
 ## What is kept on your device
 

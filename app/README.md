@@ -64,7 +64,7 @@ signed with another key than the Open Waqf upload key.
 |-----------------------------------------|-------------------------------------------------------------------------|
 | `src/voice/fbank.ts`                    | Audio features (Kaldi fbank, 80 bins), same numbers as the Python tools |
 | `src/voice/embedder.ts`                 | Runs the voice model                                                    |
-| `src/voice/voiceprints.ts`              | The reciter list and the rule: a name, "Not sure" or "Not in my list"   |
+| `src/voice/voiceprints.ts`              | The reciter list and the rule: a name, "Maybe", "Not sure" or "Not in my list" |
 | `src/voice/listen-session.ts`           | One 10-second listen                                                    |
 | `src/voice/voice-worker.ts`             | Runs the model off the main thread; keeps the big files on the device   |
 | `src/voice/voice-engine.ts`             | What the interface calls: `load()`, `listen()`, `cancel()`              |
@@ -72,6 +72,7 @@ signed with another key than the Open Waqf upload key.
 | `public/processors/resampler-processor.js` | Converts the microphone sound to 16 kHz (sharp filter, any rate)     |
 | `src/core/i18n.ts`, `src/core/seo.ts`   | Texts in the five languages                                             |
 | `src/components/`                       | The screens                                                             |
+| `src/components/ui/debug-panel.ts`      | Debug mode: the numbers behind an answer, and "Save what I heard"       |
 | `public/models/`                        | `voice.onnx` (the model) and `voiceprints.json` (made by `tools/`)      |
 | `tests/fixtures/phone/`                 | Real phone recordings used by the tests                                 |
 | `tests/fixtures/phone-raw/`             | Six of them raw at 48 kHz: they pass through the converter in the tests |
@@ -93,5 +94,10 @@ signed with another key than the Open Waqf upload key.
   a studio-grade converter and the model is sensitive to 5 to 8 kHz. `tests/unit/resampler.test.ts` checks the
   filter, `tests/unit/phone-raw.test.ts` checks real recordings. To try the converter on other recordings outside
   a browser, see `runResampler` in `tests/unit/helpers.ts`.
+- Debug mode: open the web app with `?debug=1` (for example `https://qari.open-waqf.org/?debug=1`). After each
+  listen it shows the three best reciters with their scores, the lead, the loudness, the steadiness and the
+  microphone rate, and a button that saves the exact 10 seconds the voice model was given (16 kHz WAV). Use it to
+  report or study a wrong answer: the saved file can be scored with `tools/evaluate.py`-style code or replayed as a
+  test microphone. Nothing is kept unless the page was opened that way, and nothing is ever sent.
 - The page's content security policy allows WebAssembly (`'wasm-unsafe-eval'`) and nothing from other sites.
 - Playwright on a Linux that Playwright does not know yet: set `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64`.

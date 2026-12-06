@@ -25,8 +25,10 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
 4. The mean embedding is compared with the voiceprints of the reciters in the list
    (`app/public/models/voiceprints.json`).
 5. The app names the best reciter only if its score is 0.60 or more AND it is at least 0.05 ahead of the second
-   reciter. Otherwise, a best score of 0.50 or more gets "Not sure, move closer and try again" (never a name), and
-   anything lower gets "Not in my list".
+   reciter. Otherwise, a best score of 0.50 or more gets "Not sure, move closer and try again", and anything lower
+   gets "Not in my list".
+6. A "Not sure" whose best reciter is at least 0.10 ahead of the second shows that name as a guess: "Maybe, not
+   sure", in amber, never as "Reciter found" and never added to the found list.
 
 Nothing is trained in this repository. Adding a reciter means making a voiceprint from a few minutes of their
 recitation. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -76,8 +78,21 @@ Measured with 45 reciters, before the 2 newest were added. Before the lead rule 
 normal pace and 52% / 7.7% / 38% for Mujawwad: the rule gives up a few right names to remove most wrong ones.
 The 0.05 lead was chosen on this same data, so it is a good sign, not a proof on new audio.
 
+The "maybe" guess of step 6 was measured in December 2026 on 186 real recordings (the two tables above):
+
+| Rule for a "maybe" name                         | Right | Wrong | Reciter removed from the list, still gets a "maybe" name |
+|-------------------------------------------------|-------|-------|----------------------------------------------------------|
+| Every "Not sure" (score 0.50 or more)           | 17    | 9     | 75 of 186                                                |
+| Score 0.50 or more and 0.05 ahead of the second | 14    | 2     | 29 of 186                                                |
+| Score 0.50 or more and 0.10 ahead (the rule)    | 10    | 0     | 4 of 186                                                 |
+
+The rule was chosen on these same recordings, so it is a good sign, not a proof. A test keeps "maybe, wrong" at
+zero on the 62 clips of the repository.
+
 Known limits, stated plainly:
 
+- A "maybe" name is a guess. For a reciter who is not in the list it showed someone else's name in about 2 of 100
+  listens.
 - A wrong name is rare but not impossible: none at normal pace in the larger test, about 2 in 100 for Mujawwad.
 - Slow, melodic recitation (Mujawwad) is the weak spot. The voice model was trained on speech, and on long sung
   vowels it hears the style more than the person. The app says so when it answers "Not in my list".
