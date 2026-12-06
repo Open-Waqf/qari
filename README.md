@@ -13,7 +13,10 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
 
 ## How it works
 
-1. The microphone is opened for 10 seconds, raw (no echo cancelling, noise suppression or gain control).
+1. The microphone is opened for 10 seconds, raw (no echo cancelling, noise suppression or gain control). The app
+   checks what the browser really applied and asks again if it was ignored: Firefox with anti-fingerprinting on
+   (`privacy.resistFingerprinting`) drops the first request, and its cleaned sound scored about 0.08 lower (Maher
+   Al-Muaiqly: 0.58 to 0.65 cleaned, 0.71 after asking again). If a browser still cleans, the app says so.
    Its sound (48 or 44.1 kHz) is converted to 16 kHz by a sharp filter: the voice model listens closely to the top
    of the band, and a soft converter cost one name in four (see "How good is it").
 2. A speaker-recognition model (WeSpeaker ResNet34-LM, 13 MB with its weights stored at half precision, run with
