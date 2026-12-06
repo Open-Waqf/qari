@@ -14,6 +14,8 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
 ## How it works
 
 1. The microphone is opened for 10 seconds, raw (no echo cancelling, noise suppression or gain control).
+   Its sound (48 or 44.1 kHz) is converted to 16 kHz by a sharp filter: the voice model listens closely to the top
+   of the band, and a soft converter cost one name in four (see "How good is it").
 2. A speaker-recognition model (WeSpeaker ResNet34-LM, 13 MB with its weights stored at half precision, run with
    ONNX Runtime Web) turns four overlapping
    4-second pieces into voice embeddings: 256 numbers that describe a voice, not the words or the recording.
@@ -50,6 +52,18 @@ the right answer is no name), the app still gave a name in 1 of 62 cases (2 of 6
 These numbers are a test in this repository (`app/tests/unit/phone-recordings.test.ts`). The build fails if a
 change makes them worse.
 
+Those 62 clips are stored at 16 kHz, already converted by a studio-grade converter, so they do not test the app's
+own converter. In December 2026, 62 new clips (one per recording, 47 reciters) were recorded raw at 48 kHz and
+passed through the app's converter:
+
+| Who listens                              | Studio-grade converter | App's converter up to 0.3.0 | App's converter now |
+|------------------------------------------|------------------------|-----------------------------|---------------------|
+| Phone, 30 cm from a laptop loudspeaker   | 55 of 62               | 41 of 62                    | 53 of 62            |
+| Laptop, 30 cm from the phone's speaker   | 49 of 62               | 42 of 62                    | 48 of 62            |
+
+No wrong name in any cell. A 44.1 kHz microphone gives the same counts as a 48 kHz one. Six of the raw phone clips
+are a test (`app/tests/unit/phone-raw.test.ts`); five of them got no name with the old converter.
+
 A second, larger test uses held-out audio of every reciter passed through a simulated phone path (about 760
 listens of 10 seconds, from the recordings with at least one minute of held-out audio). It is harsher than the real recordings and shows what 62 clips cannot:
 
@@ -69,6 +83,11 @@ Known limits, stated plainly:
   vowels it hears the style more than the person. The app says so when it answers "Not in my list".
 - The 2 newest reciters (Ibrahim Al-Dosary and Yassin Al-Jazaery, both Warsh) have no real phone recordings in the
   tests. On their held-out audio through the simulated phone path they were named in every listen.
+- In a noisy place the check of step 3 can take a real recitation for a steady noise and answer "I do not hear
+  a recitation": 6 of 59 laptop recordings and 1 of 46 phone recordings in December 2026, most of which would
+  have been named right. Its limits come from one phone in one room and need more recordings before they move.
+- A microphone set too loud clips the sound and ruins the answer (laptop microphone at 100%: 14 of 24 named with
+  the studio-grade converter, and one wrong name).
 - One phone, one room, one loudspeaker. Other phones and rooms are not measured yet.
 - Studio recordings only. Live prayers in a mosque, with echo and a crowd, are not measured.
 - A person imitating a reciter, or a reciter who is not in the list but sounds like one who is, can get a name.

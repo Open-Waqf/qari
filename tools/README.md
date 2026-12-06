@@ -22,6 +22,7 @@ Also needed: `ffmpeg` (and `ffplay` for the recording rig).
 | `enroll.py`                 | Makes `app/public/models/voiceprints.json`.                                                   |
 | `evaluate.py`               | Scores the voiceprints on the real phone recordings, the same way the app decides.            |
 | `make_fixtures.py`          | Cuts rig recordings into `app/tests/fixtures/phone` and writes `golden.json` (parity check).  |
+| `make_raw_fixtures.py`      | Keeps chosen rig recordings raw at 48 kHz in `app/tests/fixtures/phone-raw` (converter test).  |
 | `qari_voice.py`             | Shared code: audio loading, features, model, simulated phone path.                            |
 | `phone_path.json`           | The measured loudspeaker-to-phone response and microphone noise (two curves, no audio).       |
 | `rig/make_playlist.py`      | Cuts one 10 s test clip per reciter source.                                                   |
@@ -45,6 +46,14 @@ Also needed: `ffmpeg` (and `ffplay` for the recording rig).
 - The app's TypeScript features are checked against this Python code with `golden.json`
   (`app/tests/unit/fbank.test.ts`).
 
+## The converter matters as much as the model
+
+`qari_voice.load` converts every file to 16 kHz with ffmpeg's soxr, a studio-grade converter. The app converts the
+microphone itself (`app/public/processors/resampler-processor.js`). Until 0.3.0 that converter was a soft 63-point
+filter, and the 16 kHz fixtures hid it: on 62 raw phone recordings it named 41 reciters where soxr named 55. The
+sharp filter that replaced it names 53. When the converter, the model or the voiceprints change, measure on raw
+48 kHz recordings through the app's converter, not only on the 16 kHz fixtures.
+
 ## Measured and not kept
 
 Both were tested on held-out audio of every source through the simulated phone path (December 2026).
@@ -58,6 +67,9 @@ Both were tested on held-out audio of every source through the simulated phone p
 - **Shahriar Parhizgar** (everyayah `Parhizgar_48kbps`) was added and removed again in December 2026: named in 0 of
   42 held-out listens, even on clean audio (his own score median 0.48). A reciter the app can never name should not
   be in its list.
+- **A "laptop listens" voiceprint twin** (December 2026): the phone's speaker to a laptop microphone was measured
+  on half of the reciters and a third voiceprint per source made through that path. On the other half: 26 named
+  instead of 25 of 30, but a removed reciter was named 4 times instead of 1. Not kept.
 - **Mujawwad** stays hard in every variant: the right reciter is ranked first in only about 60% of 10-second
   listens. Pauses are not the cause (1.2% of listens are mostly pause). A model trained on recitation or singing
   would be the real fix.

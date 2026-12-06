@@ -13,7 +13,7 @@ npm run check            # everything before a commit: typecheck, unit tests, bu
 | Command                   | What it does                                                                                   |
 |---------------------------|------------------------------------------------------------------------------------------------|
 | `npm run build`           | Generates the language pages, type-checks, builds into `dist/`                                 |
-| `npm run test:unit`       | Vitest: features parity, decision rule, resampler, accuracy on 62 phone recordings             |
+| `npm run test:unit`       | Vitest: features parity, decision rule, converter, accuracy on 62 phone recordings and 6 raw ones |
 | `npm run test:e2e`        | Playwright on the built app, with a fake microphone (run `npm run build` first)                |
 | `npm run android:run`     | Builds, installs and opens the test app "Qari Finder Dev" on the plugged-in phone              |
 | `npm run android:live`    | Same, but the phone loads from this computer and updates when you save a file                  |
@@ -69,11 +69,12 @@ signed with another key than the Open Waqf upload key.
 | `src/voice/voice-worker.ts`             | Runs the model off the main thread; keeps the big files on the device   |
 | `src/voice/voice-engine.ts`             | What the interface calls: `load()`, `listen()`, `cancel()`              |
 | `src/core/audio-manager.ts`             | Microphone                                                              |
-| `public/processors/resampler-processor.js` | Resamples the microphone to 16 kHz                                   |
+| `public/processors/resampler-processor.js` | Converts the microphone sound to 16 kHz (sharp filter, any rate)     |
 | `src/core/i18n.ts`, `src/core/seo.ts`   | Texts in the five languages                                             |
 | `src/components/`                       | The screens                                                             |
 | `public/models/`                        | `voice.onnx` (the model) and `voiceprints.json` (made by `tools/`)      |
 | `tests/fixtures/phone/`                 | Real phone recordings used by the tests                                 |
+| `tests/fixtures/phone-raw/`             | Six of them raw at 48 kHz: they pass through the converter in the tests |
 | `store/listing/<language>/`             | Google Play texts (title, short, full), the layout `listing.mjs` reads  |
 | `store/release-notes/<version>.txt`     | Google Play "What's new" in five languages, for `draft-release.mjs`     |
 
@@ -88,5 +89,9 @@ signed with another key than the Open Waqf upload key.
   connection or with data saver on: then it waits until the user presses Listen.
 - A listen never waits forever: no sound for 5 seconds, or no answer after 45 seconds, ends it with a message, and
   the microphone is closed.
+- The microphone converter must stay sharp (255 points at 48 kHz, cut at 7.5 kHz): the voiceprints are made with
+  a studio-grade converter and the model is sensitive to 5 to 8 kHz. `tests/unit/resampler.test.ts` checks the
+  filter, `tests/unit/phone-raw.test.ts` checks real recordings. To try the converter on other recordings outside
+  a browser, see `runResampler` in `tests/unit/helpers.ts`.
 - The page's content security policy allows WebAssembly (`'wasm-unsafe-eval'`) and nothing from other sites.
 - Playwright on a Linux that Playwright does not know yet: set `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64`.
