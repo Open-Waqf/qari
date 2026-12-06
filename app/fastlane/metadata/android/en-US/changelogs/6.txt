@@ -1,0 +1,7 @@
+• Names reciters much more often: better handling of the microphone sound.
+• New "Maybe" answer: when it is close, the app shows its best guess in amber.
+• Works much better in Firefox with anti-fingerprinting on.
+• 47 reciters: Ibrahim Al-Dosary and Yassin Al-Jazaery (Warsh) are new.
+• Fewer wrong names: a name is given only when one reciter is clearly ahead.
+• New answer "Not sure" when it is close: move nearer and try again.
+• Fits small phones.
