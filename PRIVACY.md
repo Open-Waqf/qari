@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 6 December 2026.
+Last updated: 13 December 2026.
 
 Qari Finder has no server, no account, no ads and no analytics.
 
@@ -21,7 +21,7 @@ Only these settings, in the browser storage of your device:
 - that you have seen the welcome screen,
 - that you closed the "install app" message (so it does not come back for a week).
 
-The list of reciters found is kept in memory only and is gone when you close the app.
+The list of reciters heard (names found and "Maybe" guesses) is kept in memory only and is gone when you close the app.
 
 The app also keeps a copy of its own files (the pages, the voice model) on your device so that it works offline.
 

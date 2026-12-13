@@ -72,6 +72,9 @@ signed with another key than the Open Waqf upload key.
 | `src/core/raw-mic.ts`                   | Checks the browser really gave raw sound, asks again if not             |
 | `public/processors/resampler-processor.js` | Converts the microphone sound to 16 kHz (sharp filter, any rate)     |
 | `src/core/i18n.ts`, `src/core/seo.ts`   | Texts in the five languages                                             |
+| `src/core/search.ts`                    | Reciter search: one name in Arabic or Latin letters, spellings folded   |
+| `src/core/history.ts`                   | Reciters heard this session, each "found" or "maybe" (memory only)      |
+| `src/components/ui/reciter-list.ts`     | The reciter list: a sheet from the bottom, pulled down to close, search |
 | `src/components/`                       | The screens                                                             |
 | `src/components/ui/debug-panel.ts`      | Debug mode: the numbers behind an answer, and "Save what I heard"       |
 | `public/models/`                        | `voice.onnx` (the model) and `voiceprints.json` (made by `tools/`)      |

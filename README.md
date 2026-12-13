@@ -31,7 +31,9 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
    reciter. Otherwise, a best score of 0.50 or more gets "Not sure, move closer and try again", and anything lower
    gets "Not in my list".
 6. A "Not sure" whose best reciter is at least 0.10 ahead of the second shows that name as a guess: "Maybe, not
-   sure", in amber, never as "Reciter found" and never added to the found list.
+   sure", in amber, never as "Reciter found". The list of reciters heard this session shows it in amber with
+   "Maybe"; found names are green. A later sure answer for the same reciter turns it green, a later guess never
+   turns a green one amber.
 
 Nothing is trained in this repository. Adding a reciter means making a voiceprint from a few minutes of their
 recitation. See [CONTRIBUTING.md](CONTRIBUTING.md).
