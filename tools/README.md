@@ -21,6 +21,7 @@ Also needed: `ffmpeg` (and `ffplay` for the recording rig).
 | `fetch_audio.py`            | Downloads that audio into `tools/.cache` (never committed).                                   |
 | `enroll.py`                 | Makes `app/public/models/voiceprints.json`.                                                   |
 | `evaluate.py`               | Scores the voiceprints on the real phone recordings, the same way the app decides.            |
+| `heldout.py`                | Scores every reciter on audio that made no voiceprint, clean and simulated phone. The gate for a new reciter. |
 | `make_fixtures.py`          | Cuts rig recordings into `app/tests/fixtures/phone` and writes `golden.json` (parity check).  |
 | `make_raw_fixtures.py`      | Keeps chosen rig recordings raw at 48 kHz in `app/tests/fixtures/phone-raw` (converter test).  |
 | `qari_voice.py`             | Shared code: audio loading, features, model, simulated phone path.                            |
@@ -33,6 +34,8 @@ Also needed: `ffmpeg` (and `ffplay` for the recording rig).
 
 - everyayah.com sources: surah 36 makes the voiceprint, surah 18 is only ever a test.
 - manhuw sources: every file but the last makes the voiceprint, the last file is only ever a test.
+- mp3quran.net sources (one file per surah): the first 4 minutes of surahs 36, 50 and 67 make the voiceprint,
+  the first 200 seconds of surahs 18, 19 and 55 are only ever a test. Only the start of each file is downloaded.
 
 ## How the numbers were measured
 
@@ -54,6 +57,32 @@ filter, and the 16 kHz fixtures hid it: on 62 raw phone recordings it named 41 r
 sharp filter that replaced it names 53. When the converter, the model or the voiceprints change, measure on raw
 48 kHz recordings through the app's converter, not only on the 16 kHz fixtures.
 
+## Adding reciters from mp3quran.net
+
+Checked in December 2026 on five reciters already in the list, with their mp3quran audio against the shipped
+voiceprints (made from other sources):
+
+- Four files sampled at 22 kHz or more: named in 78 of 80 clean listens and 78 of 80 simulated phone listens, no
+  wrong name. A voiceprint made from the mp3quran file is nearly the shipped one (0.96 to 0.97).
+- One file sampled at 11 kHz (nothing above 5.5 kHz): named in 0 of 20. `fetch_audio.py` now refuses such files.
+- The same reciter can sound like two voices: the shipped Murattal and Mujawwad voiceprints of one reciter score
+  0.42 against each other. So list every recording of a reciter as its own source.
+- A voice can change from one surah to another. On 10 reciters, tested on three surahs that made no voiceprint:
+  a voiceprint from one surah named 460 of 600 listens (two reciters 0 of 60), from three surahs 573 of 600.
+  That is why an mp3quran source enrols from three surahs.
+- A folder can mix reciters: everyayah's `Salah_Al_Budair_128kbps` has Budair in surah 36 and Abdul Bari
+  Ath-Thubaity in surah 18 (0.96 against Ath-Thubaity's own surah 18 from mp3quran, 0.41 against Budair's). Its
+  source carries `"test_is": "abdulbari_thubaity"`, and the two phone recordings cut from it are labelled so.
+- The simulated microphone noise of the phone twin has one fixed seed per source (`enroll.py`), so adding or
+  moving a reciter leaves every other voiceprint exactly as it was.
+- Limit: a reciter with a single recording is tested on other surahs of that same recording. That says he is
+  told apart from the others, not that another recording of him will be named.
+
+Batch 1 (December 2026), 47 to 56 reciters: nine added, Sahl Yasin and Salah Al-Budair given a second source.
+Held-out test, simulated phone, normal pace: named right 91.1% to 94.8%, named wrong 0% both, a removed reciter
+still named 4.7% to 3.0%. Real phone recordings: 50 to 53 of 62 named right, 0 wrong. Mujawwad stays weak (48%
+right, 6.5% wrong).
+
 ## Measured and not kept
 
 Both were tested on held-out audio of every source through the simulated phone path (December 2026).
@@ -70,6 +99,13 @@ Both were tested on held-out audio of every source through the simulated phone p
 - **A "laptop listens" voiceprint twin** (December 2026): the phone's speaker to a laptop microphone was measured
   on half of the reciters and a third voiceprint per source made through that path. On the other half: 26 named
   instead of 25 of 30, but a removed reciter was named 4 times instead of 1. Not kept.
+- **Mustafa Ismail** (mp3quran, Murattal and Mujawwad) was tried in batch 1 and not kept: named in 108 of 120 of
+  his own listens, but he took a real phone recording of Al-Minshawi's Mujawwad (score 0.69). Slow Egyptian
+  Mujawwad voices are too close for this model.
+- **Subtracting the mean recitation embedding before scoring** (December 2026): no gain (normal pace 93.1%
+  against 94.8% at the same stranger-named rate). **AS-norm** with the reciter list as cohort looked promising
+  (55 against 51 of 60 real recordings, Mujawwad strangers named 4 against 23) but gave 5 wrong names at normal
+  pace where plain cosine has none: to be studied on its own, not adopted.
 - **Mujawwad** stays hard in every variant: the right reciter is ranked first in only about 60% of 10-second
   listens. Pauses are not the cause (1.2% of listens are mostly pause). A model trained on recitation or singing
   would be the real fix.

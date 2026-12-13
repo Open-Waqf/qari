@@ -1,25 +1,30 @@
 <en-GB>
-• Search the reciter list by name, in Arabic or Latin letters, whatever the app language. Each reciter shows both names.
-• The list of reciters heard now shows how sure the answer was: green when found, amber for a "Maybe".
+• 9 new reciters, 56 in all: Bandar Baleela, Khalid Al-Jalil, Hazza Al-Balushi, Adel Al-Kalbani, Fahad Al-Kandari and more. Sahl Yasin and Salah Al-Budair are recognised much more often.
+• Search the reciter list in Arabic or Latin letters. Each reciter shows both names.
+• The list of reciters heard shows how sure the answer was: green when found, amber for a "Maybe".
 • The reciter list opens from the bottom and closes when you pull it down.
 </en-GB>
 <ar>
-• ابحث في قائمة القرّاء بالاسم، بالحروف العربية أو اللاتينية، مهما كانت لغة التطبيق. يظهر كل قارئ باسميه.
-• قائمة القرّاء الذين سمعتهم تبيّن الآن درجة التأكد: أخضر عند التعرف، وكهرماني عند «ربما».
+• 9 قرّاء جدد، والمجموع 56: بندر بليلة، خالد الجليل، هزاع البلوشي، عادل الكلباني، فهد الكندري وغيرهم. التعرف على سهل ياسين وصلاح البدير صار أفضل بكثير.
+• ابحث في قائمة القرّاء بالحروف العربية أو اللاتينية. يظهر كل قارئ باسميه.
+• قائمة القرّاء الذين سمعتهم تبيّن درجة التأكد: أخضر عند التعرف، وكهرماني عند «ربما».
 • قائمة القرّاء تُفتح من أسفل الشاشة وتُغلق عند سحبها إلى الأسفل.
 </ar>
 <es-ES>
-• Busca en la lista de recitadores por nombre, en letras árabes o latinas, sea cual sea el idioma de la app. Cada recitador muestra sus dos nombres.
-• La lista de recitadores escuchados muestra ahora la seguridad de la respuesta: verde si se encontró, ámbar para un «Quizás».
-• La lista de recitadores se abre desde abajo y se cierra al deslizarla hacia abajo.
+• 9 recitadores nuevos, 56 en total: Bandar Baleela, Khalid Al-Jalil, Hazza Al-Balushi, Adel Al-Kalbani, Fahad Al-Kandari y más. Sahl Yasin y Salah Al-Budair se reconocen mucho más a menudo.
+• Busca en la lista de recitadores en letras árabes o latinas. Cada recitador muestra sus dos nombres.
+• La lista de recitadores escuchados muestra la seguridad de la respuesta: verde si se encontró, ámbar para un «Quizás».
+• La lista se abre desde abajo y se cierra al deslizarla hacia abajo.
 </es-ES>
 <fr-FR>
-• Cherchez dans la liste des récitateurs par nom, en lettres arabes ou latines, quelle que soit la langue de l'app. Chaque récitateur affiche ses deux noms.
-• La liste des récitateurs entendus montre maintenant la certitude de la réponse : vert si trouvé, ambre pour un « Peut-être ».
-• La liste des récitateurs s'ouvre par le bas et se ferme en la tirant vers le bas.
+• 9 nouveaux récitateurs, 56 en tout : Bandar Baleela, Khalid Al-Jalil, Hazza Al-Balushi, Adel Al-Kalbani, Fahad Al-Kandari et d'autres. Sahl Yasin et Salah Al-Budair sont reconnus beaucoup plus souvent.
+• Cherchez dans la liste en lettres arabes ou latines. Chaque récitateur affiche ses deux noms.
+• La liste des récitateurs entendus montre la certitude de la réponse : vert si trouvé, ambre pour un « Peut-être ».
+• La liste s'ouvre par le bas et se ferme en la tirant vers le bas.
 </fr-FR>
 <it-IT>
-• Cerca nell'elenco dei recitatori per nome, in lettere arabe o latine, qualunque sia la lingua dell'app. Ogni recitatore mostra entrambi i nomi.
-• L'elenco dei recitatori ascoltati ora mostra quanto è sicura la risposta: verde se trovato, ambra per un «Forse».
-• L'elenco dei recitatori si apre dal basso e si chiude trascinandolo verso il basso.
+• 9 nuovi recitatori, 56 in tutto: Bandar Baleela, Khalid Al-Jalil, Hazza Al-Balushi, Adel Al-Kalbani, Fahad Al-Kandari e altri. Sahl Yasin e Salah Al-Budair vengono riconosciuti molto più spesso.
+• Cerca nell'elenco in lettere arabe o latine. Ogni recitatore mostra entrambi i nomi.
+• L'elenco dei recitatori ascoltati mostra quanto è sicura la risposta: verde se trovato, ambra per un «Forse».
+• L'elenco si apre dal basso e si chiude trascinandolo verso il basso.
 </it-IT>

@@ -1,5 +1,5 @@
 {
-  "note": "One entry per reciter the app can name. 'sources' lists public audio used ONLY to compute voiceprints (never shipped). manhuw = github.com/musa11971/manhuw audio/<dir>; everyayah = everyayah.com/data/<dir>. One voiceprint is made per source, so list each style (Murattal, Mujawwad) separately.",
+  "note": "One entry per reciter the app can name. 'sources' lists public audio used ONLY to compute voiceprints (never shipped). manhuw = github.com/musa11971/manhuw audio/<dir>; everyayah = everyayah.com/data/<dir>; mp3quran = cdn.mp3quran.net/audio/<reciter>/<recording>, for example maher/r1. One voiceprint is made per source, so list each recording and style (Murattal, Mujawwad) separately; add \"style\": \"mujawwad\" when the folder name does not say it (the tests report slow recitation apart); \"test_is\": \"<id>\" when the test part of a folder is really another reciter (everyayah's Budair folder has Ath-Thubaity's surah 18).",
   "reciters": [
     {"id": "abdulbasit_abdulsamad", "en": "Abdul Basit Abdus Samad", "ar": "عبد الباسط عبد الصمد", "sources": [{"manhuw": "abdulbasit_abdulsamad"}, {"everyayah": "Abdul_Basit_Murattal_192kbps"}, {"everyayah": "Abdul_Basit_Mujawwad_128kbps"}]},
     {"id": "abdulrahman_sudais", "en": "Abdur-Rahman As-Sudais", "ar": "عبد الرحمن السديس", "sources": [{"manhuw": "abdulrahman_sudais"}, {"everyayah": "Abdurrahmaan_As-Sudais_192kbps"}]},
@@ -27,7 +27,7 @@
     {"id": "abdullah_basfar", "en": "Abdullah Basfar", "ar": "عبد الله بصفر", "sources": [{"everyayah": "Abdullah_Basfar_192kbps"}]},
     {"id": "muhammad_jibreel", "en": "Muhammad Jibreel", "ar": "محمد جبريل", "sources": [{"everyayah": "Muhammad_Jibreel_128kbps"}]},
     {"id": "ahmed_al_ajmi", "en": "Ahmad Al-Ajmi", "ar": "أحمد العجمي", "sources": [{"everyayah": "Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net"}]},
-    {"id": "salah_al_budair", "en": "Salah Al-Budair", "ar": "صلاح البدير", "sources": [{"everyayah": "Salah_Al_Budair_128kbps"}]},
+    {"id": "salah_al_budair", "en": "Salah Al-Budair", "ar": "صلاح البدير", "sources": [{"everyayah": "Salah_Al_Budair_128kbps", "test_is": "abdulbari_thubaity"}, {"mp3quran": "salah-budair/r1"}]},
     {"id": "muhammad_tablawi", "en": "Muhammad At-Tablawi", "ar": "محمد الطبلاوي", "sources": [{"everyayah": "Mohammad_al_Tablaway_128kbps"}]},
     {"id": "khalid_al_qahtani", "en": "Khalid Al-Qahtani", "ar": "خالد القحطاني", "sources": [{"everyayah": "Khaalid_Abdullaah_al-Qahtaanee_192kbps"}]},
     {"id": "abdullah_al_juhani", "en": "Abdullah Awad Al-Juhani", "ar": "عبد الله عواد الجهني", "sources": [{"everyayah": "Abdullaah_3awwaad_Al-Juhaynee_128kbps"}]},
@@ -40,13 +40,22 @@
     {"id": "muhammad_abdulkarim", "en": "Muhammad Abdul Karim", "ar": "محمد عبد الكريم", "sources": [{"everyayah": "Muhammad_AbdulKareem_128kbps"}]},
     {"id": "muhsin_al_qasim", "en": "Abdul Muhsin Al-Qasim", "ar": "عبد المحسن القاسم", "sources": [{"everyayah": "Muhsin_Al_Qasim_192kbps"}]},
     {"id": "nabil_rifai", "en": "Nabil Ar-Rifai", "ar": "نبيل الرفاعي", "sources": [{"everyayah": "Nabil_Rifa3i_48kbps"}]},
-    {"id": "sahl_yasin", "en": "Sahl Yasin", "ar": "سهل ياسين", "sources": [{"everyayah": "Sahl_Yassin_128kbps"}]},
+    {"id": "sahl_yasin", "en": "Sahl Yasin", "ar": "سهل ياسين", "sources": [{"everyayah": "Sahl_Yassin_128kbps"}, {"mp3quran": "sahl-yassin/r1"}]},
     {"id": "salah_bukhatir", "en": "Salah Bukhatir", "ar": "صلاح بوخاطر", "sources": [{"everyayah": "Salaah_AbdulRahman_Bukhatir_128kbps"}]},
     {"id": "yasser_salamah", "en": "Yasser Salamah", "ar": "ياسر سلامة", "sources": [{"everyayah": "Yaser_Salamah_128kbps"}]},
     {"id": "aziz_alili", "en": "Aziz Alili", "ar": "عزيز عليلي", "sources": [{"everyayah": "aziz_alili_128kbps"}]},
     {"id": "khalifa_al_tunaiji", "en": "Khalifa Al-Tunaiji", "ar": "خليفة الطنيجي", "sources": [{"everyayah": "khalefa_al_tunaiji_64kbps"}]},
     {"id": "mahmoud_al_banna", "en": "Mahmoud Ali Al-Banna", "ar": "محمود علي البنا", "sources": [{"everyayah": "mahmoud_ali_al_banna_32kbps"}]},
     {"id": "ibrahim_al_dosary", "en": "Ibrahim Al-Dosary (Warsh)", "ar": "إبراهيم الدوسري (ورش)", "sources": [{"everyayah": "warsh/warsh_ibrahim_aldosary_128kbps"}]},
-    {"id": "yassin_al_jazaery", "en": "Yassin Al-Jazaery (Warsh)", "ar": "ياسين الجزائري (ورش)", "sources": [{"everyayah": "warsh/warsh_yassin_al_jazaery_64kbps"}]}
+    {"id": "yassin_al_jazaery", "en": "Yassin Al-Jazaery (Warsh)", "ar": "ياسين الجزائري (ورش)", "sources": [{"everyayah": "warsh/warsh_yassin_al_jazaery_64kbps"}]},
+    {"id": "bandar_baleela", "en": "Bandar Baleela", "ar": "بندر بليلة", "sources": [{"mp3quran": "bandar-baleela/r1"}]},
+    {"id": "khalid_al_jalil", "en": "Khalid Al-Jalil", "ar": "خالد الجليل", "sources": [{"mp3quran": "khalid-jalil/r1"}]},
+    {"id": "hazza_al_balushi", "en": "Hazza Al-Balushi", "ar": "هزاع البلوشي", "sources": [{"mp3quran": "hazza-balushi/r1"}]},
+    {"id": "adel_al_kalbani", "en": "Adel Al-Kalbani", "ar": "عادل الكلباني", "sources": [{"mp3quran": "adel-kalbani/r1"}]},
+    {"id": "fahad_al_kandari", "en": "Fahad Al-Kandari", "ar": "فهد الكندري", "sources": [{"mp3quran": "fahad-kandari/r1"}]},
+    {"id": "omar_al_kazabri", "en": "Omar Al-Kazabri (Warsh)", "ar": "عمر القزابري (ورش)", "sources": [{"mp3quran": "omar-kazabri/r1"}]},
+    {"id": "noreen_siddiq", "en": "Noreen Muhammad Siddiq (Ad-Duri)", "ar": "نورين محمد صديق (الدوري)", "sources": [{"mp3quran": "noreen-siddiq/r1"}]},
+    {"id": "ibrahim_al_akhdar", "en": "Ibrahim Al-Akhdar", "ar": "إبراهيم الأخضر", "sources": [{"mp3quran": "ibrahim-akhdar/r1"}]},
+    {"id": "abdulbari_thubaity", "en": "Abdul Bari Ath-Thubaity", "ar": "عبد البارئ الثبيتي", "sources": [{"mp3quran": "abdulbari-thubaiti/r1"}]}
   ]
 }

@@ -46,15 +46,15 @@ what makes far recordings work.
 
 Measured on 62 real recordings (`app/tests/fixtures/phone`): a laptop loudspeaker playing studio recitations, a
 moto g75 recording with its raw microphone, one room. None of this audio was used to make voiceprints. The list
-had 47 reciters (December 2026).
+had 56 reciters (December 2026).
 
 | Phone position | Named right | Named wrong | No name for a reciter in the list |
 |----------------|-------------|-------------|-----------------------------------|
-| 30 cm          | 27 of 31    | 0 of 31     | 4 of 31                           |
-| 2 m            | 23 of 31    | 0 of 31     | 8 of 31                           |
+| 30 cm          | 28 of 31    | 0 of 31     | 3 of 31                           |
+| 2 m            | 25 of 31    | 0 of 31     | 6 of 31                           |
 
-Of the 12 listens without a name, 10 answered "Not sure". When the true reciter is removed from the list first (so
-the right answer is no name), the app still gave a name in 1 of 62 cases (2 of 62 before the lead rule).
+Of the 9 listens without a name, 5 showed the right reciter as a "maybe". When the true reciter is removed from the
+list first (so the right answer is no name), the app still gave a name in 1 of 62 cases.
 
 These numbers are a test in this repository (`app/tests/unit/phone-recordings.test.ts`). The build fails if a
 change makes them worse.
@@ -71,17 +71,21 @@ passed through the app's converter:
 No wrong name in any cell. A 44.1 kHz microphone gives the same counts as a 48 kHz one. Six of the raw phone clips
 are a test (`app/tests/unit/phone-raw.test.ts`); five of them got no name with the old converter.
 
-A second, larger test uses held-out audio of every reciter passed through a simulated phone path (about 760
-listens of 10 seconds, from the recordings with at least one minute of held-out audio). It is harsher than the real recordings and shows what 62 clips cannot:
+A second, larger test (`tools/heldout.py`) uses audio of every reciter that made no voiceprint, passed through a
+simulated phone path: about 1270 listens of 10 seconds. It shows what 62 clips cannot:
 
 | Recitation                                  | Named right | Named wrong | Reciter removed from the list, still named |
 |---------------------------------------------|-------------|-------------|--------------------------------------------|
-| Normal pace (Murattal)                      | 90%         | 0%          | 2.0%                                       |
-| Slow and melodic (Mujawwad, 2 recordings)   | 31%         | 1.9%        | 21%                                        |
+| Normal pace (Murattal), 1191 listens        | 94.8%       | 0%          | 3.0%                                       |
+| Slow and melodic (Mujawwad, 2 recordings)   | 48%         | 6.5%        | 30%                                        |
 
-Measured with 45 reciters, before the 2 newest were added. Before the lead rule it was 90.3% / 0.8% / 3.8% at
-normal pace and 52% / 7.7% / 38% for Mujawwad: the rule gives up a few right names to remove most wrong ones.
-The 0.05 lead was chosen on this same data, so it is a good sign, not a proof on new audio.
+Measured with 56 reciters (December 2026). With the 47 reciters before, the same test gave 91.1% / 0% / 4.7% at
+normal pace. Every reciter added must pass this test without making the others worse. The 0.60 and 0.05 limits
+were chosen on earlier runs of this kind of data, so it is a good sign, not a proof on new audio.
+
+Reciters added from mp3quran.net get their voiceprint from three surahs (36, 50, 67) and are tested on three
+others (18, 19, 55): a voice can change from one surah to another. On 10 reciters, a voiceprint from one surah
+named 460 of 600 listens of other surahs, a voiceprint from three surahs 573 of 600.
 
 The "maybe" guess of step 6 was measured in December 2026 on 186 real recordings (the two tables above):
 
@@ -96,9 +100,9 @@ zero on the 62 clips of the repository.
 
 Known limits, stated plainly:
 
-- A "maybe" name is a guess. For a reciter who is not in the list it showed someone else's name in about 2 of 100
-  listens.
-- A wrong name is rare but not impossible: none at normal pace in the larger test, about 2 in 100 for Mujawwad.
+- A "maybe" name is a guess. For a reciter who is not in the list it showed someone else's name in about 3 of 100
+  listens (2 of the 62 real recordings). The more reciters in the list, the more often a stranger is close to one.
+- A wrong name is rare but not impossible: none at normal pace in the larger test, about 6 in 100 for Mujawwad.
 - Slow, melodic recitation (Mujawwad) is the weak spot. The voice model was trained on speech, and on long sung
   vowels it hears the style more than the person. The app says so when it answers "Not in my list".
 - The 2 newest reciters (Ibrahim Al-Dosary and Yassin Al-Jazaery, both Warsh) have no real phone recordings in the
