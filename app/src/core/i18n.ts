@@ -30,6 +30,7 @@ const en = {
     historyTitle: 'Found this session',
     knownReciters: 'Reciters I know',
     close: 'Close',
+    maybeTag: 'Maybe',
 
     welcomeTitle: 'Welcome to Qari Finder',
     welcomeDesc: 'Hold your phone near a Quran recitation. In about 10 seconds the app tells you who is reciting, if the reciter is in its list.',
@@ -87,6 +88,7 @@ export const translations: Record<Lang, Dict> = {
         historyTitle: 'تم التعرف عليهم في هذه الجلسة',
         knownReciters: 'القرّاء الذين أعرفهم',
         close: 'إغلاق',
+        maybeTag: 'ربما',
 
         welcomeTitle: 'مرحباً بك في قارئ فايندر',
         welcomeDesc: 'قرّب هاتفك من تلاوة للقرآن. خلال نحو 10 ثوانٍ يخبرك التطبيق من القارئ، إذا كان في قائمته.',
@@ -139,6 +141,7 @@ export const translations: Record<Lang, Dict> = {
         historyTitle: 'Trouvés pendant cette session',
         knownReciters: 'Récitateurs que je connais',
         close: 'Fermer',
+        maybeTag: 'Peut-être',
 
         welcomeTitle: 'Bienvenue dans Qari Finder',
         welcomeDesc: 'Approchez votre téléphone d\'une récitation du Coran. En 10 secondes environ, l\'application vous dit qui récite, si le récitateur est dans sa liste.',
@@ -191,6 +194,7 @@ export const translations: Record<Lang, Dict> = {
         historyTitle: 'Encontrados en esta sesión',
         knownReciters: 'Recitadores que conozco',
         close: 'Cerrar',
+        maybeTag: 'Quizás',
 
         welcomeTitle: 'Bienvenido a Qari Finder',
         welcomeDesc: 'Acerca tu teléfono a una recitación del Corán. En unos 10 segundos la aplicación te dice quién recita, si el recitador está en su lista.',
@@ -243,6 +247,7 @@ export const translations: Record<Lang, Dict> = {
         historyTitle: 'Trovati in questa sessione',
         knownReciters: 'Recitatori che conosco',
         close: 'Chiudi',
+        maybeTag: 'Forse',
 
         welcomeTitle: 'Benvenuto in Qari Finder',
         welcomeDesc: 'Avvicina il telefono a una recitazione del Corano. In circa 10 secondi l\'app ti dice chi sta recitando, se il recitatore è nella sua lista.',

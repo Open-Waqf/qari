@@ -11,6 +11,11 @@ test('listens for about 10 seconds and names the reciter', async ({page}) => {
     await expect(page.locator('#listen-ring')).toContainText('Mishary', {timeout: 90_000});
     await expect(page.locator('#status-pill')).toContainText('Reciter found');
     await expect(page.locator('#match-history')).toContainText('Mishary');
+    // a sure answer is green in the list, like the ring, with no "Maybe" mark
+    const row = page.locator('#match-history li').first();
+    await expect(row).toHaveClass(/found/);
+    await expect(row).not.toContainText('Maybe');
+    expect(await row.evaluate(e => getComputedStyle(e).borderInlineStartColor)).toBe('rgb(16, 185, 129)');
     await expect(page.locator('#listen-btn')).toHaveText(/Listen again/);
     expect(errors).toEqual([]);
 });

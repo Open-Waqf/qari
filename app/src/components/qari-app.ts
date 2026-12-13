@@ -22,6 +22,7 @@ import './ui/pwa-install-banner';
 import type {DebugListen} from './ui/debug-panel';
 import type {RingMode} from './ui/listen-ring';
 import type {ReciterList} from './ui/reciter-list';
+import {addToHistory, type HistoryEntry} from '../core/history';
 import type {StatusState} from './ui/status-pill';
 
 type Phase = 'idle' | 'loading' | 'listening' | 'thinking' | 'match' | 'maybe' | 'unsure' | 'nomatch' | 'quiet' | 'error';
@@ -44,7 +45,7 @@ export class QariApp extends LitElement {
     @state() private phase: Phase = 'idle';
     @state() private progress = 0;
     @state() private match: Reciter | null = null;
-    @state() private found: Reciter[] = [];
+    @state() private found: HistoryEntry<Reciter>[] = [];
     @state() private reciters: Reciter[] = [];
     @state() private errorMsg = '';
     @state() private errorHint = '';
@@ -117,12 +118,13 @@ export class QariApp extends LitElement {
             if (result.match) {
                 const m = result.match;
                 this.match = m;
-                this.found = [m, ...this.found.filter(r => r.id !== m.id)];
+                this.found = addToHistory(this.found, m, 'found');
                 this.phase = 'match';
                 void platform.hapticSuccess();
             } else if (result.maybe) {
-                // a guess: shown in another colour, never added to the found list
+                // a guess: shown in amber, here and in the list below, never as found
                 this.match = result.maybe;
+                this.found = addToHistory(this.found, result.maybe, 'maybe');
                 this.phase = 'maybe';
             } else {
                 this.phase = result.noVoice ? 'quiet' : result.unsure ? 'unsure' : 'nomatch';
@@ -250,7 +252,8 @@ export class QariApp extends LitElement {
                     </button>
 
                     <match-history id="match-history" ?hidden=${!this.found.length}
-                                   .heading=${t.historyTitle} .names=${this.found.map(this.nameOf)}></match-history>
+                                   .heading=${t.historyTitle} .maybeLabel=${t.maybeTag}
+                                   .rows=${this.found.map(e => ({name: this.nameOf(e.reciter), certainty: e.certainty}))}></match-history>
 
                     <p class="version-line">
                         v${__APP_VERSION__} ·

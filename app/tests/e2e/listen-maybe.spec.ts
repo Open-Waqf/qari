@@ -17,6 +17,12 @@ test('a near miss far ahead of the others shows the name as a guess, never as fo
     await expect(page.locator('#status-pill')).toContainText('Maybe, not sure');
     await expect(page.locator('#status-pill')).not.toContainText('Reciter found');
     await expect(page.locator('#hint')).toContainText('Move closer');
-    await expect(page.locator('#match-history')).toBeHidden(); // a guess is not kept as found
+    // a guess goes into the list heard this session, but in amber and marked "Maybe", never green
+    const row = page.locator('#match-history li');
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText('Mishary');
+    await expect(row).toContainText('Maybe');
+    await expect(row).toHaveClass(/maybe/);
+    expect(await row.evaluate(e => getComputedStyle(e).borderInlineStartColor)).toBe('rgb(255, 170, 0)');
     expect(errors).toEqual([]);
 });
