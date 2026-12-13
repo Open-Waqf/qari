@@ -31,6 +31,8 @@ const en = {
     knownReciters: 'Reciters I know',
     close: 'Close',
     maybeTag: 'Maybe',
+    searchReciter: 'Search (Arabic or Latin letters)',
+    noReciterFound: 'No reciter with this name',
 
     welcomeTitle: 'Welcome to Qari Finder',
     welcomeDesc: 'Hold your phone near a Quran recitation. In about 10 seconds the app tells you who is reciting, if the reciter is in its list.',
@@ -89,6 +91,8 @@ export const translations: Record<Lang, Dict> = {
         knownReciters: 'القرّاء الذين أعرفهم',
         close: 'إغلاق',
         maybeTag: 'ربما',
+        searchReciter: 'بحث (بالعربية أو باللاتينية)',
+        noReciterFound: 'لا يوجد قارئ بهذا الاسم',
 
         welcomeTitle: 'مرحباً بك في قارئ فايندر',
         welcomeDesc: 'قرّب هاتفك من تلاوة للقرآن. خلال نحو 10 ثوانٍ يخبرك التطبيق من القارئ، إذا كان في قائمته.',
@@ -142,6 +146,8 @@ export const translations: Record<Lang, Dict> = {
         knownReciters: 'Récitateurs que je connais',
         close: 'Fermer',
         maybeTag: 'Peut-être',
+        searchReciter: 'Chercher (arabe ou latin)',
+        noReciterFound: 'Aucun récitateur avec ce nom',
 
         welcomeTitle: 'Bienvenue dans Qari Finder',
         welcomeDesc: 'Approchez votre téléphone d\'une récitation du Coran. En 10 secondes environ, l\'application vous dit qui récite, si le récitateur est dans sa liste.',
@@ -195,6 +201,8 @@ export const translations: Record<Lang, Dict> = {
         knownReciters: 'Recitadores que conozco',
         close: 'Cerrar',
         maybeTag: 'Quizás',
+        searchReciter: 'Buscar (árabe o latino)',
+        noReciterFound: 'Ningún recitador con este nombre',
 
         welcomeTitle: 'Bienvenido a Qari Finder',
         welcomeDesc: 'Acerca tu teléfono a una recitación del Corán. En unos 10 segundos la aplicación te dice quién recita, si el recitador está en su lista.',
@@ -248,6 +256,8 @@ export const translations: Record<Lang, Dict> = {
         knownReciters: 'Recitatori che conosco',
         close: 'Chiudi',
         maybeTag: 'Forse',
+        searchReciter: 'Cerca (arabo o latino)',
+        noReciterFound: 'Nessun recitatore con questo nome',
 
         welcomeTitle: 'Benvenuto in Qari Finder',
         welcomeDesc: 'Avvicina il telefono a una recitazione del Corano. In circa 10 secondi l\'app ti dice chi sta recitando, se il recitatore è nella sua lista.',

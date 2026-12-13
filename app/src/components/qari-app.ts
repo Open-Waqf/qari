@@ -267,8 +267,9 @@ export class QariApp extends LitElement {
                 </footer>
             </div>
 
-            <reciter-list .heading=${t.knownReciters} .closeLabel=${t.close}
-                          .names=${this.reciters.map(this.nameOf).sort((a, b) => a.localeCompare(b, i18n.currentLang))}></reciter-list>
+            <reciter-list .heading=${t.knownReciters} .closeLabel=${t.close} .searchLabel=${t.searchReciter}
+                          .noResult=${t.noReciterFound} .reciters=${this.reciters}
+                          .arabicFirst=${i18n.currentLang === 'ar'} .locale=${i18n.currentLang}></reciter-list>
 
             <div id="pwa-toast" class="pwa-toast" role="status">
                 <span class="message">${t.newUpdate}</span>
