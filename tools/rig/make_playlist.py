@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from qari_voice import reciters, source_files
+from qari_voice import clip_name, reciters, source_files
 
 work = Path(sys.argv[1])
 out = work / "play"
@@ -19,12 +19,15 @@ for r in reciters():
         files = source_files(s, "test")
         if not files:
             raise SystemExit(f"no test audio for {s}; run fetch_audio.py")
+        name = clip_name(s)
         if "manhuw" in s:
-            name, args, start = "mh_" + s["manhuw"], ["-i", str(files[0])], 12
+            args, start = ["-i", str(files[0])], 12
+        elif "mp3quran" in s:
+            args, start = ["-i", str(files[0])], 40  # past the opening formulas
         else:
             lst = out / "_concat.txt"
             lst.write_text("".join(f"file '{p}'\n" for p in files))
-            name, args, start = s["everyayah"].replace("/", "_"), ["-f", "concat", "-safe", "0", "-i", str(lst)], 6
+            args, start = ["-f", "concat", "-safe", "0", "-i", str(lst)], 6
         dst = out / f"known__{name}.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", *args, "-ss", str(start), "-t", "10", "-ac", "1", "-ar", "44100", str(dst)], check=True)
         playlist.append({"id": f"known__{name}", "label": r["id"], "file": str(dst)})

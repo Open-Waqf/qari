@@ -10,13 +10,13 @@ from pathlib import Path
 
 import numpy as np
 
-from qari_voice import FIXTURES, SR, VoiceModel, fbank, load, reciters
+from qari_voice import FIXTURES, SR, VoiceModel, clip_name, fbank, load, reciters
 
 rig = Path(sys.argv[1])
 by_dir = {}
 for r in reciters():
     for s in r["sources"]:
-        by_dir[s["everyayah"].replace("/", "_") if "everyayah" in s else "mh_" + s["manhuw"]] = r["id"]
+        by_dir[clip_name(s)] = s.get("test_is", r["id"])  # the rig clips are cut from the test part
 manifest = []
 for pos in sorted(p.name for p in (rig / "phone").iterdir() if p.is_dir()):
     out = FIXTURES / "phone" / pos

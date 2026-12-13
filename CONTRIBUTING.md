@@ -12,15 +12,20 @@ Thank you for helping. The most useful contributions are new reciters and test r
 No training is needed. A reciter is a voiceprint made from a few minutes of audio.
 
 1. Add an entry to `tools/reciters.json`: an `id`, the name in English and Arabic, and at least one source
-   (a folder of everyayah.com, or a folder of the manhuw collection). Add one source per style
-   (Murattal and Mujawwad are different sources).
-2. `python fetch_audio.py` downloads the audio into `tools/.cache` (never committed).
+   (a folder of everyayah.com, a folder of the manhuw collection, or a recording of mp3quran.net such as
+   `{"mp3quran": "maher/r1"}`). Add one source per recording and style: Murattal and Mujawwad, or an old and a
+   new recording of the same reciter, can sound like two different voices to the model.
+2. `python fetch_audio.py` downloads the audio into `tools/.cache` (never committed). It refuses a file sampled
+   below 16 kHz: such a file has no sound up to 8 kHz and the reciter would not be named.
 3. `python enroll.py` rewrites `app/public/models/voiceprints.json`.
-4. `python evaluate.py` prints the scores on the real phone recordings. They must not get worse.
-5. `cd ../app && npm run test:unit` runs the same check in the app's own code.
+4. `python heldout.py` scores every reciter on audio that made no voiceprint, clean and through the simulated
+   phone path. Run it before and after. The new reciter must be named in most of his listens, and for everyone
+   together "named wrong" and "removed: named" must not go up. A reciter the app cannot name is not added.
+5. `python evaluate.py` prints the scores on the real phone recordings. They must not get worse.
+6. `cd ../app && npm run test:unit` runs the same check in the app's own code.
 
-A new reciter can take answers away from a reciter with a close voice. If step 4 shows that, say so in the pull
-request instead of lowering the limits in the test.
+A new reciter can take answers away from a reciter with a close voice. If step 4 or 5 shows that, say so in the
+pull request instead of lowering the limits in the test.
 
 ## Add test recordings
 

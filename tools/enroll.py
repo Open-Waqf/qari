@@ -6,17 +6,18 @@ fetch_audio.py, run this, run evaluate.py and the app tests. No model training i
 Usage: python enroll.py"""
 import base64
 import json
+import zlib
 
 import numpy as np
 
-from qari_voice import (PhonePath, VOICEPRINTS_PATH, VoiceModel, load, reciters, source_files, source_name,
-                        spaced_chunks, unit_mean)
+from qari_voice import (PhonePath, VOICEPRINTS_PATH, VoiceModel, reciters, source_files, source_name,
+                        source_segments, spaced_chunks, unit_mean)
 
 THRESHOLD = 0.60          # fixed on clean audio of reciters outside the list; see README "How the numbers were measured"
 LEAD = 0.05               # the best must be this far ahead of the second (measured December 2026, see README)
 CHUNK_S, PER_FILE, PER_SOURCE = 3.0, 12, 90
 
-model, phone = VoiceModel(), PhonePath()
+model = VoiceModel()
 rs = reciters()
 prints, vectors = [], []
 for i, r in enumerate(rs):
@@ -24,11 +25,12 @@ for i, r in enumerate(rs):
         files = source_files(s, "enrol")
         if not files:
             raise SystemExit(f"no enrolment audio for {source_name(s)}; run fetch_audio.py")
-        if "manhuw" in s:
-            chunks = [c for f in files for c in spaced_chunks(load(f), CHUNK_S, PER_FILE)]
-        else:
-            chunks = spaced_chunks(np.concatenate([load(f) for f in files]), CHUNK_S, 30)
+        # manhuw: 12 chunks from each file; everyayah: 30 from its one stretch; mp3quran: 30 from each surah
+        per = PER_FILE if "manhuw" in s else 30
+        chunks = [c for a in source_segments(s, "enrol") for c in spaced_chunks(a, CHUNK_S, per)]
         chunks = chunks[:PER_SOURCE]
+        # Each source has its own fixed microphone noise, so adding or moving a reciter never changes the others.
+        phone = PhonePath(seed=zlib.crc32(source_name(s).encode()))
         for is_phone in (False, True):
             vectors.append(unit_mean([model.embed(phone.apply(c) if is_phone else c) for c in chunks]))
             prints.append({"r": i, "src": source_name(s), "phone": is_phone})

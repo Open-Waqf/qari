@@ -15,7 +15,13 @@ MODEL_PATH = REPO / "app/public/models/voice.onnx"
 VOICEPRINTS_PATH = REPO / "app/public/models/voiceprints.json"
 FIXTURES = REPO / "app/tests/fixtures"
 SR = 16000
-ENROL_SURAH, TEST_SURAH = "036", "018"        # public per-ayah files: surah 36 enrols, surah 18 is only ever a test
+ENROL_SURAH, TEST_SURAH = "036", "018"        # surah 36 enrols, surah 18 is only ever a test
+# mp3quran.net has one file per surah: only the start of each is fetched and used. Three surahs enrol and three
+# others test, because a voice can change from one surah to another (measured December 2026 on 10 reciters:
+# a voiceprint from one surah named 460 of 600 listens of other surahs, from three surahs 573 of 600).
+MP3QURAN_URL = "https://cdn.mp3quran.net/audio/{}/{}.mp3"
+MP3QURAN_SURAHS = {"enrol": ["036", "050", "067"], "test": ["018", "019", "055"]}
+MP3QURAN_SECONDS = {"enrol": 240, "test": 200}
 
 
 def reciters():
@@ -35,12 +41,42 @@ def source_files(source, part):
     if "manhuw" in source:
         files = sorted((CACHE / "manhuw/audio" / source["manhuw"]).glob("*.mp3"))
         return files[:-1] if part == "enrol" else files[-1:]
+    if "mp3quran" in source:
+        return [f for f in (mp3quran_dir(source) / f"{n}.mp3" for n in MP3QURAN_SURAHS[part]) if f.exists()]
     surah = ENROL_SURAH if part == "enrol" else TEST_SURAH
     return sorted((CACHE / "everyayah" / source["everyayah"]).glob(f"{surah}*.mp3"))
 
 
+def mp3quran_dir(source):
+    """Cache folder of an mp3quran source such as "maher/r1" (reciter code / recording)."""
+    return CACHE / "mp3quran" / source["mp3quran"].replace("/", "_")
+
+
+def source_segments(source, part):
+    """The audio of one part of a source, as the stretches that belong together: one per surah for mp3quran,
+    one per file for manhuw, a single one for everyayah (its per-ayah files follow each other)."""
+    files = source_files(source, part)
+    if "mp3quran" in source:
+        if len(files) != len(MP3QURAN_SURAHS[part]):
+            raise SystemExit(f"audio missing for mp3quran:{source['mp3quran']}; run fetch_audio.py")
+        return [load(["-t", str(MP3QURAN_SECONDS[part]), "-i", str(f)]) for f in files]
+    if "manhuw" in source:
+        return [load(f) for f in files]
+    return [np.concatenate([load(f) for f in files])]
+
+
+def clip_name(source):
+    """A file-safe name for one source, used for rig clips and fixtures."""
+    if "manhuw" in source:
+        return "mh_" + source["manhuw"]
+    if "mp3quran" in source:
+        return "mq_" + source["mp3quran"].replace("/", "_")
+    return source["everyayah"].replace("/", "_")
+
+
 def source_name(source):
-    return "manhuw:" + source["manhuw"] if "manhuw" in source else "everyayah:" + source["everyayah"]
+    kind = next(k for k in ("manhuw", "everyayah", "mp3quran") if k in source)
+    return f"{kind}:{source[kind]}"
 
 
 def fbank(x):
