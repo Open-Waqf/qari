@@ -47,15 +47,21 @@ android {
     buildTypes {
         // Test builds install next to the Play Store app: own id and name ("Qari Finder Dev",
         // see src/debug/res), own data.
+        // Both builds are shrunk by R8, which removes unused library code. "Qari Finder Dev" loses
+        // the same code as the app that ships, so a plugin broken by shrinking shows up on
+        // the phone. Only the release also renames and optimizes what is left.
+        // TURNED ON IN DEC 2026 AND NOT TESTED ON A PHONE YET. Before the next release:
+        // install "Qari Finder Dev", try every native feature by hand, and measure cold start.
+        // If a plugin breaks, add a keep rule to proguard-rules.pro. Then delete these 3 lines.
         debug {
             applicationIdSuffix ".dev"
             versionNameSuffix "-dev"
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         release {
             if (hasSigningConfig) signingConfig signingConfigs.release
-            // Not minified: the app is a web view plus two small plugins, and a minified
-            // build was never tested on a phone.
-            minifyEnabled false
+            minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

@@ -99,8 +99,12 @@ const files = unzipSync(new Uint8Array(fs.readFileSync(APK)), {filter: (f) => f.
 const dex = Object.values(files)
     .map((b) => Buffer.from(b).toString('latin1'))
     .join('\n');
+// The release is shrunk by R8, which renames most classes, so a tracker's class path is no
+// longer readable in the DEX. R8 writes the real names to mapping.txt (with dots): read it too.
+const MAPPING = path.join(path.dirname(APK), '../../mapping', path.basename(path.dirname(APK)), 'mapping.txt');
+const realNames = fs.existsSync(MAPPING) ? fs.readFileSync(MAPPING, 'latin1').replaceAll('.', '/') : '';
 for (const [name, needles] of TRACKERS) {
-    if (needles.some((n) => dex.includes(n))) problems.push(`tracker inside: ${name}`);
+    if (needles.some((n) => dex.includes(n) || realNames.includes(n))) problems.push(`tracker inside: ${name}`);
 }
 
 if (problems.length) {
