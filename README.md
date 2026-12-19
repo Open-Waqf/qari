@@ -182,6 +182,8 @@ Needs Node 24. Phone, Android and release commands: see `app/README.md`.
 See [PRIVACY.md](PRIVACY.md). Short version: the app has no server and sends nothing. A browser test
 (`app/tests/e2e/interface.spec.ts`, "nothing is sent to another server") checks it.
 
+Found a security problem? [SECURITY.md](SECURITY.md) says how to report it in private.
+
 ## Licence and credits
 
 The code is under GPL-3.0-or-later. The voice model, the audio sources and the libraries have their own licences:
