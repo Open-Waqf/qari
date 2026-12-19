@@ -66,15 +66,24 @@ jobs:
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('app/package-lock.json') }}
+          # the browser list is in the key: a cache made for Chromium alone would lack Firefox and WebKit
+          key: ${{ runner.os }}-playwright-chromium-firefox-webkit-${{ hashFiles('app/package-lock.json') }}
 
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Install Playwright system libraries
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps chromium firefox webkit
+
+      # GitHub's machines have no sound card. Without a sound server the audio clock of Firefox and WebKit never
+      # runs and the app hears nothing; PulseAudio adds a silent output when it finds no card.
+      - name: Sound server for Firefox and WebKit
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl info
 
       # The same command as on the computer: typecheck, unit tests (with the accuracy gate
       # on the real phone recordings), production build, then the browser tests against
