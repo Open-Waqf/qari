@@ -45,8 +45,8 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
    wrong early name in the 62 real recordings, in about 1260 simulated phone listens, or in 720 listens of 30
    reciters who are not in the list; 29 of the 62 real recordings are named early, and the mean wait goes from
    10 to 8.2 seconds, with the same right names in total.
-8. Under a name (found or "Maybe"), "Hear more" opens the reciter's page on mp3quran.net in the browser (Arabic
-   page when the app is in Arabic), and "Share" opens the phone's share menu with the name and the app's address.
+8. Under a name (found or "Maybe"), "Hear more" opens the reciter's page on mp3quran.net in the browser (in the
+   app's language when the site has it: Arabic, French, Spanish, Indonesian, Urdu, Turkish; else English), and "Share" opens the phone's share menu with the name and the app's address.
    146 of the 150 reciters have a page; the page names are in `tools/reciters.json` (`page`), checked by hand
    for the first 56 and taken from mp3quran.net's own list for the others.
 
@@ -124,13 +124,17 @@ zero on the 62 clips of the repository.
 
 Known limits, stated plainly:
 
-- A "maybe" name is a guess. For a reciter who is not in the list it showed someone else's name in about 3 of 100
-  listens (2 of the 62 real recordings). The more reciters in the list, the more often a stranger is close to one.
-- A wrong name is rare but not impossible: none at normal pace in the larger test, about 6 in 100 for Mujawwad.
+- A "maybe" name is a guess. For a reciter who is not in the list it showed someone else's name in about 2 of 100
+  listens of the larger test (0 of the 62 real recordings with 150 reciters, 2 with 56). The more reciters in the
+  list, the more often a stranger is close to one.
+- A wrong name is rare but not impossible: none at normal pace in the larger test, about 4 in 100 for Mujawwad.
 - Slow, melodic recitation (Mujawwad) is the weak spot. The voice model was trained on speech, and on long sung
   vowels it hears the style more than the person. The app says so when it answers "Not in my list".
-- The 2 newest reciters (Ibrahim Al-Dosary and Yassin Al-Jazaery, both Warsh) have no real phone recordings in the
-  tests. On their held-out audio through the simulated phone path they were named in every listen.
+- The 94 reciters added in December 2026 have no real phone recordings in the tests. On their held-out audio
+  through the simulated phone path they were named in 95 of 100 listens; on a real phone expect fewer, because they
+  need a score of 0.66 instead of 0.60. Most of them have a single recording, tested on other surahs of that same
+  recording.
+- Indonesian, Urdu and Turkish were translated without a native speaker's review.
 - In a noisy place the check of step 3 can take a real recitation for a steady noise and answer "I do not hear
   a recitation": 6 of 59 laptop recordings and 1 of 46 phone recordings in December 2026, most of which would
   have been named right. Its limits come from one phone in one room and need more recordings before they move.
