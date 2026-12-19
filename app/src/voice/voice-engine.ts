@@ -29,8 +29,8 @@ class VoiceEngine {
     private loading: Promise<void> | null = null;
     /** True once the model is in memory: a listen then starts at once. */
     ready = false;
-    /** Size of the one-time download (voice model and its runtime), in megabytes. */
-    readonly downloadMb = Math.round(__ASSET_BYTES__ / 1e6);
+    /** Size of the one-time download (voice model and its runtime, as the site sends them), in megabytes. */
+    readonly downloadMb = Math.round(__DOWNLOAD_BYTES__ / 1e6);
     /** Called with 0..1 while the model is downloaded for the first time. Never called once it is on the device. */
     onDownload: ((fraction: number) => void) | null = null;
     private calls = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();

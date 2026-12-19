@@ -26,7 +26,7 @@ vi.mock('../../src/core/audio-manager', () => ({
         },
     },
 }));
-vi.hoisted(() => Object.assign(globalThis, {__ASSET_BYTES__: 41_000_000})); // set by Vite in the app
+vi.hoisted(() => Object.assign(globalThis, {__ASSET_BYTES__: 28_000_000, __DOWNLOAD_BYTES__: 16_000_000})); // set by Vite in the app
 vi.mock('../../src/core/platform-service', () => ({platform: {isWeb: true, isNative: false}}));
 
 import {ListenCancelled, NoAudio, voiceEngine} from '../../src/voice/voice-engine';

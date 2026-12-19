@@ -40,6 +40,10 @@ test('a first visit shows the download progress and says it happens once', async
     await openApp(page, '/', 'en');
     await page.locator('#listen-btn').click();
     await expect(page.locator('#hint')).toContainText(/First use: downloading the voice model \(\d+ MB\)/);
+    // the size that really travels (gzipped, about 16 MB), not the unpacked 28 MB that scared people on mobile data
+    const mb = Number((await page.locator('#hint').innerText()).match(/\((\d+) MB\)/)![1]);
+    expect(mb).toBeGreaterThanOrEqual(12);
+    expect(mb).toBeLessThanOrEqual(20);
     await expect(page.locator('#listen-ring')).toContainText(/\d+ %/);
     // then the listen goes on as usual
     await expect(page.locator('#listen-ring')).toContainText('Mishary', {timeout: 90_000});

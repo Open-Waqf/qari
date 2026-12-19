@@ -90,6 +90,9 @@ signed with another key than the Open Waqf upload key.
 - The service worker precaches the small files. The voice model (13 MB, weights stored at half precision and
   turned back to full precision when it loads) and the WebAssembly runtime (15 MB) are downloaded once by the voice
   worker, which keeps its own copy. A new model gets a new copy and the old one is deleted.
+- The site sends both gzipped: about 16 MB travel (12.3 MB model, 3.9 MB runtime), 28 MB once unpacked. The first-use
+  message shows the 16 MB (`__DOWNLOAD_BYTES__`, computed in `vite.config.ts`); the progress bar counts the unpacked
+  bytes (`__ASSET_BYTES__`), because the browser unpacks while the worker reads.
 - The web app downloads the model in the background as soon as the page opens, except on mobile data, a slow
   connection or with data saver on: then it waits until the user presses Listen.
 - A listen never waits forever: no sound for 5 seconds, or no answer after 45 seconds, ends it with a message, and
