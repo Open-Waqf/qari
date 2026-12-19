@@ -6,7 +6,7 @@ test('the reciter list finds a name typed in Arabic or Latin letters, in any app
         await openApp(page, path, lang);
         await page.locator('#reciters-btn').click();
         const list = page.locator('reciter-list');
-        await expect(list.locator('li')).toHaveCount(56);
+        await expect(list.locator('li')).toHaveCount(150);
         // each row shows both names
         await expect(list.locator('li', {hasText: 'Mishary'})).toContainText('مشاري');
 
@@ -28,7 +28,7 @@ test('the reciter list finds a name typed in Arabic or Latin letters, in any app
         await expect(list.locator('dialog')).toBeHidden();
         await page.locator('#reciters-btn').click();
         await expect(list.locator('#search')).toHaveValue('');
-        await expect(list.locator('li')).toHaveCount(56);
+        await expect(list.locator('li')).toHaveCount(150);
     }
 });
 

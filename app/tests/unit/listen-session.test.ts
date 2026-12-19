@@ -78,6 +78,21 @@ describe('Voiceprints.decide', () => {
     it('rejects a damaged file', () => {
         expect(() => new Voiceprints({...file(), dim: 4})).toThrow();
     });
+    it('a reciter with his own higher limit is not named under it, only shown as "maybe"', () => {
+        const f = file();
+        f.reciters[1].limit = 0.66; // B needs 0.66, A the list's 0.6
+        const strict = new Voiceprints(f);
+        const under = strict.decide(Float32Array.of(0, 0.63, 0));
+        expect(under.match).toBeNull();
+        expect(under.maybe?.id).toBe('b');
+        expect(strict.decide(Float32Array.of(0, 0.7, 0)).match?.id).toBe('b');
+        expect(strict.decide(Float32Array.of(0.63, 0, 0)).match?.id).toBe('a');
+    });
+    it('a reciter\'s own limit never lowers the list\'s threshold', () => {
+        const f = file(0.8);
+        f.reciters[1].limit = 0.66;
+        expect(new Voiceprints(f).decide(Float32Array.of(0, 0.7, 0)).match).toBeNull();
+    });
     it('unitMean returns a unit vector', () => {
         const m = unitMean([Float32Array.of(1, 0, 0), Float32Array.of(0, 1, 0)]);
         expect(Math.hypot(...m)).toBeCloseTo(1, 5);

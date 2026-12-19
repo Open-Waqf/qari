@@ -29,7 +29,9 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
    (`app/public/models/voiceprints.json`).
 5. The app names the best reciter only if its score is 0.60 or more AND it is at least 0.05 ahead of the second
    reciter. Otherwise, a best score of 0.50 or more gets "Not sure, move closer and try again", and anything lower
-   gets "Not in my list".
+   gets "Not in my list". The 94 reciters added in bulk in December 2026 need 0.66 instead of 0.60 (`limit` in
+   the voiceprints file): with 150 voices in the list instead of 56, a voice the app does not know is more
+   often close to one of them (see "How good is it").
 6. A "Not sure" whose best reciter is at least 0.10 ahead of the second shows that name as a guess: "Maybe, not
    sure", in amber, never as "Reciter found". The list of reciters heard this session shows it in amber with
    "Maybe"; found names are green. A later sure answer for the same reciter turns it green, a later guess never
@@ -43,7 +45,8 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
    10 to 8.2 seconds, with the same right names in total.
 8. Under a name (found or "Maybe"), "Hear more" opens the reciter's page on mp3quran.net in the browser (Arabic
    page when the app is in Arabic), and "Share" opens the phone's share menu with the name and the app's address.
-   54 of the 56 reciters have a page; the page names are in `tools/reciters.json` (`page`), checked by hand.
+   146 of the 150 reciters have a page; the page names are in `tools/reciters.json` (`page`), checked by hand
+   for the first 56 and taken from mp3quran.net's own list for the others.
 
 Nothing is trained in this repository. Adding a reciter means making a voiceprint from a few minutes of their
 recitation. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -55,8 +58,8 @@ what makes far recordings work.
 ## How good is it
 
 Measured on 62 real recordings (`app/tests/fixtures/phone`): a laptop loudspeaker playing studio recitations, a
-moto g75 recording with its raw microphone, one room. None of this audio was used to make voiceprints. The list
-had 56 reciters (December 2026).
+moto g75 recording with its raw microphone, one room. None of this audio was used to make voiceprints. Measured
+with 56 reciters and again with 150 (December 2026): the same table both times.
 
 | Phone position | Named right | Named wrong | No name for a reciter in the list |
 |----------------|-------------|-------------|-----------------------------------|
@@ -64,7 +67,8 @@ had 56 reciters (December 2026).
 | 2 m            | 25 of 31    | 0 of 31     | 6 of 31                           |
 
 Of the 9 listens without a name, 5 showed the right reciter as a "maybe". When the true reciter is removed from the
-list first (so the right answer is no name), the app still gave a name in 1 of 62 cases.
+list first (so the right answer is no name), the app still gave a name in 1 of 62 cases with 56 reciters and in
+2 of 62 with 150.
 
 These numbers are a test in this repository (`app/tests/unit/phone-recordings.test.ts`). The build fails if a
 change makes them worse.
@@ -82,16 +86,24 @@ No wrong name in any cell. A 44.1 kHz microphone gives the same counts as a 48 k
 are a test (`app/tests/unit/phone-raw.test.ts`); five of them got no name with the old converter.
 
 A second, larger test (`tools/heldout.py`) uses audio of every reciter that made no voiceprint, passed through a
-simulated phone path: about 1270 listens of 10 seconds. It shows what 62 clips cannot:
+simulated phone path: about 10100 listens of 10 seconds. It shows what 62 clips cannot:
 
 | Recitation                                  | Named right | Named wrong | Reciter removed from the list, still named |
 |---------------------------------------------|-------------|-------------|--------------------------------------------|
-| Normal pace (Murattal), 1191 listens        | 94.8%       | 0%          | 3.0%                                       |
-| Slow and melodic (Mujawwad, 2 recordings)   | 48%         | 6.5%        | 30%                                        |
+| Normal pace (Murattal), 9991 listens        | 95.6%       | 0%          | 3.3%                                       |
+| Slow and melodic (Mujawwad, 3 recordings)   | 58%         | 4.4%        | 20%                                        |
 
-Measured with 56 reciters (December 2026). With the 47 reciters before, the same test gave 91.1% / 0% / 4.7% at
-normal pace. Every reciter added must pass this test without making the others worse. The 0.60 and 0.05 limits
-were chosen on earlier runs of this kind of data, so it is a good sign, not a proof on new audio.
+Measured with 150 reciters (December 2026). With the 56 reciters before, the same test gave 94.8% / 0% / 3.0% at
+normal pace, and with 47 reciters 91.1% / 0% / 4.7%. Every reciter added must pass this test without making the
+others worse: the 56 reciters of the list before went from 94.8% to 95.1%, and none of them lost a right name or
+a right "maybe". The 0.60 and 0.05 limits were chosen on earlier runs of this kind of data, so it is a good sign,
+not a proof on new audio.
+
+A longer list makes guessing more likely: with one limit of 0.60 for all 150 reciters, a reciter taken out of
+the list was still given a name in 6.7% of his listens (3.6% with the 56). That is why the 94 reciters added in
+bulk need 0.66: it brings this back to 3.1%, and they are named right in 95.4% of their listens instead of
+97.7%. No real phone recording of these 94 exists yet; on a real phone they will be named less often than in
+this simulation.
 
 Reciters added from mp3quran.net get their voiceprint from three surahs (36, 50, 67) and are tested on three
 others (18, 19, 55): a voice can change from one surah to another. On 10 reciters, a voiceprint from one surah

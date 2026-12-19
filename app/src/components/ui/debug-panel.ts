@@ -61,10 +61,11 @@ export class DebugPanel extends LitElement {
         const l = this.listen;
         if (!l) return 'debug mode: listen once to see the numbers';
         const r = l.result, top = r.ranked[0]?.score ?? 0, second = r.ranked[1]?.score ?? 0;
+        const limit = Math.max(this.threshold, r.ranked[0]?.reciter.limit ?? 0); // the best reciter's own limit, if he has one
         return [
             `answer: ${this.answer}`,
             ...r.ranked.map((c, i) => `${i + 1}. ${c.reciter.id} ${c.score.toFixed(3)}`),
-            `lead: ${(top - second).toFixed(3)} (name needs score ${this.threshold} and lead ${this.lead})`,
+            `lead: ${(top - second).toFixed(3)} (name needs score ${limit} and lead ${this.lead})`,
             `loudness (rms): ${r.rms.toFixed(5)} (quiet under ${DEFAULT_LISTEN.quietRms})`,
             `steadiness (loud/soft): ${r.steadiness.toFixed(2)} (steady noise under ${DEFAULT_LISTEN.steadyRatio})`,
             `microphone: ${l.micRate} Hz, heard ${(l.audio.length / SAMPLE_RATE).toFixed(1)} s`,

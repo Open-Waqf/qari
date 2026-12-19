@@ -7,9 +7,9 @@ const shipped = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../publ
 const source = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../tools/reciters.json'), 'utf-8'));
 
 describe('reciter pages on mp3quran.net', () => {
-    it('every reciter has a page, except the two mp3quran does not carry', () => {
+    it('every reciter has a page, except the two mp3quran does not carry and the two its list of pages leaves out', () => {
         const without = shipped.reciters.filter((r: any) => !r.page).map((r: any) => r.id);
-        expect(without).toEqual(['karim_mansouri', 'aziz_alili']);
+        expect(without).toEqual(['karim_mansouri', 'aziz_alili', 'abdullah_kandari', 'ahmad_amer']);
     });
     it('page names are plain path names, and no two reciters share one', () => {
         const pages = shipped.reciters.filter((r: any) => r.page).map((r: any) => r.page);
@@ -19,5 +19,11 @@ describe('reciter pages on mp3quran.net', () => {
     it('the app has the same pages as tools/reciters.json (enroll.py copies them)', () => {
         const fromTools = Object.fromEntries(source.reciters.map((r: any) => [r.id, r.page]));
         for (const r of shipped.reciters) expect(r.page).toBe(fromTools[r.id]);
+    });
+    it('the app has the same limits as tools/reciters.json: the 56 first reciters have none, the ones added in bulk need 0.66', () => {
+        const fromTools = Object.fromEntries(source.reciters.map((r: any) => [r.id, r.limit]));
+        for (const r of shipped.reciters) expect(r.limit).toBe(fromTools[r.id]);
+        expect(shipped.reciters.slice(0, 56).every((r: any) => r.limit === undefined)).toBe(true);
+        expect(shipped.reciters.slice(56).every((r: any) => r.limit === 0.66)).toBe(true);
     });
 });

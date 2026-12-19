@@ -5,6 +5,12 @@ export interface Reciter {
     ar: string;
     /** The reciter's page on mp3quran.net (www.mp3quran.net/eng/<page>), when there is one. */
     page?: string;
+    /**
+     * The score this reciter needs to be named, when it is higher than the list's threshold. A longer list gives
+     * a stranger a name more often: measured 2026-12-19 going from 56 to 150 reciters, 3.6% to 6.7% of listens with
+     * one limit for all, 3.1% with 0.66 for the 94 added ones (named right 95.4% of the time instead of 97.7%).
+     */
+    limit?: number;
 }
 
 export interface VoiceprintFile {
@@ -40,7 +46,7 @@ export const UNSURE_FLOOR = 0.5;
 export const MAYBE_LEAD = 0.1;
 
 export interface Decision {
-    /** The named reciter, or null when the best score is under the threshold or not far enough ahead of the second. */
+    /** The named reciter, or null when the best score is under his limit or not far enough ahead of the second. */
     match: Reciter | null;
     /** No name, but close: the best score is at least UNSURE_FLOOR. Never comes with a `match`. */
     unsure: boolean;
@@ -72,6 +78,11 @@ export class Voiceprints {
         this.owner = Int32Array.from(file.prints, p => p.r);
     }
 
+    /** The score this reciter needs to be named: his own limit, or the list's threshold. */
+    limitOf(reciter: Reciter): number {
+        return Math.max(this.threshold, reciter.limit ?? 0);
+    }
+
     /** @param embedding unit-length voice embedding of what was heard */
     decide(embedding: Float32Array, exclude?: string): Decision {
         const best = new Float32Array(this.reciters.length).fill(-2);
@@ -88,7 +99,7 @@ export class Voiceprints {
             .slice(0, 3);
         const top = ranked[0]?.score ?? -2;
         const ahead = ranked.length < 2 || top - ranked[1].score >= this.lead;
-        const match = ranked.length && top >= this.threshold && ahead ? ranked[0].reciter : null;
+        const match = ranked.length && top >= this.limitOf(ranked[0].reciter) && ahead ? ranked[0].reciter : null;
         const unsure = !match && top >= UNSURE_FLOOR;
         const farAhead = ranked.length < 2 || top - ranked[1].score >= MAYBE_LEAD;
         return {match, unsure, maybe: unsure && farAhead ? ranked[0].reciter : null, ranked};
