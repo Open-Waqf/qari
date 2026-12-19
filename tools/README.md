@@ -97,6 +97,15 @@ Both were tested on held-out audio of every source through the simulated phone p
   limit raised to keep false names equal, the gain is about 2 points for three times the waiting.
 - **Several voiceprints per source** (2, 3 or 5 clusters, or every chunk). Never better than one mean per source
   at the same false-name rate, and clearly worse at a strict one.
+- **Capping the deep sound of the simulated phone path.** `phone_path.json` was measured as phone sound divided by
+  original sound, and under about 150 Hz the originals are almost silent, so the curve boosts 0 to 90 Hz about 10
+  times (`rig/measure_phone_path.py`). On the 31 near phone recordings the real share of energy under 100 Hz is
+  1.4% (median), the simulation gives 3.4% (max 92%); capping the gain under 156 Hz at its 156 Hz level gives 1.8%
+  (max 5%), much closer to real. All voiceprints were rebuilt with the cap (December 2026) and changed almost
+  nothing: real phone recordings 53 to 52 of 62 named right (Tablawi at 2 m fell just under the line), 0 wrong both;
+  held-out phone test 94.8% to 94.7% right, 0 wrong both. Not kept, by the rule "keep only if no test gets
+  worse". The deep-sound fault is real but does not matter for the answers; worth fixing only together with a new
+  measurement of the phone path (for example a second phone).
 - **Shahriar Parhizgar** (everyayah `Parhizgar_48kbps`) was added and removed again in December 2026: named in 0 of
   42 held-out listens, even on clean audio (his own score median 0.48). A reciter the app can never name should not
   be in its list.
