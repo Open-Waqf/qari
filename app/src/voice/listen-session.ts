@@ -6,7 +6,9 @@ export interface ListenOptions {
     chunkSeconds: number;  // audio per embedding
     hopSeconds: number;    // distance between chunk starts
     quietRms: number;      // under this level there is nothing to hear
-    steadyRatio: number;   // loud/soft ratio under which the sound is a steady noise, not a voice
+    steadyRatio: number;   // loud/soft ratio of the voice band under which the sound is a steady noise, not a voice
+    loudHint: number;      // share of samples at full scale from which a listen with no name is answered "too loud"
+    loudNoName: number;    // share of samples at full scale from which no name is given at all
     earlyScore: number;    // a name before the listen is full needs at least this score...
     earlyLead: number;     // ...and at least this lead over the second reciter
 }
@@ -18,15 +20,27 @@ export interface ListenOptions {
  * Same right names in total, mean wait about 7 to 8 s instead of 10.
  */
 export const DEFAULT_LISTEN: ListenOptions = {
-    listenSeconds: 10, chunkSeconds: 4, hopSeconds: 2, quietRms: 0.0005, steadyRatio: 2.5, earlyScore: 0.7, earlyLead: 0.15,
+    listenSeconds: 10, chunkSeconds: 4, hopSeconds: 2, quietRms: 0.0005, steadyRatio: 2.5, loudHint: 0.01, loudNoName: 0.05,
+    earlyScore: 0.7, earlyLead: 0.15,
 };
 
-/** noVoice: what was heard is too quiet or too steady to be a recitation. Then no reciter is named, whatever the score. */
+/** A sample this close to the top of the scale was cut flat by a microphone set too loud. */
+const FULL_SCALE = 0.98;
+/** The band where a voice is strong and room noise (fans, hum, rumble) is weak. */
+const VOICE_BAND_HZ = [300, 3400];
+
+/**
+ * noVoice: what was heard is too quiet or too steady to be a recitation. Then no reciter is named, whatever the score.
+ * tooLoud: the microphone was set too loud and cut the sound flat (see finish()). Never true together with noVoice.
+ */
 export type ListenResult = Decision & {
     noVoice: boolean;
+    tooLoud: boolean;
     rms: number;
     /** Loud moments over soft ones (see loudSoftRatio); under `steadyRatio` the sound counts as a steady noise. */
     steadiness: number;
+    /** Share of the samples at full scale, 0..1 (see clippedShare). */
+    clipped: number;
 };
 
 /**
@@ -92,12 +106,21 @@ export class ListenSession {
     async finish(): Promise<ListenResult> {
         const embeddings = await Promise.all(this.pending);
         const rms = this.rms();
-        if (!embeddings.length) return {match: null, unsure: false, maybe: null, ranked: [], noVoice: true, rms, steadiness: 0};
+        const noName = {match: null, unsure: false, maybe: null};
+        if (!embeddings.length) return {...noName, ranked: [], noVoice: true, tooLoud: false, rms, steadiness: 0, clipped: 0};
         const d = this.voiceprints.decide(unitMean(embeddings));
         // Checked before any name is given: on a real phone, plain room noise once scored 0.605 for a reciter.
-        const steadiness = this.loudSoftRatio();
+        const steadiness = this.loudSoftRatio(), clipped = this.clippedShare();
         const noVoice = rms < this.opts.quietRms || steadiness < this.opts.steadyRatio;
-        return noVoice ? {match: null, unsure: false, maybe: null, ranked: d.ranked, noVoice, rms, steadiness} : {...d, noVoice, rms, steadiness};
+        const heard = {ranked: d.ranked, rms, steadiness, clipped};
+        // A microphone set too loud cuts the sound flat. Measured December 2026 on 24 such laptop recordings: the old
+        // answer was "I do not hear a recitation, move closer" for 21 of them, and without that check one got a wrong
+        // name. A little cutting does no harm (5 of those 24 are named right under 5%), so: heavy cutting never gives
+        // a name, light cutting keeps a clear name and otherwise says what is wrong.
+        if (clipped >= this.opts.loudNoName || (clipped >= this.opts.loudHint && (noVoice || !d.match))) {
+            return {...noName, ...heard, noVoice: false, tooLoud: true};
+        }
+        return noVoice ? {...noName, ...heard, noVoice, tooLoud: false} : {...d, noVoice, tooLoud: false, rms, steadiness, clipped};
     }
 
     /** A name before the listen is full: only for a clear match, and only if what was heard so far sounds like a voice. */
@@ -107,7 +130,9 @@ export class ListenSession {
         if (first.score < this.opts.earlyScore || (second && first.score - second.score < this.opts.earlyLead)) return;
         const rms = this.rms(), steadiness = this.loudSoftRatio();
         if (rms < this.opts.quietRms || steadiness < this.opts.steadyRatio) return;
-        this.answerEarly({...d, noVoice: false, rms, steadiness});
+        const clipped = this.clippedShare();
+        if (clipped >= this.opts.loudNoName) return;
+        this.answerEarly({...d, noVoice: false, tooLoud: false, rms, steadiness, clipped});
     }
 
     private rms(): number {
@@ -116,17 +141,47 @@ export class ListenSession {
         return Math.sqrt(sum / Math.max(1, this.filled));
     }
 
+    /** Share of the samples heard so far that sit at full scale: 0 on a normal recording, over 1% when the microphone is set too loud. */
+    private clippedShare(): number {
+        let n = 0;
+        for (let i = 0; i < this.filled; i++) if (Math.abs(this.buf[i]) >= FULL_SCALE) n++;
+        return n / Math.max(1, this.filled);
+    }
+
+    /** The sound heard so far, voice band only: two simple high-pass and two simple low-pass filters in a row. */
+    private voiceBand(): Float64Array {
+        const y = Float64Array.from(this.buf.subarray(0, this.filled));
+        const hp = Math.exp(-2 * Math.PI * VOICE_BAND_HZ[0] / SAMPLE_RATE), lp = 1 - Math.exp(-2 * Math.PI * VOICE_BAND_HZ[1] / SAMPLE_RATE);
+        for (let pass = 0; pass < 2; pass++) {
+            let before = y[0], out = 0;
+            for (let i = 0; i < y.length; i++) {
+                const x = y[i];
+                out = hp * (out + x - before);
+                before = x;
+                y[i] = out;
+            }
+        }
+        for (let pass = 0; pass < 2; pass++) {
+            let out = 0;
+            for (let i = 0; i < y.length; i++) y[i] = out += lp * (y[i] - out);
+        }
+        return y;
+    }
+
     /**
      * A voice goes up and down many times a second; room noise, a fan or a hum does not.
-     * Level of the loud moments (95th percentile of 25 ms frames) over the soft ones (10th).
-     * Measured on the phone recordings: recitation 3.4 or more, room noise about 2.
+     * Level of the loud moments (95th percentile of 25 ms frames) over the soft ones (10th), in the voice band.
+     * The whole sound was measured before December 2026: a low rumble that drifts looked like a voice (12 of 12
+     * real laptop room-noise listens passed) and a recitation over room noise looked steady (5 of 62 laptop
+     * recordings blocked, all 5 right names). In the voice band: 0 of 73 noise listens pass, 1 of 62 is blocked.
+     * Measured there: recitation 2.2 or more (most over 4), room noise and made-up noise under 2.4.
      */
     private loudSoftRatio(): number {
-        const frame = Math.round(0.025 * SAMPLE_RATE);
+        const frame = Math.round(0.025 * SAMPLE_RATE), band = this.voiceBand();
         const levels: number[] = [];
-        for (let start = 0; start + frame <= this.filled; start += frame) {
+        for (let start = 0; start + frame <= band.length; start += frame) {
             let sum = 0;
-            for (let i = start; i < start + frame; i++) sum += this.buf[i] * this.buf[i];
+            for (let i = start; i < start + frame; i++) sum += band[i] * band[i];
             levels.push(Math.sqrt(sum / frame));
         }
         if (levels.length < 20) return Infinity;

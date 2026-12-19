@@ -20,10 +20,11 @@ describe('reciter pages on mp3quran.net', () => {
         const fromTools = Object.fromEntries(source.reciters.map((r: any) => [r.id, r.page]));
         for (const r of shipped.reciters) expect(r.page).toBe(fromTools[r.id]);
     });
-    it('the app has the same limits as tools/reciters.json: the 56 first reciters have none, the ones added in bulk need 0.66', () => {
+    it('the app has the same limits as tools/reciters.json: of the 56 first reciters only Al-Juhani has one, the ones added in bulk need 0.66', () => {
         const fromTools = Object.fromEntries(source.reciters.map((r: any) => [r.id, r.limit]));
         for (const r of shipped.reciters) expect(r.limit).toBe(fromTools[r.id]);
-        expect(shipped.reciters.slice(0, 56).every((r: any) => r.limit === undefined)).toBe(true);
+        // room noise sounds most like Al-Juhani's voiceprint (0.55 to 0.62 on 68 of 73 noise listens, December 2026)
+        expect(shipped.reciters.slice(0, 56).filter((r: any) => r.limit !== undefined).map((r: any) => [r.id, r.limit])).toEqual([['abdullah_al_juhani', 0.66]]);
         expect(shipped.reciters.slice(56).every((r: any) => r.limit === 0.66)).toBe(true);
     });
 });

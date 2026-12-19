@@ -30,7 +30,7 @@
     {"id": "salah_al_budair", "en": "Salah Al-Budair", "ar": "صلاح البدير", "page": "s_bud", "sources": [{"everyayah": "Salah_Al_Budair_128kbps", "test_is": "abdulbari_thubaity"}, {"mp3quran": "salah-budair/r1"}]},
     {"id": "muhammad_tablawi", "en": "Muhammad At-Tablawi", "ar": "محمد الطبلاوي", "page": "tblawi", "sources": [{"everyayah": "Mohammad_al_Tablaway_128kbps"}, {"mp3quran": "muhammad-tablawi/r2", "style": "mujawwad"}, {"mp3quran": "muhammad-tablawi/r1"}]},
     {"id": "khalid_al_qahtani", "en": "Khalid Al-Qahtani", "ar": "خالد القحطاني", "page": "qht", "sources": [{"everyayah": "Khaalid_Abdullaah_al-Qahtaanee_192kbps"}, {"mp3quran": "khalid-qahtani/r1"}]},
-    {"id": "abdullah_al_juhani", "en": "Abdullah Awad Al-Juhani", "ar": "عبد الله عواد الجهني", "page": "jhn", "sources": [{"everyayah": "Abdullaah_3awwaad_Al-Juhaynee_128kbps"}, {"mp3quran": "abdullah-juhani/r1"}]},
+    {"id": "abdullah_al_juhani", "en": "Abdullah Awad Al-Juhani", "ar": "عبد الله عواد الجهني", "page": "jhn", "limit": 0.66, "sources": [{"everyayah": "Abdullaah_3awwaad_Al-Juhaynee_128kbps"}, {"mp3quran": "abdullah-juhani/r1"}]},
     {"id": "abdullah_matroud", "en": "Abdullah Al-Matroud", "ar": "عبد الله المطرود", "page": "mtrod", "sources": [{"everyayah": "Abdullah_Matroud_128kbps"}]},
     {"id": "ahmed_neana", "en": "Ahmad Nuaina", "ar": "أحمد نعينع", "page": "ahmad_nu", "sources": [{"everyayah": "Ahmed_Neana_128kbps"}, {"mp3quran": "ahmad-naina/r1"}]},
     {"id": "akram_al_alaqmi", "en": "Akram Al-Alaqmi", "ar": "أكرم العلاقمي", "page": "akrm", "sources": [{"everyayah": "Akram_AlAlaqimy_128kbps"}, {"mp3quran": "akram-alaqmi/r1"}]},

@@ -81,6 +81,7 @@ signed with another key than the Open Waqf upload key.
 | `public/models/`                        | `voice.onnx` (the model) and `voiceprints.json` (made by `tools/`)      |
 | `tests/fixtures/phone/`                 | Real phone recordings used by the tests                                 |
 | `tests/fixtures/phone-raw/`             | Six of them raw at 48 kHz: they pass through the converter in the tests |
+| `tests/fixtures/laptop/`                | Three laptop listens: voice over room noise, the room alone, too loud   |
 | `store/listing/<language>/`             | Google Play texts (title, short, full), the layout `listing.mjs` reads  |
 | `store/release-notes/<version>.txt`     | Google Play "What's new" in eight languages, for `draft-release.mjs`    |
 

@@ -26,14 +26,20 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
    4-second pieces into voice embeddings: 256 numbers that describe a voice, not the words or the recording.
 3. First the sound itself is checked. If it is too quiet, or steady like room noise or a fan (a voice rises and
    falls many times a second), the app answers "I do not hear a recitation" and names nobody, whatever the score.
-   Reason: on a real phone, the noise of a quiet room once scored 0.605 for a reciter.
+   Steadiness is measured on the voice band only (300 to 3400 Hz): room noise lives mostly below it, and its slow
+   drift looked like a voice when the whole sound was measured. Reason for the check: room noise scores about
+   0.60 for one reciter, Abdullah Al-Juhani, whose listed recording is itself as steady as noise.
+   If the microphone is set too loud and cuts the sound flat, the app answers "The sound is too loud" and says to
+   move away or lower the microphone level: always when 5% of the samples sit at full scale, and from 1% when no
+   reciter is clearly recognised.
 4. The mean embedding is compared with the voiceprints of the reciters in the list
    (`app/public/models/voiceprints.json`).
 5. The app names the best reciter only if its score is 0.60 or more AND it is at least 0.05 ahead of the second
    reciter. Otherwise, a best score of 0.50 or more gets "Not sure, move closer and try again", and anything lower
    gets "Not in my list". The 94 reciters added in bulk in December 2026 need 0.66 instead of 0.60 (`limit` in
    the voiceprints file): with 150 voices in the list instead of 56, a voice the app does not know is more
-   often close to one of them (see "How good is it").
+   often close to one of them (see "How good is it"). Abdullah Al-Juhani needs 0.66 too: room noise reaches 0.62
+   against his voiceprint (step 3).
 6. A "Not sure" whose best reciter is at least 0.10 ahead of the second shows that name as a guess: "Maybe, not
    sure", in amber, never as "Reciter found". The list of reciters heard this session shows it in amber with
    "Maybe"; found names are green. A later sure answer for the same reciter turns it green, a later guess never
@@ -93,7 +99,7 @@ simulated phone path: about 10100 listens of 10 seconds. It shows what 62 clips 
 | Recitation                                  | Named right | Named wrong | Reciter removed from the list, still named |
 |---------------------------------------------|-------------|-------------|--------------------------------------------|
 | Normal pace (Murattal), 9991 listens        | 95.6%       | 0%          | 3.3%                                       |
-| Slow and melodic (Mujawwad, 3 recordings)   | 58%         | 4.4%        | 20%                                        |
+| Slow and melodic (Mujawwad, 3 recordings)   | 58%         | 3.6%        | 20%                                        |
 
 Measured with 150 reciters (December 2026). With the 56 reciters before, the same test gave 94.8% / 0% / 3.0% at
 normal pace, and with 47 reciters 91.1% / 0% / 4.7%. Every reciter added must pass this test without making the
@@ -135,11 +141,17 @@ Known limits, stated plainly:
   need a score of 0.66 instead of 0.60. Most of them have a single recording, tested on other surahs of that same
   recording.
 - Indonesian, Urdu and Turkish were translated without a native speaker's review.
-- In a noisy place the check of step 3 can take a real recitation for a steady noise and answer "I do not hear
-  a recitation": 6 of 59 laptop recordings and 1 of 46 phone recordings in December 2026, most of which would
-  have been named right. Its limits come from one phone in one room and need more recordings before they move.
-- A microphone set too loud clips the sound and ruins the answer (laptop microphone at 100%: 14 of 24 named with
-  the studio-grade converter, and one wrong name).
+- The check of step 3 can still take a real recitation for a steady noise and answer "I do not hear a
+  recitation": 1 of 62 laptop recordings and 2 of 62 phone recordings in December 2026 (5 and 2 before the check
+  moved to the voice band). Abdullah Al-Juhani's listed recording is blocked on both: it is as steady as noise.
+  The noise side rests on little: one phone and one laptop in one room, and the worst noise (2.4) is close to the
+  limit (2.5). More recordings are needed before the limit moves.
+- A microphone set too loud cuts the sound flat and ruins the answer. The app now says "The sound is too loud"
+  instead of guessing: of 24 laptop recordings with the microphone at 100%, 6 are named right, 18 get that answer
+  and none a wrong name (with no rule: 13 right and one wrong). Seen on one laptop only; no phone recording came
+  near full scale (highest peak 0.03).
+- Loud noise close to the voice is the hardest case measured. With a hiss only 5 dB under the voice (simulated),
+  102 of 221 listens are named right and 35 get "I do not hear a recitation". Moving closer is the only fix.
 - One phone, one room, one loudspeaker. Other phones and rooms are not measured yet.
 - Studio recordings only. Live prayers in a mosque, with echo and a crowd, are not measured.
 - A person imitating a reciter, or a reciter who is not in the list but sounds like one who is, can get a name.

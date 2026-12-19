@@ -167,6 +167,28 @@ describe('ListenSession', () => {
             expect(r.match).not.toBeNull();
             expect(r.noVoice).toBe(false);
         });
+        it('is reported for a low rumble that drifts: the old rule, on the whole sound, took it for a voice', async () => {
+            // a 60 Hz rumble that swells and fades every two seconds, and a faint steady whistle
+            const rumble = Float32Array.from({length: 10 * SAMPLE_RATE}, (_, i) => {
+                const t = i / SAMPLE_RATE;
+                return 0.05 * Math.sin(2 * Math.PI * 60 * t) * (1 + 0.9 * Math.sin(2 * Math.PI * 0.5 * t)) + 0.005 * Math.sin(2 * Math.PI * 1000 * t);
+            });
+            const r = await result(rumble, perfectScore, vp);
+            expect(r.noVoice).toBe(true);
+            expect(r.match).toBeNull();
+        });
+        it('is reported for the room noise of a real laptop: the old rule let it pass (loud/soft 4.8 on the whole sound)', async () => {
+            const r = await result(readWav(resolve(FIXTURES, 'laptop/room-noise.wav')).samples, perfectScore, vp);
+            expect(r.steadiness).toBeLessThan(2.5);
+            expect(r.noVoice).toBe(true);
+            expect(r.match).toBeNull();
+        });
+        it('is not reported for a real recitation over loud room noise: the old rule blocked it (loud/soft 1.9 on the whole sound)', async () => {
+            const r = await result(readWav(resolve(FIXTURES, 'laptop/recitation-in-room-noise.wav')).samples, perfectScore, vp);
+            expect(r.steadiness).toBeGreaterThan(2.5);
+            expect(r.noVoice).toBe(false);
+            expect(r.match).not.toBeNull();
+        });
         it('is not reported for any of the real phone recordings, near or far', async () => {
             const manifest = JSON.parse(readFileSync(resolve(FIXTURES, 'phone/manifest.json'), 'utf-8'));
             const flagged: string[] = [];
@@ -175,6 +197,64 @@ describe('ListenSession', () => {
             }
             expect(manifest.clips.length).toBe(62);
             expect(flagged).toEqual([]);
+        });
+    });
+
+    describe('"The sound is too loud" (tooLoud)', () => {
+        // the voice-like tone, made too loud for the microphone: everything over full scale is cut flat
+        const cut = (amp: number) => voiceLike(10 * SAMPLE_RATE, amp).map(v => Math.max(-1, Math.min(1, v)));
+        const light = cut(1.1), heavy = cut(1.5); // 3.6% and 12% of the samples at full scale
+        const clearMatch = async () => Float32Array.of(0, 1, 0), noMatch = async () => Float32Array.of(0.5, 0.5, Math.SQRT1_2);
+        const result = async (audio: Float32Array, embed: () => Promise<Float32Array>, prints = vp) => {
+            const s = new ListenSession(embed, prints);
+            s.push(audio);
+            return s.finish();
+        };
+
+        it('is not reported for a normal listen', async () => {
+            const r = await result(voiceLike(10 * SAMPLE_RATE, 0.05), clearMatch);
+            expect(r.clipped).toBe(0);
+            expect(r.tooLoud).toBe(false);
+            expect(r.match?.id).toBe('b');
+        });
+        it('gives no name when much of the sound is cut flat (5% or more), even with a perfect score', async () => {
+            const r = await result(heavy, clearMatch);
+            expect(r.clipped).toBeGreaterThan(0.05);
+            expect(r.tooLoud).toBe(true);
+            expect(r.match).toBeNull();
+            expect(r.maybe).toBeNull();
+            expect(r.noVoice).toBe(false);
+        });
+        it('keeps a clear name when only a little is cut flat (1% to 5%)', async () => {
+            const r = await result(light, clearMatch);
+            expect(r.clipped).toBeGreaterThan(0.01);
+            expect(r.clipped).toBeLessThan(0.05);
+            expect(r.tooLoud).toBe(false);
+            expect(r.match?.id).toBe('b');
+        });
+        it('says "too loud" instead of "not sure" or a "maybe" when a little is cut flat and there is no name', async () => {
+            const r = await result(light, noMatch, new Voiceprints(file(0.9)));
+            expect(r.tooLoud).toBe(true);
+            expect(r.unsure).toBe(false);
+            expect(r.maybe).toBeNull();
+            expect(r.noVoice).toBe(false);
+        });
+        it('says "too loud", not "I do not hear a recitation", for a steady sound cut flat', async () => {
+            const r = await result(tone(10 * SAMPLE_RATE, 1.5).map(v => Math.max(-1, Math.min(1, v))), clearMatch);
+            expect(r.tooLoud).toBe(true);
+            expect(r.noVoice).toBe(false);
+            expect(r.match).toBeNull();
+        });
+        it('never answers early when much of the sound is cut flat', async () => {
+            const s = new ListenSession(clearMatch, vp);
+            let early = false;
+            void s.early.then(() => early = true);
+            for (let i = 0; i < heavy.length; i += 2 * SAMPLE_RATE) {
+                s.push(heavy.subarray(i, i + 2 * SAMPLE_RATE));
+                await new Promise(r => setTimeout(r, 0));
+            }
+            expect(early).toBe(false);
+            expect((await s.finish()).tooLoud).toBe(true);
         });
     });
 

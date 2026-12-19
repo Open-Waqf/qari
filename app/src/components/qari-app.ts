@@ -26,7 +26,7 @@ import type {ReciterList} from './ui/reciter-list';
 import {addToHistory, type HistoryEntry} from '../core/history';
 import type {StatusState} from './ui/status-pill';
 
-type Phase = 'idle' | 'loading' | 'listening' | 'thinking' | 'match' | 'maybe' | 'unsure' | 'nomatch' | 'quiet' | 'error';
+type Phase = 'idle' | 'loading' | 'listening' | 'thinking' | 'match' | 'maybe' | 'unsure' | 'nomatch' | 'quiet' | 'loud' | 'error';
 
 const ONBOARDED_KEY = 'qari_has_onboarded';
 /**
@@ -139,7 +139,7 @@ export class QariApp extends LitElement {
                 this.found = addToHistory(this.found, result.maybe, 'maybe');
                 this.phase = 'maybe';
             } else {
-                this.phase = result.noVoice ? 'quiet' : result.unsure ? 'unsure' : 'nomatch';
+                this.phase = result.tooLoud ? 'loud' : result.noVoice ? 'quiet' : result.unsure ? 'unsure' : 'nomatch';
             }
         } catch (err) {
             if (run !== this.run) return;
@@ -208,6 +208,8 @@ export class QariApp extends LitElement {
                 return {ring: 'miss', heading: t.notInList, detail: '', pill: 'idle', pillText: t.notInList, hint: t.notInListHint};
             case 'quiet':
                 return {ring: 'miss', heading: t.noVoice, detail: '', pill: 'quiet', pillText: t.noVoice, hint: t.noVoiceHint};
+            case 'loud':
+                return {ring: 'miss', heading: t.tooLoud, detail: '', pill: 'quiet', pillText: t.tooLoud, hint: t.tooLoudHint};
             case 'error':
                 return {ring: 'miss', heading: this.errorMsg, detail: '', pill: 'quiet', pillText: this.errorMsg, hint: this.errorHint};
             default:

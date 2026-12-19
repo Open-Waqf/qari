@@ -19,7 +19,8 @@ test('?debug=1 shows the numbers behind the answer and saves the sound that was 
     const report = page.locator('#debug-panel #report');
     await expect(report).toContainText(/1\. mishary_al_afasy 0\.\d{3}/);
     await expect(report).toContainText(/lead: 0\.\d{3}/);
-    await expect(report).toContainText(/steadiness \(loud\/soft\): \d+\.\d{2}/);
+    await expect(report).toContainText(/steadiness \(loud\/soft, voice band\): \d+\.\d{2}/);
+    await expect(report).toContainText(/too loud \(samples at full scale\): 0\.00 %/);
     await expect(report).toContainText(/microphone: \d{5} Hz, heard \d+\.\d s/);
     // a clear voice is named early, so the listen may be shorter than 10 s
     const heard = Number((await report.innerText()).match(/heard (\d+\.\d) s/)![1]);

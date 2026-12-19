@@ -105,7 +105,8 @@ were kept: 94 new reciters (107 recordings) and 41 extra recordings of 34 listed
   against mp3quran, 0.44 against quranicaudio.com, 0.48 against everyayah's QuranExplorer folder; mp3quran and
   quranicaudio agree at 0.94). Today's voiceprint named the mp3quran recording in 0 of 60 listens. Both are now
   voiceprints of his. Not checked by ear. Abdullah Al-Juhani is similar: three sources, three voices (0.12, 0.28,
-  0.57).
+  0.57); his listed recording is also what room noise sounds like, and was checked by ear (see the noise section
+  below).
 - Held back: 43 new reciters and 15 extra recordings, each for a wrong name or for a right name or "maybe" taken
   from a listed reciter. Three listed voices have many close neighbours: Sahl Yasin, Fahad Al-Kandari and Bandar
   Baleela. 5 more recordings are sampled at 11 kHz. 56 reciters of the site lack one of the six surahs.
@@ -120,6 +121,44 @@ were kept: 94 new reciters (107 recordings) and 41 extra recordings of 34 listed
   115 to 96, Fahad Al-Kandari 106 to 83).
 - Not measured: the new reciters on a real phone. For the 56, a limit of 0.66 would name 45 of the 62 real
   recordings instead of 53, so expect the new ones to be named less often than the simulation says.
+
+## Noise, steadiness and sound that is too loud (December 2026)
+
+Measured on 186 real 10 s recordings (the 62 phone recordings of the repository, and the same 62 clips recorded
+raw by the phone at 30 cm and by a laptop microphone), 24 laptop recordings with the microphone at 100%, 73 noise
+listens (the phone room-noise recording of the repository, 24 listens stitched from the 0.8 s of room before each
+raw recording, 48 made-up noises: white, pink, brown, hum, fan) and one simulated listen per recording of the list
+(221, through echo and noise).
+
+- Room noise has a favourite reciter. 68 of the 73 noise listens are closest to Abdullah Al-Juhani, at 0.55 to
+  0.62; the 5 that would get a name with no check all get his. His everyayah recording is itself as steady as noise
+  (loud/soft 1.9 on the clean file). He now has `"limit": 0.66`: no noise listen is named even with no check. Listens
+  of that recording score 0.56 to 0.73 for him here, so those between 0.60 and 0.66 become "maybe". Without that recording noise tops at
+  0.59 (Abdul Basit), but his mp3quran voiceprint does not recognise it (0.54): not done. Checked by ear on
+  2026-12-19 (surah 18 of both recordings, headset): the same reciter in both; the everyayah recording is clear and is not a
+  live prayer, but has faint odd sounds; the mp3quran file opens with a basmalah read by someone else.
+  On the held-out audio the limit changes one thing: a Mujawwad listen of Muhammad Al-Tablawi is no longer named
+  Al-Juhani (Mujawwad wrong names 4.4% to 3.6% of 137 phone-path listens). The 62 phone recordings: no change.
+- The steadiness check on the whole sound was wrong both ways. It blocked 5 of 62 laptop recordings (all 5 right
+  names; the room noise there is only about 5 dB under the voice) and it let 36 of the 73 noise listens pass
+  (12 of 12 real laptop room-noise listens: a low rumble drifts). On the voice band (300 to 3400 Hz, two
+  one-pole high-pass and two one-pole low-pass filters), same limit 2.5: 0 of 73 noise listens pass, laptop right
+  names 49 to 53, phone 56 to 56, repository recordings 53 to 53, no wrong name. Simulated: mosque echo (3 s)
+  173 to 177 right of 221, real laptop noise as loud as the voice 134 to 204, pink noise 5 dB under 110 to 102
+  (35 blocked, 8 of them right names; wrong names 1 to 0). A limit of 2.2 lets 6 of 12 laptop noise listens pass;
+  2.8 costs right names. Weak point: the stitched noise has small level steps, which push its ratio up; one
+  continuous minute of room noise per device would be better evidence.
+- Sound cut flat by a microphone set too loud can be told apart cleanly: every one of the 24 recordings at 100%
+  has 1.0% to 22.6% of its 16 kHz samples at or over 0.98 of full scale, none of the 124 normal raw recordings
+  has any (highest peak 0.72 on the laptop, 0.03 on the phone). Simulated on 217 listens: 1% cut names 95.4%
+  right, 3% cut 94.5%, 10% cut 84.3%, 20% cut 67.7% (97.7% uncut), no wrong name. On the 24 real ones, with the
+  voice-band check: no rule gives 13 right and 1 wrong (Al-Minshawi's Mujawwad named Abdul Basit, 0.71, 14%
+  cut); "too loud" only when no name gives the same; "too loud" always from 1% gives 0 right; the rule kept
+  (always from 5%, and from 1% when there is no name) gives 6 right, 0 wrong, 18 "too loud".
+- The 124 raw recordings are not part of the gates. With the 150 reciters they are named right 57 (phone) and 54
+  (laptop) times of 62 before any check, 56 and 52 with the 56 reciters; no wrong name either way.
+- The three recordings in `app/tests/fixtures/laptop` come from this work: a recitation over room noise, the room
+  alone, and a recitation with the microphone at 100%.
 
 ## Adding many reciters at once (`batch.py`)
 

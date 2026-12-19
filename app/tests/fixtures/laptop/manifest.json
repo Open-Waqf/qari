@@ -1,0 +1,8 @@
+{
+ "note": "Three 10 s listens from a laptop microphone (6 December 2026), 16 kHz, as the app's own converter gives them. Test audio only; none of it was used to make voiceprints. The recitations belong to their reciters. recitation-in-room-noise: a recitation with the room noise of the laptop almost as loud as the voice. room-noise: the room alone, stitched from the 0.8 s before each recording started. too-loud: the microphone at 100%, 14% of the samples cut flat.",
+ "clips": [
+  {"file": "laptop/recitation-in-room-noise.wav", "reciter": "nasser_al_qatami"},
+  {"file": "laptop/room-noise.wav", "reciter": null},
+  {"file": "laptop/too-loud.wav", "reciter": "muhammad_sidiq_mishawi"}
+ ]
+}
