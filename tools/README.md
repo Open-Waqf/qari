@@ -173,9 +173,13 @@ is compared with the same file from 30 s on, and the first 3 s pieces are skippe
 reciter (0.4 or more). If he reads the basmalah himself, nothing is skipped. `python check_opening.py` checks it on
 three real files (Al-Juhani: 6 s skipped twice; Al-Minshawi: nothing skipped).
 
-The 442 voiceprints in the app were made before and are kept as they are (`enroll.py` keeps shipped voiceprints
-number for number). The opening is 3 to 6 of the 90 pieces of a voiceprint: estimated change about 0.001, not
-worth making them again. `enroll.py --all` would make them all with the new rule. The test listens of `heldout.py`
+The 442 voiceprints in the app were made before and are kept as they are. Making the 159 mp3quran ones again
+with the rule was measured on 2026-12-19 (`python enroll.py --remake mp3quran`): 99 changed (cosine 0.983 to
+0.999, median 0.993; skipping the opening also moves where the other pieces fall), 60 came out identical. No gain:
+held-out phone path right names 9635 to 9631 of 10128, wrong names 5 to 6 (a new Mujawwad one, Abdul Basit named
+Al-Husary), right "maybe" 132 to 130; real phone recordings 53 right and 0 wrong both, a removed reciter still
+named 2 to 3 of 62. So the shipped voiceprints were kept. The rule stays for new reciters, who have no older
+voiceprint to compare with. The test listens of `heldout.py`
 still start at 0 s, so their first listen of some surahs holds the opening: the measured accuracy is a little
 lower than the real one, never higher.
 

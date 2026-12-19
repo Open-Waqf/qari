@@ -6,8 +6,9 @@ fetch_audio.py, run this, run heldout.py, evaluate.py and the app tests. No mode
 A reciter's optional "limit" (the score he needs to be named, when higher than the list's) is copied as it is.
 
 Voiceprints already in the file are kept as they are, number for number: adding a reciter never changes the
-others. Run with --all after changing the recipe (chunks, surahs, phone path) or the model.
-Usage: python enroll.py [--all]"""
+others. Run with --all after changing the recipe (chunks, surahs, phone path) or the model, or with
+--remake mp3quran (or everyayah, manhuw) to make again only the sources of that kind.
+Usage: python enroll.py [--all | --remake mp3quran]"""
 import base64
 import json
 import sys
@@ -20,12 +21,13 @@ THRESHOLD = 0.60          # fixed on clean audio of reciters outside the list; s
 LEAD = 0.05               # the best must be this far ahead of the second (measured December 2026, see README)
 MODEL = "wespeaker-voxceleb-resnet34-LM"
 
+remake = sys.argv[sys.argv.index("--remake") + 1] if "--remake" in sys.argv else None
 shipped = {}
 if "--all" not in sys.argv and VOICEPRINTS_PATH.exists():
     old = json.load(open(VOICEPRINTS_PATH, encoding="utf-8"))
     if old["model"] == MODEL:
         rows = np.frombuffer(base64.b64decode(old["data"]), dtype="<f4").reshape(-1, old["dim"])
-        shipped = {(p["src"], p["phone"]): rows[i] for i, p in enumerate(old["prints"])}
+        shipped = {(p["src"], p["phone"]): rows[i] for i, p in enumerate(old["prints"]) if not (remake and p["src"].startswith(remake + ":"))}
 
 rs = reciters()
 prints, vectors, kept, made = [], [], 0, 0
