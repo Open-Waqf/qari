@@ -16,23 +16,25 @@ MIN_SOURCE_RATE = 16000
 
 
 def fetch_mp3quran(source):
-    """Keeps only the start of each surah file (a little more than is used), without re-encoding."""
+    """Keeps only the start of each surah file (a little more than is used), without re-encoding.
+    Returns the lowest sample rate of the six files; raises CalledProcessError when a file cannot be fetched."""
     d = mp3quran_dir(source)
     d.mkdir(parents=True, exist_ok=True)
+    lowest = 10 ** 9
     for surah, part in [(n, part) for part in ("enrol", "test") for n in MP3QURAN_SURAHS[part]]:
         f = d / f"{surah}.mp3"
         if not f.exists():
             tmp = f.with_suffix(".part.mp3")
-            subprocess.run(["ffmpeg", "-v", "fatal", "-y", "-t", str(MP3QURAN_SECONDS[part] + 20), "-i",
-                            MP3QURAN_URL.format(source["mp3quran"], surah), "-c", "copy", str(tmp)], check=True)
-            tmp.rename(f)
-        rate = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate",
-                                   "-of", "csv=p=0", str(f)], capture_output=True, text=True, check=True).stdout.strip())
-        if rate < MIN_SOURCE_RATE:
-            raise SystemExit(f"{source['mp3quran']} {surah}.mp3 is sampled at {rate} Hz: nothing above {rate // 2} Hz, "
-                             f"too narrow for the voice model (it needs sound up to 8 kHz). Use another recording.")
-    print("ok", source["mp3quran"], len(list(d.glob("*.mp3"))))
-
+            try:
+                subprocess.run(["ffmpeg", "-v", "fatal", "-y", "-t", str(MP3QURAN_SECONDS[part] + 20), "-i",
+                                MP3QURAN_URL.format(source["mp3quran"], surah), "-map", "0:a:0", "-c", "copy", str(tmp)], check=True)
+                tmp.rename(f)
+            finally:
+                tmp.unlink(missing_ok=True)
+        lowest = min(lowest, int(subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate", "-of", "csv=p=0", str(f)],
+            capture_output=True, text=True, check=True).stdout.strip()))
+    return lowest
 
 
 def main():
@@ -43,7 +45,11 @@ def main():
     for r in reciters():
         for s in r["sources"]:
             if "mp3quran" in s:
-                fetch_mp3quran(s)
+                rate = fetch_mp3quran(s)
+                if rate < MIN_SOURCE_RATE:
+                    raise SystemExit(f"{s['mp3quran']} is sampled at {rate} Hz: nothing above {rate // 2} Hz, too narrow "
+                                     f"for the voice model (it needs sound up to 8 kHz). Use another recording.")
+                print("ok", s["mp3quran"])
             if "everyayah" not in s:
                 continue
             d = CACHE / "everyayah" / s["everyayah"]

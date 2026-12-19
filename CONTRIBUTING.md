@@ -18,7 +18,8 @@ No training is needed. A reciter is a voiceprint made from a few minutes of audi
    new recording of the same reciter, can sound like two different voices to the model.
 2. `python fetch_audio.py` downloads the audio into `tools/.cache` (never committed). It refuses a file sampled
    below 16 kHz: such a file has no sound up to 8 kHz and the reciter would not be named.
-3. `python enroll.py` rewrites `app/public/models/voiceprints.json`.
+3. `python enroll.py` rewrites `app/public/models/voiceprints.json`. Voiceprints already in the file stay as they
+   are; only the new source is computed.
 4. `python heldout.py` scores every reciter on audio that made no voiceprint, clean and through the simulated
    phone path. Run it before and after. The new reciter must be named in most of his listens, and for everyone
    together "named wrong" and "removed: named" must not go up. A reciter the app cannot name is not added.
@@ -27,6 +28,11 @@ No training is needed. A reciter is a voiceprint made from a few minutes of audi
 
 A new reciter can take answers away from a reciter with a close voice. If step 4 or 5 shows that, say so in the
 pull request instead of lowering the limits in the test.
+
+To add many reciters from mp3quran.net at once, use `python batch.py` (see `tools/README.md`): it downloads,
+checks each candidate against the list and holds back the ones that would cost a wrong name or a lost name.
+Reciters added this way carry `"limit": 0.66`: they need a higher score than the others before the app names
+them, so that a longer list does not make the app guess more.
 
 ## Add test recordings
 

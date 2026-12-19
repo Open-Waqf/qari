@@ -2,7 +2,7 @@
 every source), clean and through the simulated phone path, the same way the app decides.
 
 A listen is 10 s: four 4 s chunks 2 s apart -> mean embedding -> a name if the best reciter scores >= threshold
-and is at least `lead` ahead of the second; else a "maybe" for a near miss far ahead; else no name.
+(or his own `limit`) and is at least `lead` ahead of the second; else a "maybe" for a near miss far ahead; else no name.
 'Removed' = the true reciter is taken out of the list first; the right answer is then no name.
 
 Usage: python heldout.py                 the shipped voiceprints
@@ -14,48 +14,24 @@ import sys
 
 import numpy as np
 
-from qari_voice import (CACHE, SR, VOICEPRINTS_PATH, PhonePath, VoiceModel, clip_name, reciters, source_files,
-                        source_segments, unit_mean)
+from qari_voice import VOICEPRINTS_PATH, clip_name, reciters, source_files, test_embeddings, unit_mean
 
 UNSURE_FLOOR, MAYBE_LEAD = 0.5, 0.1  # as in app/src/voice/voiceprints.ts
-RMS_MIN = 0.005                      # a quieter listen is skipped (the app would say it hears no recitation)
 
 vp = json.load(open(VOICEPRINTS_PATH, encoding="utf-8"))
 V = np.frombuffer(base64.b64decode(vp["data"]), dtype="<f4").reshape(-1, vp["dim"])
 owner = np.array([p["r"] for p in vp["prints"]])
 ids = [r["id"] for r in vp["reciters"]]
 T, LEAD = vp["threshold"], vp.get("lead", 0.05)
+LIMIT = {r["id"]: r.get("limit", T) for r in vp["reciters"]}  # a reciter can need a higher score than the list's
 only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else []
-model, cache = None, CACHE / "heldout"
-cache.mkdir(exist_ok=True)
-
-
-def chunk_embeddings(source, is_phone):
-    """One embedding per 4 s chunk, a chunk every 2 s; NaN rows mark chunks that are too quiet and the ends of surahs."""
-    global model
-    f = cache / f"{clip_name(source)}__{'phone' if is_phone else 'clean'}.npy"
-    if f.exists():
-        return np.load(f)
-    model = model or VoiceModel()
-    quiet = np.full(vp["dim"], np.nan, "f4")
-    phone, rows = PhonePath(seed=1), []
-    for a in source_segments(source, "test"):
-        if is_phone:
-            a = phone.apply(a)
-        for s in range(0, len(a) - 4 * SR + 1, 2 * SR):
-            c = a[s:s + 4 * SR]
-            rows.append(model.embed(c) if np.sqrt(np.mean(c ** 2)) >= RMS_MIN else quiet)
-        rows.append(quiet)  # no listen runs over two surahs or files
-    e = np.stack(rows).astype("f4") if rows else np.zeros((0, vp["dim"]), "f4")
-    np.save(f, e)
-    return e
 
 
 def decide(e, drop=None):
     s = V @ e
     best = sorted(((s[owner == i].max(), ids[i]) for i in range(len(ids)) if ids[i] != drop), reverse=True)
     score, ahead = float(best[0][0]), float(best[0][0] - best[1][0])
-    named = score >= T and ahead >= LEAD
+    named = score >= LIMIT[best[0][1]] and ahead >= LEAD
     return best[0][1], score, named, (not named and score >= UNSURE_FLOOR and ahead >= MAYBE_LEAD)
 
 
@@ -68,7 +44,7 @@ for r in reciters():
             raise SystemExit(f"no test audio for {s}; run fetch_audio.py")
         who = s.get("test_is", r["id"])  # a folder whose test part is really another reciter
         for is_phone in (False, True):
-            emb = chunk_embeddings(s, is_phone)
+            emb = test_embeddings(s, is_phone)
             for s0 in range(0, len(emb) - 3, 5):  # a listen every 10 s
                 four = emb[s0:s0 + 4]
                 if np.isnan(four).any():

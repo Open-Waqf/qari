@@ -114,6 +114,16 @@ def unit_mean(embeddings):
     return c / np.linalg.norm(c)
 
 
+_model = None
+
+
+def voice_model():
+    """The voice model, loaded once per process."""
+    global _model
+    _model = _model or VoiceModel()
+    return _model
+
+
 def spaced_chunks(a, seconds, max_n, rms_min=0.005):
     """Up to max_n chunks spread evenly over the audio, skipping near-silent ones."""
     n = int(seconds * SR)
@@ -140,3 +150,66 @@ class PhonePath:
         snr = self.rng.uniform(*self.snr_db)
         g = np.sqrt(np.mean(y ** 2)) / (np.sqrt(np.mean(nz ** 2)) * 10 ** (snr / 20) + 1e-12)
         return (y + g * nz).astype(np.float32)
+
+
+# ---- the two embedding steps every tool shares: voiceprints (enrol part) and test listens (test part) ----
+ENROL_CHUNK_S, ENROL_PER_FILE, ENROL_PER_SOURCE = 3.0, 12, 90
+TEST_RMS_MIN = 0.005   # a quieter test chunk is skipped (the app would say it hears no recitation)
+
+
+def _recipe():
+    """Changes when the way voiceprints are made changes, so an old kept copy is never used by mistake."""
+    import hashlib
+    parts = [ENROL_CHUNK_S, ENROL_PER_FILE, ENROL_PER_SOURCE, MP3QURAN_SURAHS, MP3QURAN_SECONDS, ENROL_SURAH,
+             MODEL_PATH.stat().st_size, hashlib.sha256((TOOLS / "phone_path.json").read_bytes()).hexdigest()]
+    return hashlib.sha256(json.dumps(parts).encode()).hexdigest()[:10]
+
+
+def enrol_vectors(source):
+    """The two voiceprints of one source: [clean, phone twin], and how many chunks made them.
+    Kept in tools/.cache/enrol/<recipe>/ so a second run costs nothing."""
+    import zlib
+    f = CACHE / "enrol" / _recipe() / (clip_name(source) + ".npz")
+    if f.exists():
+        z = np.load(f)
+        return z["vectors"], int(z["chunks"])
+    # manhuw: 12 chunks from each file; everyayah: 30 from its one stretch; mp3quran: 30 from each surah
+    per = ENROL_PER_FILE if "manhuw" in source else 30
+    chunks = [c for a in source_segments(source, "enrol") for c in spaced_chunks(a, ENROL_CHUNK_S, per)][:ENROL_PER_SOURCE]
+    if not chunks:
+        raise ValueError(f"no enrolment audio loud enough for {source_name(source)}")
+    # Each source has its own fixed microphone noise, so adding or moving a reciter never changes the others.
+    phone, model = PhonePath(seed=zlib.crc32(source_name(source).encode())), voice_model()
+    vectors = np.stack([unit_mean([model.embed(phone.apply(c) if is_phone else c) for c in chunks])
+                        for is_phone in (False, True)]).astype("<f4")
+    f.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(f, vectors=vectors, chunks=len(chunks))
+    return vectors, len(chunks)
+
+
+def test_embeddings(source, is_phone):
+    """Test part of a source: one embedding per 4 s chunk, a chunk every 2 s. NaN rows mark chunks that are too
+    quiet and the ends of surahs or files. Kept in tools/.cache/heldout (delete the folder after changing the
+    model or the test audio)."""
+    f = CACHE / "heldout" / f"{clip_name(source)}__{'phone' if is_phone else 'clean'}.npy"
+    if f.exists():
+        return np.load(f)
+    model, dim = voice_model(), 256
+    quiet = np.full(dim, np.nan, "f4")
+    phone, rows = PhonePath(seed=1), []
+    for a in source_segments(source, "test"):
+        if is_phone:
+            a = phone.apply(a)
+        for s in range(0, len(a) - 4 * SR + 1, 2 * SR):
+            c = a[s:s + 4 * SR]
+            rows.append(model.embed(c) if np.sqrt(np.mean(c ** 2)) >= TEST_RMS_MIN else quiet)
+        rows.append(quiet)  # no listen runs over two surahs or files
+    e = np.stack(rows).astype("f4") if rows else np.zeros((0, dim), "f4")
+    f.parent.mkdir(parents=True, exist_ok=True)
+    np.save(f, e)
+    return e
+
+
+def listens(embeddings):
+    """The 10 s listens of a test part: four chunks in a row (their mean is what the app scores), one every 10 s."""
+    return [unit_mean(embeddings[s:s + 4]) for s in range(0, len(embeddings) - 3, 5) if not np.isnan(embeddings[s:s + 4]).any()]

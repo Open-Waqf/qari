@@ -19,7 +19,8 @@ Also needed: `ffmpeg` (and `ffplay` for the recording rig).
 |-----------------------------|----------------------------------------------------------------------------------------------|
 | `reciters.json`             | The list of reciters and where their audio comes from.                                       |
 | `fetch_audio.py`            | Downloads that audio into `tools/.cache` (never committed).                                   |
-| `enroll.py`                 | Makes `app/public/models/voiceprints.json`.                                                   |
+| `enroll.py`                 | Makes `app/public/models/voiceprints.json`. Voiceprints already in the file are kept as they are; only new sources are computed (`--all` remakes everything). |
+| `batch.py`                  | Adds many mp3quran.net reciters at once, with automatic checks (see below).                   |
 | `evaluate.py`               | Scores the voiceprints on the real phone recordings, the same way the app decides.            |
 | `heldout.py`                | Scores every reciter on audio that made no voiceprint, clean and simulated phone. The gate for a new reciter. |
 | `make_fixtures.py`          | Cuts rig recordings into `app/tests/fixtures/phone` and writes `golden.json` (parity check).  |
@@ -86,6 +87,74 @@ Batch 1 (December 2026), 47 to 56 reciters: nine added, Sahl Yasin and Salah Al-
 Held-out test, simulated phone, normal pace: named right 91.1% to 94.8%, named wrong 0% both, a removed reciter
 still named 4.7% to 3.0%. Real phone recordings: 50 to 53 of 62 named right, 0 wrong. Mujawwad stays weak (48%
 right, 6.5% wrong).
+
+Batch 2 (December 2026), 56 to 150 reciters, made with `batch.py` (next section). Of 222 recordings on
+mp3quran.net with the six surahs (138 new reciters, 60 extra recordings of listed ones), 217 were usable and 148
+were kept: 94 new reciters (107 recordings) and 41 extra recordings of 34 listed reciters.
+
+- The 56 reciters of the list before, held-out test, simulated phone, normal pace: named right 94.8% to 95.1%,
+  wrong 0% both. Over all their listens (clean and phone, 2381): right names 2269 to 2274, right "maybe" 29 to 27
+  (the two became names), none lost. Real phone recordings: 53 of 62 right, 0 wrong, 5 right "maybe", early
+  answers 29 of 62, all as before; a removed reciter still named 1 to 2 of 62.
+- The 94 new reciters: named right in 95.4% of their simulated phone listens (97.7% with the limit 0.60), 0 wrong.
+- The 41 extra recordings: today's voiceprints already named them in 78% of listens, now 96.5%.
+- Mujawwad, the 56: wrong names 9 to 7 of 143 listens. One of the 7 is new (a clean Al-Minshawi listen named Ahmad
+  Al-Ajmi, 0.64, by Al-Ajmi's mp3quran voiceprint). `vet` does not hold a recording for a wrong name on a Mujawwad
+  listen; that recording was kept because of the next point.
+- Ahmad Al-Ajmi: the listed recording (everyayah, ketaballah.net) is unlike three other sources of him (0.47
+  against mp3quran, 0.44 against quranicaudio.com, 0.48 against everyayah's QuranExplorer folder; mp3quran and
+  quranicaudio agree at 0.94). Today's voiceprint named the mp3quran recording in 0 of 60 listens. Both are now
+  voiceprints of his. Not checked by ear. Abdullah Al-Juhani is similar: three sources, three voices (0.12, 0.28,
+  0.57).
+- Held back: 43 new reciters and 15 extra recordings, each for a wrong name or for a right name or "maybe" taken
+  from a listed reciter. Three listed voices have many close neighbours: Sahl Yasin, Fahad Al-Kandari and Bandar
+  Baleela. 5 more recordings are sampled at 11 kHz. 56 reciters of the site lack one of the six surahs.
+- A longer list gives a stranger a name more often. Each new reciter taken out of the list in turn: named 3.6% of
+  his listens with the 56, 6.7% with all 150 at 0.60. With `"limit": 0.66` for the 94 new ones: 3.1%. The limit is
+  written by `batch.py apply`, copied by `enroll.py`, and applied by the app, `heldout.py` and `evaluate.py`.
+  Raising the limit for everybody was worse: 0.64 for all gives the 56 reciters 92.1% instead of 94.8% and 48
+  instead of 53 real recordings.
+- A looser rule was measured and not used. Letting a candidate take one right name from a listed reciter keeps 10
+  more reciters, but Sahl Yasin goes from 111 to 105 right names of 140, Abdul Basit from 38 to 35 of 91. Holding
+  candidates only for wrong names keeps 37 more, and the 56 fall to 91.7% (Sahl Yasin 111 to 78, Bandar Baleela
+  115 to 96, Fahad Al-Kandari 106 to 83).
+- Not measured: the new reciters on a real phone. For the 56, a limit of 0.66 would name 45 of the 62 real
+  recordings instead of 53, so expect the new ones to be named less often than the simulation says.
+
+## Adding many reciters at once (`batch.py`)
+
+```bash
+python batch.py list     # new reciters and extra recordings on mp3quran.net that have the six surahs of the recipe
+python batch.py fetch    # downloads the start of the six surahs of each (about 27 MB a recording)
+python batch.py embed    # makes their voiceprints and test listens (about a minute a recording)
+python batch.py vet      # decides who is kept and who is held back, and why
+python batch.py apply    # writes the kept ones into reciters.json
+python enroll.py && python heldout.py && python evaluate.py
+```
+
+Work files stay in `tools/.cache/batch`. Names can be edited by hand in `candidates.json` after `list`; a later
+`list` keeps them. A reciter with no Hafs recording carries his reading in the name, for example "(Warsh)".
+
+`vet` holds a recording back when:
+
+- a file is missing or sampled under 16 kHz;
+- its own test surahs do not sound like its voiceprint (less than half of the listens reach 0.60): not one steady
+  voice;
+- a new reciter's voiceprint is as close to another reciter's as two recordings of one person (0.75 or more): a
+  double entry or a wrong label. Measured on the 56 reciters of December 2026: two recordings of one reciter are
+  0.82 alike (median), two different reciters at most 0.75 (99.9% of pairs under 0.68), and the one wrong label
+  found so far scored 0.96;
+- with it in the list, a listen at normal pace gets a wrong name, or a listed reciter loses a right name or a right
+  "maybe" (held-out listens and the real phone recordings). The exact recording whose
+  voiceprint did it is held, the worst first, until none is left;
+- a new reciter is named right in less than half of his own simulated phone listens.
+
+`vet` also prints how often a reciter who is not in the list gets a name, before and after: each kept new reciter
+is taken out in turn and plays the stranger.
+
+`apply` gives every new reciter `"limit": 0.66` (`NEW_LIMIT`): the score he needs to be named, higher than the
+list's 0.60. `vet` itself decides with 0.60 for everybody, which is the stricter test for wrong names. Run `vet`
+before `enroll.py`: it compares the candidates with the voiceprints file as it is.
 
 ## Measured and not kept
 
