@@ -25,6 +25,7 @@ Also needed: `ffmpeg` (and `ffplay` for the recording rig).
 | `heldout.py`                | Scores every reciter on audio that made no voiceprint, clean and simulated phone. The gate for a new reciter. |
 | `make_fixtures.py`          | Cuts rig recordings into `app/tests/fixtures/phone` and writes `golden.json` (parity check).  |
 | `make_raw_fixtures.py`      | Keeps chosen rig recordings raw at 48 kHz in `app/tests/fixtures/phone-raw` (converter test).  |
+| `check_opening.py`          | Checks on three real mp3quran files that only an opening by another voice is skipped.        |
 | `qari_voice.py`             | Shared code: audio loading, features, model, simulated phone path.                            |
 | `phone_path.json`           | The measured loudspeaker-to-phone response and microphone noise (two curves, no audio).       |
 | `rig/make_playlist.py`      | Cuts one 10 s test clip per reciter source.                                                   |
@@ -159,6 +160,24 @@ raw recording, 48 made-up noises: white, pink, brown, hum, fan) and one simulate
   (laptop) times of 62 before any check, 56 and 52 with the 56 reciters; no wrong name either way.
 - The three recordings in `app/tests/fixtures/laptop` come from this work: a recitation over room noise, the room
   alone, and a recitation with the microphone at 100%.
+
+## Openings by another voice (mp3quran)
+
+Many mp3quran files open with a few seconds that are not the reciter: a basmalah read by someone else, a jingle.
+Measured December 2026 on the 477 files that make the voiceprints of the list: 219 open with 3 s that score about
+0.0 against the reciter's own voiceprint (about 0.75 from 12 s on), in 69 of the 159 recordings. It lasts 3 s in
+most files, up to 9 s in some.
+
+Since then a new mp3quran voiceprint skips that opening (`opening_end` in `qari_voice.py`): the start of each file
+is compared with the same file from 30 s on, and the first 3 s pieces are skipped until one sounds like the
+reciter (0.4 or more). If he reads the basmalah himself, nothing is skipped. `python check_opening.py` checks it on
+three real files (Al-Juhani: 6 s skipped twice; Al-Minshawi: nothing skipped).
+
+The 442 voiceprints in the app were made before and are kept as they are (`enroll.py` keeps shipped voiceprints
+number for number). The opening is 3 to 6 of the 90 pieces of a voiceprint: estimated change about 0.001, not
+worth making them again. `enroll.py --all` would make them all with the new rule. The test listens of `heldout.py`
+still start at 0 s, so their first listen of some surahs holds the opening: the measured accuracy is a little
+lower than the real one, never higher.
 
 ## Adding many reciters at once (`batch.py`)
 

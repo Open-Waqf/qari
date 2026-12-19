@@ -160,9 +160,33 @@ TEST_RMS_MIN = 0.005   # a quieter test chunk is skipped (the app would say it h
 def _recipe():
     """Changes when the way voiceprints are made changes, so an old kept copy is never used by mistake."""
     import hashlib
-    parts = [ENROL_CHUNK_S, ENROL_PER_FILE, ENROL_PER_SOURCE, MP3QURAN_SURAHS, MP3QURAN_SECONDS, ENROL_SURAH,
+    parts = [ENROL_CHUNK_S, ENROL_PER_FILE, ENROL_PER_SOURCE, MP3QURAN_SURAHS, MP3QURAN_SECONDS, ENROL_SURAH, OPENING,
              MODEL_PATH.stat().st_size, hashlib.sha256((TOOLS / "phone_path.json").read_bytes()).hexdigest()]
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()[:10]
+
+
+# mp3quran files often open with a few seconds that are not the reciter: a basmalah read by someone else, a
+# jingle. Measured December 2026 on the 477 enrolment files of the list: 219 open with 3 s that score about 0.0
+# against the reciter's own voiceprint (about 0.75 from 12 s on); it lasts 3 s in most, up to 9 s in some. So the
+# start of each file is compared with the same file from 30 s on (surely the reciter) and is skipped until the
+# first 3 s piece that sounds like him. If he reads the basmalah himself, it is kept.
+OPENING = {"reference_from_s": 30, "reference_pieces": 4, "search_s": 30, "same_voice": 0.4}
+
+
+def opening_end(a):
+    """Sample where the reciter's own voice starts in a, the start of an mp3quran file (0 when nothing is skipped).
+    Nothing is skipped when the file is too short to have a reference, or when no piece of the opening matches."""
+    piece, ref_from = int(ENROL_CHUNK_S * SR), OPENING["reference_from_s"] * SR
+    starts = [ref_from + k * 2 * piece for k in range(OPENING["reference_pieces"])]
+    if starts[-1] + piece > len(a):
+        return 0
+    model = voice_model()
+    reference = unit_mean([model.embed(a[s:s + piece]) for s in starts])
+    for s in range(0, OPENING["search_s"] * SR, piece):
+        c = a[s:s + piece]
+        if np.sqrt(np.mean(c ** 2)) >= 0.005 and model.embed(c) @ reference >= OPENING["same_voice"]:
+            return s
+    return 0
 
 
 def enrol_vectors(source):
@@ -175,7 +199,10 @@ def enrol_vectors(source):
         return z["vectors"], int(z["chunks"])
     # manhuw: 12 chunks from each file; everyayah: 30 from its one stretch; mp3quran: 30 from each surah
     per = ENROL_PER_FILE if "manhuw" in source else 30
-    chunks = [c for a in source_segments(source, "enrol") for c in spaced_chunks(a, ENROL_CHUNK_S, per)][:ENROL_PER_SOURCE]
+    segments = source_segments(source, "enrol")
+    if "mp3quran" in source:
+        segments = [a[opening_end(a):] for a in segments]
+    chunks = [c for a in segments for c in spaced_chunks(a, ENROL_CHUNK_S, per)][:ENROL_PER_SOURCE]
     if not chunks:
         raise ValueError(f"no enrolment audio loud enough for {source_name(source)}")
     # Each source has its own fixed microphone noise, so adding or moving a reciter never changes the others.
