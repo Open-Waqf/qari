@@ -6,6 +6,9 @@ app/ar/
 app/fr/
 app/es/
 app/it/
+app/id/
+app/ur/
+app/tr/
 app/public/manifest*.webmanifest
 app/public/sitemap.xml
 app/test-results/

@@ -1,0 +1,56 @@
+<en-GB>
+• 94 new reciters, 150 in all. A new reciter is named only when the app is very sure.
+• Faster: a clear voice is named before the 10 seconds are over.
+• After a name: "Hear more" opens the reciter's page, "Share" sends his name to a friend.
+• New languages: Indonesian, Urdu and Turkish.
+• Fix: the microphone no longer turns on again after Stop when earphones are plugged in or out.
+</en-GB>
+<ar>
+• 94 قارئاً جديداً، والمجموع 150. لا يُذكر اسم قارئ جديد إلا إذا كان التطبيق متأكداً جداً.
+• أسرع: يُذكر الصوت الواضح قبل انتهاء الثواني العشر.
+• بعد ذكر الاسم: «استمع إلى المزيد» يفتح صفحة القارئ، و«مشاركة» ترسل اسمه إلى صديق.
+• لغات جديدة: الإندونيسية والأردية والتركية.
+• إصلاح: لم يعد الميكروفون يعمل من جديد بعد الإيقاف عند توصيل السماعات أو فصلها.
+</ar>
+<es-ES>
+• 94 recitadores nuevos, 150 en total. Un recitador nuevo solo se nombra cuando la aplicación está muy segura.
+• Más rápido: una voz clara se nombra antes de que terminen los 10 segundos.
+• Tras un nombre: «Escuchar más» abre la página del recitador y «Compartir» envía su nombre a un amigo.
+• Idiomas nuevos: indonesio, urdu y turco.
+• Corrección: el micrófono ya no se vuelve a encender tras Detener al conectar o quitar los auriculares.
+</es-ES>
+<fr-FR>
+• 94 nouveaux récitateurs, 150 en tout. Un nouveau récitateur n'est nommé que si l'application est très sûre.
+• Plus rapide : une voix claire est nommée avant la fin des 10 secondes.
+• Après un nom : « Écouter plus » ouvre la page du récitateur, « Partager » envoie son nom à un ami.
+• Nouvelles langues : indonésien, ourdou et turc.
+• Correction : le micro ne se rallume plus après Arrêter quand on branche ou débranche des écouteurs.
+</fr-FR>
+<it-IT>
+• 94 nuovi recitatori, 150 in tutto. Un nuovo recitatore viene nominato solo quando l'app è molto sicura.
+• Più veloce: una voce chiara viene nominata prima della fine dei 10 secondi.
+• Dopo un nome: «Ascolta altro» apre la pagina del recitatore, «Condividi» invia il suo nome a un amico.
+• Nuove lingue: indonesiano, urdu e turco.
+• Correzione: il microfono non si riaccende più dopo Ferma quando si collegano o scollegano gli auricolari.
+</it-IT>
+<id>
+• 94 qari baru, total 150. Qari baru hanya disebut jika aplikasi sangat yakin.
+• Lebih cepat: suara yang jelas disebut sebelum 10 detik selesai.
+• Setelah nama muncul: "Dengarkan lainnya" membuka halaman qari, "Bagikan" mengirim namanya ke teman.
+• Bahasa baru: Indonesia, Urdu dan Turki.
+• Perbaikan: mikrofon tidak lagi menyala kembali setelah Berhenti saat earphone dipasang atau dilepas.
+</id>
+<ur>
+• 94 نئے قاری، کل 150۔ نئے قاری کا نام صرف تب بتایا جاتا ہے جب ایپ کو پورا یقین ہو۔
+• زیادہ تیز: واضح آواز کا نام 10 سیکنڈ پورے ہونے سے پہلے بتا دیا جاتا ہے۔
+• نام کے بعد: "مزید سنیں" قاری کا صفحہ کھولتا ہے، اور "شیئر کریں" اس کا نام کسی دوست کو بھیجتا ہے۔
+• نئی زبانیں: انڈونیشیائی، اردو اور ترکی۔
+• درستی: ایئر فون لگانے یا نکالنے پر روکنے کے بعد مائیکروفون دوبارہ نہیں کھلتا۔
+</ur>
+<tr-TR>
+• 94 yeni kârî, toplam 150. Yeni bir kârînin adı yalnızca uygulama çok emin olduğunda verilir.
+• Daha hızlı: net bir ses, 10 saniye dolmadan tanınır.
+• Bir isimden sonra: "Daha fazla dinle" kârînin sayfasını açar, "Paylaş" adını bir arkadaşa gönderir.
+• Yeni diller: Endonezce, Urduca ve Türkçe.
+• Düzeltme: kulaklık takılıp çıkarıldığında mikrofon Durdur'dan sonra artık yeniden açılmıyor.
+</tr-TR>
