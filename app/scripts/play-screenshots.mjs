@@ -7,7 +7,7 @@
  *   npm run play:screenshots -- --og                     -> the link preview pictures in public/
  *                                                           (og-image.jpg for English, og-image-<lang>.jpg)
  *
- * Writes, for each language (en, ar, fr, es, it):
+ * Writes, for each language (en, ar, fr, es, it, id, ur, tr):
  *   screenshots/<lang>-1-home.png, -2-listening.png, -3-found.png, -4-reciters.png   1080 x 2160
  *   feature-graphic-<lang>.png                                                       1024 x 500
  * and once: icon-512.png (the store icon).
@@ -28,7 +28,7 @@ const OG = process.argv.includes('--og');
 const OUT = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(os.homedir(), 'Downloads/Apps/qari-release/pictures'));
 const PORT = 5188;
 const BASE = `http://localhost:${PORT}`;
-const LANGS = ['en', 'ar', 'fr', 'es', 'it'];
+const LANGS = ['en', 'ar', 'fr', 'es', 'it', 'id', 'ur', 'tr'];
 const PHONE = {width: 400, height: 800, scale: 2.7}; // 1080 x 2160, the tallest shape Google Play accepts
 const BANNER = {width: 1024, height: 500};
 const OG_SIZE = {width: 1200, height: 630}; // what link previews (WhatsApp, X, Facebook) expect
@@ -40,6 +40,9 @@ const BANNER_TEXT = {
     fr: {title: 'Qari Finder', tagline: 'Qui récite ?', sub: 'Gratuit. Hors ligne. Rien ne quitte votre téléphone.'},
     es: {title: 'Qari Finder', tagline: '¿Quién recita?', sub: 'Gratis. Sin conexión. Nada sale de tu teléfono.'},
     it: {title: 'Qari Finder', tagline: 'Chi recita?', sub: 'Gratis. Offline. Niente lascia il tuo telefono.'},
+    id: {title: 'Qari Finder', tagline: 'Siapa yang membaca?', sub: 'Gratis. Tanpa internet. Tidak ada yang keluar dari ponsel Anda.'},
+    ur: {title: 'قاری فائنڈر', tagline: 'کون تلاوت کر رہا ہے؟', sub: 'مفت۔ انٹرنیٹ کے بغیر۔ کچھ بھی آپ کے فون سے باہر نہیں جاتا۔'},
+    tr: {title: 'Qari Finder', tagline: 'Kim okuyor?', sub: 'Ücretsiz. İnternetsiz. Hiçbir şey telefonunuzdan çıkmaz.'},
 };
 
 if (!fs.existsSync(path.join(ROOT, 'dist/index.html'))) {
@@ -133,7 +136,7 @@ async function banner(browser, lang, size = BANNER, file = path.join(OUT, `featu
             h2 { margin: 10px 0 0; font-size: 40px; font-weight: 600; color: #7ab8ff; }
             p { margin: 22px 0 0; font-size: 22px; white-space: nowrap; color: var(--text-dim); }`;
         document.head.append(style);
-    }, {t, rtl: lang === 'ar'});
+    }, {t, rtl: lang === 'ar' || lang === 'ur'});
     await page.evaluate(() => document.fonts.ready);
     await page.locator('.banner img').evaluate(img => img.decode());
     await page.screenshot(file.endsWith('.jpg') ? {path: file, type: 'jpeg', quality: 88} : {path: file});

@@ -9,7 +9,9 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
 
 - Web app (installable, works offline): https://qari.open-waqf.org
 - Android app: built from the same code with Capacitor
-- Languages: English, Arabic, French, Spanish, Italian
+- Languages: English, Arabic, French, Spanish, Italian, Indonesian, Urdu, Turkish. Urdu is written right to left
+  and shows each reciter by his Arabic name, like Arabic. Indonesian, Urdu and Turkish (December 2026) were
+  translated without a native speaker's review; corrections are welcome.
 
 ## How it works
 

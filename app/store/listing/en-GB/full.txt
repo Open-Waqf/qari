@@ -11,7 +11,7 @@ PRIVATE BY DESIGN
 
 SIMPLE
 • One button: Listen.
-• English, Arabic, French, Spanish and Italian.
+• English, Arabic, French, Spanish, Italian, Indonesian, Urdu and Turkish.
 • Free and open source, a gift to the community.
 
 GOOD TO KNOW

@@ -17,6 +17,9 @@ for (const [path, lang, dir, listen] of [
     ['/fr/', 'fr', 'ltr', 'Écouter'],
     ['/es/', 'es', 'ltr', 'Escuchar'],
     ['/it/', 'it', 'ltr', 'Ascolta'],
+    ['/id/', 'id', 'ltr', 'Dengarkan'],
+    ['/ur/', 'ur', 'rtl', 'سنیں'],
+    ['/tr/', 'tr', 'ltr', 'Dinle'],
 ] as const) {
     test(`page ${path} opens in ${lang}`, async ({browser}) => {
         // "/" follows the browser language; a language page wins over the browser language
@@ -45,6 +48,14 @@ test('"/" follows the browser language on a first visit', async ({browser}) => {
     const page = await context.newPage();
     await openApp(page, '/');
     await expect(page.locator('#listen-btn')).toHaveText('Écouter');
+    await context.close();
+});
+
+test('"/" opens in Indonesian when the phone gives the old code "in"', async ({browser}) => {
+    const context = await browser.newContext({locale: 'in-ID'});
+    const page = await context.newPage();
+    await openApp(page, '/');
+    await expect(page.locator('#listen-btn')).toHaveText('Dengarkan');
     await context.close();
 });
 

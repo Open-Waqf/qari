@@ -51,6 +51,27 @@ const TEXT: Record<Lang, SeoText> = {
         appName: 'Qari Finder',
         shortName: 'Qari Finder',
     },
+    id: {
+        title: 'Qari Finder: siapa yang membaca Al-Qur\'an?',
+        description: 'Dekatkan ponsel Anda ke bacaan Al-Qur\'an dan ketahui siapa qarinya. Gratis, privat, bekerja tanpa internet: suara tidak pernah keluar dari perangkat Anda.',
+        shortTitle: 'Qari Finder: siapa yang membaca?',
+        appName: 'Qari Finder',
+        shortName: 'Qari Finder',
+    },
+    ur: {
+        title: 'قاری فائنڈر: قرآن کی تلاوت کون کر رہا ہے؟',
+        description: 'اپنا فون قرآن کی تلاوت کے قریب رکھیں اور جانیں کہ قاری کون ہے۔ مفت، نجی، اور انٹرنیٹ کے بغیر چلتی ہے: آواز آپ کے آلے سے باہر نہیں جاتی۔',
+        shortTitle: 'قاری فائنڈر: کون تلاوت کر رہا ہے؟',
+        appName: 'قاری فائنڈر',
+        shortName: 'قاری',
+    },
+    tr: {
+        title: 'Qari Finder: Kur\'an\'ı kim okuyor?',
+        description: 'Telefonunuzu bir Kur\'an tilavetine yaklaştırın ve kimin okuduğunu öğrenin. Ücretsiz, gizli, internetsiz çalışır: ses cihazınızdan asla çıkmaz.',
+        shortTitle: 'Qari Finder: kim okuyor?',
+        appName: 'Qari Finder',
+        shortName: 'Qari Finder',
+    },
 };
 
 export const seo = (lang: Lang) => ({lang, dir: langDir(lang), path: langPath(lang), ...TEXT[lang]});

@@ -36,6 +36,14 @@ test('in Arabic the page is the Arabic one, and the shared link is the Arabic ap
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('سمعت الآن ياسر الدوسري، عرفته عبر تطبيق قارئ فايندر https://qari.open-waqf.org/ar/');
 });
 
+test('"Hear more" opens the page in the app language when mp3quran.net has one, else the English page', async ({page}) => {
+    for (const [lang, href] of [['tr', 'https://www.mp3quran.net/tr/yasser'], ['ur', 'https://www.mp3quran.net/ur/yasser'], ['it', 'https://www.mp3quran.net/eng/yasser']]) {
+        await openApp(page, '/', lang);
+        await page.locator('#listen-btn').click();
+        await expect(page.locator('#hear-more')).toHaveAttribute('href', href, {timeout: 90_000});
+    }
+});
+
 test('the phone share menu gets the text and the link when there is one', async ({page}) => {
     await openApp(page, '/', 'en');
     await page.evaluate(() => {

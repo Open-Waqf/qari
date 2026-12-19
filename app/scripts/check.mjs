@@ -6,7 +6,7 @@
  *
  * Runs in order and stops at the first failure (fast checks first, so a typo fails in
  * seconds, not after the long tests):
- *   1. typecheck      tsc. It also proves the five languages are complete: a missing text
+ *   1. typecheck      tsc. It also proves the eight languages are complete: a missing text
  *                     in src/core/i18n.ts is a type error.
  *   2. unit tests     Vitest: audio features against the Python reference, the decision
  *                     rule, the resampler, and the accuracy gate on the 62 real phone

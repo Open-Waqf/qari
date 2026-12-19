@@ -19,7 +19,7 @@ npm run check            # everything before a commit: typecheck, unit tests, bu
 | `npm run android:live`    | Same, but the phone loads from this computer and updates when you save a file                  |
 | `npm run android:build`   | Builds the debug and release apps (`android/app/build/outputs/apk/`)                           |
 | `npm run check:android`   | Checks the release app: no INTERNET permission, no trackers. GitHub runs it on every push       |
-| `npm run play:screenshots` | After a build: the Google Play screenshots and banner in five languages, taken from the real app |
+| `npm run play:screenshots` | After a build: the Google Play screenshots and banner in eight languages, taken from the real app |
 | `npm run play:screenshots -- --og` | After a build: the link preview pictures (`public/og-image*.jpg`), one per language   |
 | `npm run android:release` | Builds the signed bundle (.aab) for Google Play                                                |
 | `npm run release`         | Releases a new version (see below)                                                             |
@@ -71,7 +71,7 @@ signed with another key than the Open Waqf upload key.
 | `src/core/audio-manager.ts`             | Microphone                                                              |
 | `src/core/raw-mic.ts`                   | Checks the browser really gave raw sound, asks again if not             |
 | `public/processors/resampler-processor.js` | Converts the microphone sound to 16 kHz (sharp filter, any rate)     |
-| `src/core/i18n.ts`, `src/core/seo.ts`   | Texts in the five languages                                             |
+| `src/core/i18n.ts`, `src/core/seo.ts`   | Texts in the eight languages                                            |
 | `src/core/search.ts`                    | Reciter search: one name in Arabic or Latin letters, spellings folded   |
 | `src/core/history.ts`                   | Reciters heard this session, each "found" or "maybe" (memory only)      |
 | `src/components/ui/reciter-list.ts`     | The reciter list: a sheet from the bottom, pulled down to close, search |

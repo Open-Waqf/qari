@@ -3,7 +3,7 @@ import {customElement, query, state} from 'lit/decorators.js';
 
 import {type AppStatePayload, EVENTS} from '../core/events';
 import {i18n} from '../core/i18n';
-import {type Lang, LANG_NAMES, LANGS, langPath} from '../core/langs';
+import {arabicScript, type Lang, LANG_NAMES, LANGS, langPath} from '../core/langs';
 import {SITE} from '../core/seo';
 import {platform} from '../core/platform-service';
 import {DEFAULT_LISTEN} from '../voice/listen-session';
@@ -32,7 +32,9 @@ const ONBOARDED_KEY = 'qari_has_onboarded';
 const SOURCE_URL = 'https://github.com/Open-Waqf/qari';
 const PRIVACY_URL = `${SOURCE_URL}/blob/develop/PRIVACY.md`;
 /** The reciter's page on mp3quran.net: free recitations, in Arabic when the app is in Arabic. */
-const pageUrl = (page: string, lang: Lang) => `https://www.mp3quran.net/${lang === 'ar' ? 'ar' : 'eng'}/${page}`;
+// mp3quran.net has reciter pages in these app languages (checked December 2026); English and Italian get "eng".
+const MP3QURAN_LANGS: readonly Lang[] = ['ar', 'fr', 'es', 'id', 'ur', 'tr'];
+const pageUrl = (page: string, lang: Lang) => `https://www.mp3quran.net/${MP3QURAN_LANGS.includes(lang) ? lang : 'eng'}/${page}`;
 /** Debug mode: the page was opened with ?debug=1. Shows the numbers behind each answer (see debug-panel.ts). */
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 
@@ -173,7 +175,7 @@ export class QariApp extends LitElement {
         this.showOnboard = false;
     };
 
-    private nameOf = (r: Reciter) => (i18n.currentLang === 'ar' ? r.ar : r.en);
+    private nameOf = (r: Reciter) => (arabicScript(i18n.currentLang) ? r.ar : r.en);
 
     private view(): { ring: RingMode; heading: string; detail: string; pill: StatusState; pillText: string; hint: string } {
         const t = this.t;
@@ -294,7 +296,7 @@ export class QariApp extends LitElement {
 
             <reciter-list .heading=${t.knownReciters} .closeLabel=${t.close} .searchLabel=${t.searchReciter}
                           .noResult=${t.noReciterFound} .reciters=${this.reciters}
-                          .arabicFirst=${i18n.currentLang === 'ar'} .locale=${i18n.currentLang}></reciter-list>
+                          .arabicFirst=${arabicScript(i18n.currentLang)} .locale=${i18n.currentLang}></reciter-list>
 
             <div id="pwa-toast" class="pwa-toast" role="status">
                 <span class="message">${t.newUpdate}</span>

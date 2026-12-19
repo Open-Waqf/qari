@@ -2,7 +2,7 @@ import {expect, test} from '@playwright/test';
 import {openApp} from './helpers';
 
 test('the reciter list finds a name typed in Arabic or Latin letters, in any app language', async ({page}) => {
-    for (const [lang, path] of [['en', '/'], ['ar', '/ar/'], ['fr', '/fr/']]) {
+    for (const [lang, path] of [['en', '/'], ['ar', '/ar/'], ['fr', '/fr/'], ['ur', '/ur/']]) {
         await openApp(page, path, lang);
         await page.locator('#reciters-btn').click();
         const list = page.locator('reciter-list');
@@ -30,6 +30,14 @@ test('the reciter list finds a name typed in Arabic or Latin letters, in any app
         await expect(list.locator('#search')).toHaveValue('');
         await expect(list.locator('li')).toHaveCount(150);
     }
+});
+
+test('in Urdu, as in Arabic, each reciter is shown by his Arabic name first', async ({page}) => {
+    await openApp(page, '/ur/', 'ur');
+    await page.locator('#reciters-btn').click();
+    const row = page.locator('reciter-list li', {hasText: 'Mishary'});
+    await expect(row.locator('.main')).toHaveText('مشاري راشد العفاسي');
+    await expect(row.locator('.other')).toHaveText('Mishary Rashid Alafasy');
 });
 
 test('the reciter list has a grab line and closes when pulled down, not on a small pull', async ({page}) => {
