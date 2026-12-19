@@ -43,6 +43,16 @@ test('the Arabic page is centred and does not scroll sideways', async ({page}) =
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 });
 
+test('the two words of the title do not join in Arabic script: the first word keeps its last letter whole', async ({page}) => {
+    // without the zero-width non-joiner the browser draws "قاریـ" and "قارئـ", as if the word went on
+    await openApp(page, '/ur/');
+    await expect(page.locator('.logo-title')).toHaveText('قاری\u200cفائنڈر');
+    await openApp(page, '/ar/');
+    await expect(page.locator('.logo-title')).toHaveText('قارئ\u200cفايندر');
+    await openApp(page, '/', 'en');
+    await expect(page.locator('.logo-title')).toHaveText('QariFinder');
+});
+
 test('"/" follows the browser language on a first visit', async ({browser}) => {
     const context = await browser.newContext({locale: 'fr-FR'});
     const page = await context.newPage();

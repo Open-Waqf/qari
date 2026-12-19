@@ -29,6 +29,11 @@ import type {StatusState} from './ui/status-pill';
 type Phase = 'idle' | 'loading' | 'listening' | 'thinking' | 'match' | 'maybe' | 'unsure' | 'nomatch' | 'quiet' | 'error';
 
 const ONBOARDED_KEY = 'qari_has_onboarded';
+/**
+ * Zero-width non-joiner, put between the two coloured words of the title in Arabic script. Without it the last
+ * letter of the first word is drawn as if the word went on ("قاریـ", "قارئـ"): the gap between them is only a margin.
+ */
+const NO_JOIN = '\u200c';
 const SOURCE_URL = 'https://github.com/Open-Waqf/qari';
 const PRIVACY_URL = `${SOURCE_URL}/blob/develop/PRIVACY.md`;
 /** The reciter's page on mp3quran.net: free recitations, in Arabic when the app is in Arabic. */
@@ -231,7 +236,7 @@ export class QariApp extends LitElement {
 
                     <div class="header-content">
                         <h1 class="logo-title">
-                            <span>${t.appTitle}</span><span class="accent">${t.appAccent}</span>
+                            <span>${t.appTitle}</span>${arabicScript(i18n.currentLang) ? NO_JOIN : ''}<span class="accent">${t.appAccent}</span>
                         </h1>
                         <p class="subtitle">${t.subtitle}</p>
                     </div>

@@ -489,7 +489,7 @@ button:focus-visible {
 }
 
 [dir="rtl"] .logo-title .accent {
-    margin-inline-start: 0.2em; /* two joined Arabic words read as one wrong word */
+    margin-inline-start: 0.2em; /* two Arabic words with no gap read as one wrong word (qari-app.ts also keeps their letters from joining) */
 }
 
 [dir="rtl"] .subtitle {
