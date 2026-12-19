@@ -42,6 +42,10 @@ Also needed: `ffmpeg` (and `ffplay` for the recording rig).
 - The lead rule (the best reciter must be 0.05 ahead of the second) was measured in December 2026 on the
   simulated phone test and the real recordings: wrong names at normal pace 0.8% to 0%, for 0.4% fewer right names.
   `enroll.py` writes it into the voiceprints file as `lead`; the app and `evaluate.py` apply it.
+- The early answer (0.70 score and 0.15 lead after 4, 6 or 8 seconds) was measured in December 2026 on the
+  same tests plus 30 reciters who are not in the list: no wrong early name on real or simulated phone listens, and
+  1 wrong in 887 listens with noise, echo or low quality (another reciter playing behind the voice). `evaluate.py`
+  prints it; `app/tests/unit/phone-recordings.test.ts` enforces it.
 - The 0.60 limit was set on clean audio only, with each test reciter removed from the list in turn (the right
   answer is then no name). It was not tuned on the phone recordings.
 - The phone recordings are the final check: 31 clips at 30 cm and 31 at 2 m, moto g75, laptop loudspeaker.

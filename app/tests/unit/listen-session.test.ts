@@ -163,6 +163,48 @@ describe('ListenSession', () => {
         });
     });
 
+    describe('early answer', () => {
+        /** Feeds 10 s in 2 s steps and lets each chunk be embedded before the next step, as on a phone. */
+        async function listen(embedding: number[], audio = voiceLike(10 * SAMPLE_RATE, 0.05), prints = vp) {
+            const s = new ListenSession(async () => Float32Array.from(embedding), prints);
+            let earlyAt: number | null = null;
+            void s.early.then(() => earlyAt = s.progress * 10);
+            for (let i = 0; i < audio.length; i += 2 * SAMPLE_RATE) {
+                s.push(audio.subarray(i, i + 2 * SAMPLE_RATE));
+                await new Promise(r => setTimeout(r, 0));
+            }
+            return {earlyAt, final: await s.finish(), early: earlyAt === null ? null : await s.early};
+        }
+
+        it('names a clear match after the first 4 s chunk', async () => {
+            const r = await listen([0, 1, 0]); // B scores 1, A scores 0
+            expect(r.earlyAt).toBe(4);
+            expect(r.early?.match?.id).toBe('b');
+            expect(r.early?.noVoice).toBe(false);
+        });
+        it('waits the full listen when the second reciter is close (lead under 0.15), even if a name is given at the end', async () => {
+            const r = await listen([0.75, 0.66, 0]); // A 0.75, B 0.66: lead 0.09
+            expect(r.earlyAt).toBeNull();
+            expect(r.final.match?.id).toBe('a');
+        });
+        it('waits the full listen when the score is under 0.70, even if a name is given at the end', async () => {
+            const r = await listen([0, 0.66, -0.75]); // B 0.66, far ahead
+            expect(r.earlyAt).toBeNull();
+            expect(r.final.match?.id).toBe('b');
+        });
+        it('never answers early for a steady hum, even with a perfect score', async () => {
+            const r = await listen([0, 1, 0], tone(10 * SAMPLE_RATE, 0.05));
+            expect(r.earlyAt).toBeNull();
+            expect(r.final.noVoice).toBe(true);
+        });
+        it('never answers early for a "maybe"', async () => {
+            // A scores 0.707, far ahead of B, but under a 0.8 threshold: a "maybe" at the end, never early
+            const r = await listen([0, 0, 1], undefined, new Voiceprints(file(0.8)));
+            expect(r.earlyAt).toBeNull();
+            expect(r.final.maybe?.id).toBe('a');
+        });
+    });
+
     it('reports provisional candidates while listening', async () => {
         const seen: string[] = [];
         const s = new ListenSession(async () => Float32Array.of(1, 0, 0), vp, DEFAULT_LISTEN, d => seen.push(d.ranked[0].reciter.id));

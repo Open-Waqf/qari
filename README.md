@@ -2,7 +2,7 @@
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 
-Hold your phone near a Quran recitation. In about 10 seconds Qari Finder tells you who is reciting, if the
+Hold your phone near a Quran recitation. In 10 seconds or less Qari Finder tells you who is reciting, if the
 reciter is in its list. If it is not sure, it says "Not sure" or "Not in my list" instead of guessing.
 
 Free, no ads, no account, no server. The sound is analysed on your device and never leaves it.
@@ -34,6 +34,13 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
    sure", in amber, never as "Reciter found". The list of reciters heard this session shows it in amber with
    "Maybe"; found names are green. A later sure answer for the same reciter turns it green, a later guess never
    turns a green one amber.
+7. A clear voice is named before the 10 seconds are over. Each 4-second piece is processed while the app still
+   listens; after each one, if the mean so far scores 0.70 or more AND is 0.15 ahead of the second reciter (much
+   stricter than the final rule), and the sound heard so far passes the check of step 3, the app answers at once
+   and closes the microphone. "Maybe" and "Not sure" always wait the full 10 seconds. Measured December 2026: no
+   wrong early name in the 62 real recordings, in about 1260 simulated phone listens, or in 720 listens of 30
+   reciters who are not in the list; 29 of the 62 real recordings are named early, and the mean wait goes from
+   10 to 8.2 seconds, with the same right names in total.
 
 Nothing is trained in this repository. Adding a reciter means making a voiceprint from a few minutes of their
 recitation. See [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -20,7 +20,11 @@ test('?debug=1 shows the numbers behind the answer and saves the sound that was 
     await expect(report).toContainText(/1\. mishary_al_afasy 0\.\d{3}/);
     await expect(report).toContainText(/lead: 0\.\d{3}/);
     await expect(report).toContainText(/steadiness \(loud\/soft\): \d+\.\d{2}/);
-    await expect(report).toContainText(/microphone: \d{5} Hz, heard 10\.0 s/);
+    await expect(report).toContainText(/microphone: \d{5} Hz, heard \d+\.\d s/);
+    // a clear voice is named early, so the listen may be shorter than 10 s
+    const heard = Number((await report.innerText()).match(/heard (\d+\.\d) s/)![1]);
+    expect(heard).toBeGreaterThanOrEqual(4);
+    expect(heard).toBeLessThanOrEqual(10);
     await expect(report).toContainText('browser cleaning: echo off, noise off, gain off');
     await expect(page.locator('#mic-cleaned')).toHaveCount(0);
 
@@ -29,6 +33,6 @@ test('?debug=1 shows the numbers behind the answer and saves the sound that was 
     const wav = readFileSync(await download.path());
     expect(wav.toString('ascii', 0, 4)).toBe('RIFF');
     expect(wav.readUInt32LE(24)).toBe(16000);        // 16 kHz, what the voice model was given
-    expect(wav.length).toBe(44 + 10 * 16000 * 2);    // exactly the 10 s of the listen
+    expect((wav.length - 44) / 2 / 16000).toBeCloseTo(heard, 1); // exactly what was heard
     expect(errors).toEqual([]);
 });

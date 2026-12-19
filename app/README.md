@@ -103,7 +103,7 @@ signed with another key than the Open Waqf upload key.
   request through `applyConstraints` on the open microphone (tested on Firefox 161, December 2026).
 - Debug mode: open the web app with `?debug=1` (for example `https://qari.open-waqf.org/?debug=1`). After each
   listen it shows the three best reciters with their scores, the lead, the loudness, the steadiness and the
-  microphone rate, the browser cleaning (and whether the app had to ask twice), and a button that saves the exact 10 seconds the voice model was given (16 kHz WAV). Use it to
+  microphone rate, the browser cleaning (and whether the app had to ask twice), and a button that saves the exact sound the voice model was given (16 kHz WAV, 10 seconds or less after an early answer). Use it to
   report or study a wrong answer: the saved file can be scored with `tools/evaluate.py`-style code or replayed as a
   test microphone. Nothing is kept unless the page was opened that way, and nothing is ever sent.
 - The page's content security policy allows WebAssembly (`'wasm-unsafe-eval'`) and nothing from other sites.

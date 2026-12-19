@@ -17,6 +17,7 @@ ids = [r["id"] for r in vp["reciters"]]
 T = vp["threshold"]
 LEAD = vp.get("lead", 0.05)  # same default as app/src/voice/voiceprints.ts
 UNSURE_FLOOR, MAYBE_LEAD = 0.5, 0.1  # as in app/src/voice/voiceprints.ts: a near miss this far ahead is shown as "maybe"
+EARLY_SCORE, EARLY_LEAD = 0.70, 0.15  # as in app/src/voice/listen-session.ts: a name before the 10 s are over
 model = VoiceModel()
 
 
@@ -29,10 +30,27 @@ def decide(e, drop=None):
     return best[0][1], score if ahead >= LEAD else -1.0, (not named and score >= UNSURE_FLOOR and ahead >= MAYBE_LEAD)
 
 
+def early(chunks, truth):
+    """Seconds heard when the app answers early (after the 1st, 2nd or 3rd chunk), and whether the name is right."""
+    for k in (1, 2, 3):
+        s = V @ unit_mean(chunks[:k])
+        per = np.array([s[owner == i].max() for i in range(len(ids))])
+        first, second = np.sort(per)[::-1][:2]
+        if first >= max(T, EARLY_SCORE) and first - second >= EARLY_LEAD:
+            return 2 + 2 * k, ids[int(per.argmax())] == truth
+    return 10, None
+
+
 rows = {}
+waits, early_right, early_wrong = [], 0, 0
 for c in json.load(open(FIXTURES / "phone/manifest.json"))["clips"]:
     a = load(FIXTURES / c["file"])
-    e = unit_mean([model.embed(a[s:s + 4 * SR]) for s in range(0, len(a) - 4 * SR + 1, 2 * SR)])
+    chunks = [model.embed(a[s:s + 4 * SR]) for s in range(0, len(a) - 4 * SR + 1, 2 * SR)][:4]
+    e = unit_mean(chunks)
+    secs, ok = early(chunks, c["reciter"])
+    waits.append(secs)
+    early_right += ok is True
+    early_wrong += ok is False
     name, score, maybe = decide(e)
     _, score_without, maybe_without = decide(e, drop=c["reciter"])
     rows.setdefault(c["position"], []).append((c, name, score, score_without, maybe, maybe_without))
@@ -51,3 +69,5 @@ for pos, rr in rows.items():
     for c, name, s, *_ in rr:
         if not (name == c["reciter"] and s >= T):
             print(f"       not named: {c['file']}  best={name} {s:.2f}")
+print(f"early answers (score >= {EARLY_SCORE}, lead >= {EARLY_LEAD}): right {early_right}/{len(waits)}, wrong {early_wrong}, "
+      f"mean wait {np.mean(waits):.1f} s instead of 10")

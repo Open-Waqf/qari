@@ -17,18 +17,29 @@ interface Clip {
 }
 
 const clips: Clip[] = JSON.parse(readFileSync(resolve(FIXTURES, 'phone/manifest.json'), 'utf-8')).clips;
-const tally: Record<string, { n: number; right: number; wrong: number; removedNamed: number; top1: number; maybeRight: number; maybeWrong: number; removedMaybe: number }> = {};
+const tally: Record<string, { n: number; right: number; wrong: number; removedNamed: number; top1: number; maybeRight: number; maybeWrong: number; removedMaybe: number; earlyRight: number; earlyWrong: number; seconds: number }> = {};
 
 beforeAll(async () => {
     const embedder = await loadEmbedder(), vp = loadVoiceprints();
     for (const c of clips) {
         const {samples} = readWav(resolve(FIXTURES, c.file));
         const cache: Float32Array[] = [];
-        const s = new ListenSession(async chunk => (cache.push(await embedder.embed(chunk)), cache[cache.length - 1]), vp);
-        for (let i = 0; i < samples.length; i += 4096) s.push(samples.subarray(i, i + 4096));
+        let last: Promise<unknown> = Promise.resolve();
+        const s = new ListenSession(chunk => (last = embedder.embed(chunk).then(e => (cache.push(e), e))) as Promise<Float32Array>, vp);
+        let early: { at: number; id: string | undefined } | null = null;
+        void s.early.then(r => early = {at: s.progress * 10, id: r.match?.id});
+        // 2 s at a time, each chunk embedded before more sound comes, as on a phone: early answers can happen
+        for (let i = 0; i < samples.length && !s.isFull; i += 2 * 16000) {
+            s.push(samples.subarray(i, i + 2 * 16000));
+            await last;
+            await new Promise(res => setTimeout(res, 0));
+        }
         const r = await s.finish();
-        const t = (tally[c.position] ??= {n: 0, right: 0, wrong: 0, removedNamed: 0, top1: 0, maybeRight: 0, maybeWrong: 0, removedMaybe: 0});
+        const t = (tally[c.position] ??= {n: 0, right: 0, wrong: 0, removedNamed: 0, top1: 0, maybeRight: 0, maybeWrong: 0, removedMaybe: 0, earlyRight: 0, earlyWrong: 0, seconds: 0});
         t.n++;
+        const e = early as { at: number; id: string | undefined } | null;
+        if (e) e.id === c.reciter ? t.earlyRight++ : t.earlyWrong++;
+        t.seconds += e ? e.at : 10;
         if (r.ranked[0].reciter.id === c.reciter) t.top1++;
         if (r.match) r.match.id === c.reciter ? t.right++ : t.wrong++;
         if (r.maybe) r.maybe.id === c.reciter ? t.maybeRight++ : t.maybeWrong++;
@@ -62,4 +73,12 @@ describe('phone recordings, 56 reciters, 10 s listen', () => {
     // close to one of them. These are amber guesses, never "Reciter found"; the larger test gives about 3 in 100.
     it('rarely gives a "maybe" name when the reciter is not in the list (measured 2 of 62)', () =>
         expect(tally.near.removedMaybe + tally.far.removedMaybe).toBeLessThanOrEqual(2));
+    it('an early answer (before 10 s) is never the wrong reciter', () => {
+        expect(tally.near.earlyWrong).toBe(0);
+        expect(tally.far.earlyWrong).toBe(0);
+    });
+    it('answers early often enough to matter (measured 29 of 62, mean wait 8.2 s)', () => {
+        expect(tally.near.earlyRight + tally.far.earlyRight).toBeGreaterThanOrEqual(25);
+        expect((tally.near.seconds + tally.far.seconds) / 62).toBeLessThan(8.6);
+    });
 });

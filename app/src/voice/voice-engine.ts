@@ -112,7 +112,7 @@ class VoiceEngine {
     keepLast = false;
     last: { audio: Float32Array; micRate: number; result: ListenResult; mic: MicInfo | null } | null = null;
 
-    /** Listens once (about 10 s). onProgress gets 0..1 while the microphone is open. */
+    /** Listens once (at most about 10 s, less when the voice is clearly recognised). onProgress gets 0..1 while the microphone is open. */
     async listen(onProgress: (p: number) => void): Promise<ListenResult> {
         await this.load();
         this.cancel();
@@ -128,6 +128,13 @@ class VoiceEngine {
             };
             this.cancelCurrent = () => fail(new ListenCancelled());
             limit = setTimeout(() => fail(new NoAudio('the listen took too long')), LISTEN_LIMIT_MS);
+            // a clear match before the 10 s: stop listening and answer now
+            void session.early.then(r => {
+                if (cancelled || session.isFull) return;
+                cancelled = true; // takes no more sound
+                audioManager.stop();
+                resolve(r);
+            });
             audioManager.start(chunk => {
                 if (cancelled || session.isFull) return;
                 clearTimeout(noSound);
