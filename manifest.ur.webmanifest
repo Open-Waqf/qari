@@ -1,0 +1,30 @@
+{
+  "lang": "ur",
+  "dir": "rtl",
+  "name": "قاری فائنڈر",
+  "short_name": "قاری",
+  "description": "اپنا فون قرآن کی تلاوت کے قریب رکھیں اور جانیں کہ قاری کون ہے۔ مفت، نجی، اور انٹرنیٹ کے بغیر چلتی ہے: آواز آپ کے آلے سے باہر نہیں جاتی۔",
+  "start_url": "/ur/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0077ff",
+  "background_color": "#02040a",
+  "icons": [
+    {
+      "src": "/pwa/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa/manifest-icon-512.maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
