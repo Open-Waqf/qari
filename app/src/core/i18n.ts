@@ -55,6 +55,11 @@ const en = {
     dismiss: 'Later',
     privacy: 'Privacy',
     source: 'Source code',
+    hearMore: 'Hear more',
+    share: 'Share',
+    copied: 'Copied',
+    shareFound: 'I just heard {name}, found with Qari Finder',
+    shareMaybe: 'Maybe {name}? Asked Qari Finder',
 };
 
 export type Dict = typeof en;
@@ -115,6 +120,11 @@ export const translations: Record<Lang, Dict> = {
         dismiss: 'لاحقاً',
         privacy: 'الخصوصية',
         source: 'الشيفرة المصدرية',
+        hearMore: 'استمع إلى المزيد',
+        share: 'مشاركة',
+        copied: 'تم النسخ',
+        shareFound: 'سمعت الآن {name}، عرفته عبر تطبيق قارئ فايندر',
+        shareMaybe: 'ربما {name}؟ سألت تطبيق قارئ فايندر',
     },
     fr: {
         appTitle: 'Qari',
@@ -170,6 +180,11 @@ export const translations: Record<Lang, Dict> = {
         dismiss: 'Plus tard',
         privacy: 'Confidentialité',
         source: 'Code source',
+        hearMore: 'Écouter plus',
+        share: 'Partager',
+        copied: 'Copié',
+        shareFound: "Je viens d'écouter {name}, trouvé avec Qari Finder",
+        shareMaybe: 'Peut-être {name} ? Demandé à Qari Finder',
     },
     es: {
         appTitle: 'Qari',
@@ -225,6 +240,11 @@ export const translations: Record<Lang, Dict> = {
         dismiss: 'Más tarde',
         privacy: 'Privacidad',
         source: 'Código fuente',
+        hearMore: 'Escuchar más',
+        share: 'Compartir',
+        copied: 'Copiado',
+        shareFound: 'Acabo de escuchar a {name}, encontrado con Qari Finder',
+        shareMaybe: '¿Quizás {name}? Preguntado a Qari Finder',
     },
     it: {
         appTitle: 'Qari',
@@ -280,6 +300,11 @@ export const translations: Record<Lang, Dict> = {
         dismiss: 'Più tardi',
         privacy: 'Privacy',
         source: 'Codice sorgente',
+        hearMore: 'Ascolta altro',
+        share: 'Condividi',
+        copied: 'Copiato',
+        shareFound: 'Ho appena ascoltato {name}, trovato con Qari Finder',
+        shareMaybe: 'Forse {name}? Chiesto a Qari Finder',
     },
 };
 

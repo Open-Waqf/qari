@@ -1,5 +1,6 @@
 import {Capacitor} from '@capacitor/core';
 import {Haptics, NotificationType} from '@capacitor/haptics';
+import {Share} from '@capacitor/share';
 import {App} from '@capacitor/app';
 import {EVENTS} from './events';
 
@@ -51,6 +52,27 @@ export class PlatformService {
         window.dispatchEvent(new CustomEvent(EVENTS.APP_STATE_CHANGE, {
             detail: {isActive}
         }));
+    }
+
+    /**
+     * Opens the phone's share menu. A browser without one gets the text copied instead.
+     * 'cancelled' when the person closed the menu or nothing could be done.
+     */
+    async share(text: string, url: string): Promise<'shared' | 'copied' | 'cancelled'> {
+        try {
+            if (this.isNative) {
+                await Share.share({text, url});
+                return 'shared';
+            }
+            if (navigator.share) {
+                await navigator.share({text, url});
+                return 'shared';
+            }
+            await navigator.clipboard.writeText(`${text} ${url}`);
+            return 'copied';
+        } catch {
+            return 'cancelled';
+        }
     }
 
     async hapticSuccess() {

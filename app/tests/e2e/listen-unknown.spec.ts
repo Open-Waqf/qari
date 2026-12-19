@@ -11,5 +11,6 @@ test('says "Not sure" or "Not in my list", and never a name', async ({page}) => 
     await expect(page.locator('#listen-ring')).toContainText(/Not sure|Not in my list/, {timeout: 90_000});
     await expect(page.locator('#status-pill')).not.toContainText('Reciter found');
     await expect(page.locator('#match-history')).toBeHidden();
+    await expect(page.locator('#result-actions')).toHaveCount(0); // nothing to hear more of or share
     expect(errors).toEqual([]);
 });

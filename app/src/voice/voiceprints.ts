@@ -3,6 +3,8 @@ export interface Reciter {
     id: string;
     en: string;
     ar: string;
+    /** The reciter's page on mp3quran.net (www.mp3quran.net/eng/<page>), when there is one. */
+    page?: string;
 }
 
 export interface VoiceprintFile {

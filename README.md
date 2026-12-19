@@ -41,6 +41,9 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
    wrong early name in the 62 real recordings, in about 1260 simulated phone listens, or in 720 listens of 30
    reciters who are not in the list; 29 of the 62 real recordings are named early, and the mean wait goes from
    10 to 8.2 seconds, with the same right names in total.
+8. Under a name (found or "Maybe"), "Hear more" opens the reciter's page on mp3quran.net in the browser (Arabic
+   page when the app is in Arabic), and "Share" opens the phone's share menu with the name and the app's address.
+   54 of the 56 reciters have a page; the page names are in `tools/reciters.json` (`page`), checked by hand.
 
 Nothing is trained in this repository. Adding a reciter means making a voiceprint from a few minutes of their
 recitation. See [CONTRIBUTING.md](CONTRIBUTING.md).

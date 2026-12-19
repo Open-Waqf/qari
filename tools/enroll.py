@@ -37,7 +37,7 @@ for i, r in enumerate(rs):
         print(f"{r['id']:26s} {source_name(s):52s} {len(chunks)} chunks", flush=True)
 data = np.stack(vectors).astype("<f4")
 out = {"version": 1, "model": "wespeaker-voxceleb-resnet34-LM", "dim": int(data.shape[1]), "threshold": THRESHOLD, "lead": LEAD,
-       "reciters": [{"id": r["id"], "en": r["en"], "ar": r["ar"]} for r in rs], "prints": prints,
+       "reciters": [{"id": r["id"], "en": r["en"], "ar": r["ar"], **({"page": r["page"]} if "page" in r else {})} for r in rs], "prints": prints,
        "data": base64.b64encode(data.tobytes()).decode()}
 json.dump(out, open(VOICEPRINTS_PATH, "w", encoding="utf-8"), ensure_ascii=False)
 print(f"wrote {VOICEPRINTS_PATH}: {len(rs)} reciters, {len(prints)} voiceprints")

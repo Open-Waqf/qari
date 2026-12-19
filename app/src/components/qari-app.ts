@@ -3,7 +3,8 @@ import {customElement, query, state} from 'lit/decorators.js';
 
 import {type AppStatePayload, EVENTS} from '../core/events';
 import {i18n} from '../core/i18n';
-import {type Lang, LANG_NAMES, LANGS} from '../core/langs';
+import {type Lang, LANG_NAMES, LANGS, langPath} from '../core/langs';
+import {SITE} from '../core/seo';
 import {platform} from '../core/platform-service';
 import {DEFAULT_LISTEN} from '../voice/listen-session';
 import {audioManager} from '../core/audio-manager';
@@ -30,6 +31,8 @@ type Phase = 'idle' | 'loading' | 'listening' | 'thinking' | 'match' | 'maybe' |
 const ONBOARDED_KEY = 'qari_has_onboarded';
 const SOURCE_URL = 'https://github.com/Open-Waqf/qari';
 const PRIVACY_URL = `${SOURCE_URL}/blob/develop/PRIVACY.md`;
+/** The reciter's page on mp3quran.net: free recitations, in Arabic when the app is in Arabic. */
+const pageUrl = (page: string, lang: Lang) => `https://www.mp3quran.net/${lang === 'ar' ? 'ar' : 'eng'}/${page}`;
 /** Debug mode: the page was opened with ?debug=1. Shows the numbers behind each answer (see debug-panel.ts). */
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 
@@ -45,6 +48,8 @@ export class QariApp extends LitElement {
     @state() private phase: Phase = 'idle';
     @state() private progress = 0;
     @state() private match: Reciter | null = null;
+    /** The share text was just copied (a browser without a share menu). */
+    @state() private copied = false;
     @state() private found: HistoryEntry<Reciter>[] = [];
     @state() private reciters: Reciter[] = [];
     @state() private errorMsg = '';
@@ -145,6 +150,17 @@ export class QariApp extends LitElement {
         }
     };
 
+    /** Shares the name heard with a link to the app; a browser without a share menu copies the text. */
+    private share = async () => {
+        if (!this.match) return;
+        const t = this.t, name = this.nameOf(this.match);
+        const text = (this.phase === 'maybe' ? t.shareMaybe : t.shareFound).replace('{name}', name);
+        if (await platform.share(text, SITE.origin + langPath(i18n.currentLang)) === 'copied') {
+            this.copied = true;
+            setTimeout(() => this.copied = false, 2000);
+        }
+    };
+
     private stop = () => {
         if (!this.busy) return;
         this.run++;
@@ -233,7 +249,16 @@ export class QariApp extends LitElement {
                     <div class="pill-container">
                         <status-pill id="status-pill" .state=${v.pill} .text=${v.pillText}></status-pill>
                     </div>
-                    <p id="hint" class="hint">${v.hint}</p>
+                    <div id="hint" class="hint">
+                        ${v.hint}
+                        ${this.match && (this.phase === 'match' || this.phase === 'maybe') ? html`
+                            <div id="result-actions" class="result-actions">
+                                ${this.match.page ? html`
+                                    <a id="hear-more" class="chip" href=${pageUrl(this.match.page, i18n.currentLang)}
+                                       target="_blank" rel="noopener">${t.hearMore}</a>` : ''}
+                                <button id="share-btn" class="chip" @click=${this.share}>${this.copied ? t.copied : t.share}</button>
+                            </div>` : ''}
+                    </div>
                     ${this.micCleaned && !this.busy && this.phase !== 'match' ? html`<p id="mic-cleaned" class="hint">${t.micCleaned}</p>` : ''}
                 </main>
 

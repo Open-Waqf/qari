@@ -11,7 +11,8 @@ Thank you for helping. The most useful contributions are new reciters and test r
 
 No training is needed. A reciter is a voiceprint made from a few minutes of audio.
 
-1. Add an entry to `tools/reciters.json`: an `id`, the name in English and Arabic, and at least one source
+1. Add an entry to `tools/reciters.json`: an `id`, the name in English and Arabic, the reciter's page name on
+   mp3quran.net if there is one (`"page": "yasser"` for www.mp3quran.net/eng/yasser; open it and check the name), and at least one source
    (a folder of everyayah.com, a folder of the manhuw collection, or a recording of mp3quran.net such as
    `{"mp3quran": "maher/r1"}`). Add one source per recording and style: Murattal and Mujawwad, or an old and a
    new recording of the same reciter, can sound like two different voices to the model.

@@ -17,6 +17,14 @@ test('a near miss far ahead of the others shows the name as a guess, never as fo
     await expect(page.locator('#status-pill')).toContainText('Maybe, not sure');
     await expect(page.locator('#status-pill')).not.toContainText('Reciter found');
     await expect(page.locator('#hint')).toContainText('Move closer');
+    // a guess can be checked and shared too, but the shared text says it is a guess
+    await expect(page.locator('#hear-more')).toHaveAttribute('href', 'https://www.mp3quran.net/eng/afs');
+    await page.evaluate(() => {
+        (window as any).__shared = null;
+        Object.defineProperty(navigator, 'share', {value: async (d: ShareData) => (window as any).__shared = d});
+    });
+    await page.locator('#share-btn').click();
+    expect((await page.evaluate(() => (window as any).__shared)).text).toBe('Maybe Mishary Rashid Alafasy? Asked Qari Finder');
     // a guess goes into the list heard this session, but in amber and marked "Maybe", never green
     const row = page.locator('#match-history li');
     await expect(row).toHaveCount(1);

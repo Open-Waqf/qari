@@ -1,16 +1,17 @@
 # Privacy
 
-Last updated: 13 December 2026.
+Last updated: 19 December 2026.
 
 Qari Finder has no server, no account, no ads and no analytics.
 
 ## Sound
 
-- The microphone is open only while you listen (about 10 seconds), and closes when the app goes to the background.
+- The microphone is open only while you listen (10 seconds at most, less when the voice is clearly recognised), and
+  closes when the app goes to the background.
 - The sound is analysed on your device. It is never sent anywhere.
 - The sound is not recorded and not saved. It is dropped when the answer is shown.
 - One exception, which you must turn on yourself: the debug mode of the web app (opened by adding `?debug=1` to the
-  address) keeps the last 10 seconds in memory and shows a "Save what I heard" button. Pressing it saves that sound
+  address) keeps the last sound heard (10 seconds at most) in memory and shows a "Save what I heard" button. Pressing it saves that sound
   as a file on your own device. It is still never sent anywhere, and it is gone when you close the page.
 
 ## What is kept on your device
@@ -41,6 +42,13 @@ itself stops it from sending or receiving anything. It also turns off Android ba
 so its settings stay on your phone.
 
 The "Privacy" and "Source code" links at the bottom of the app open this page and the code in your browser.
+
+After a name, two buttons appear. They do nothing until you tap them:
+
+- "Hear more" opens the reciter's page on mp3quran.net, a free Quran audio site, in your browser. From then on you
+  are on that site, under its own privacy policy.
+- "Share" opens your phone's share menu with the reciter's name and the address of this app. You choose the app
+  and the person; Qari Finder sends nothing itself. A browser without a share menu copies the text instead.
 
 ## Contact
 
