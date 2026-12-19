@@ -51,7 +51,8 @@ It checks the repository (on `develop`, nothing uncommitted, not behind GitHub),
 every file is put back and nothing is committed.
 
 The tag makes GitHub run the check again and deploy the website. Pushes to `develop` without a tag only run the
-check.
+check. The "Release X" commit itself is not checked on its branch push: the tag run checks the same commit, so
+each release runs the check once on GitHub, not twice.
 
 Then it builds the signed bundle for Google Play (`npm run android:release`, also usable on its own). Signing reads
 `android/keystore.properties` (git-ignored: `storeFile`, `storePassword`, `keyAlias`, `keyPassword`), or the

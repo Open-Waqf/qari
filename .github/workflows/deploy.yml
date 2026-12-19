@@ -3,6 +3,10 @@ name: Check and Deploy
 # Nothing is deployed.
 # Pushing a version tag (vX.Y.Z, made by `npm run release`) runs the check and, only if it
 # passes, deploys qari.open-waqf.org.
+# `npm run release` pushes the commit "Release X.Y.Z" and its tag together. The branch push of that
+# commit skips the check: the tag run checks the same commit and is the one that deploys (and the
+# release script ran the full check before pushing). A commit written by hand whose message
+# starts with "Release " is skipped the same way.
 on:
   push:
     branches: [develop]
@@ -35,6 +39,7 @@ defaults:
 # with write access to the site. Update: look up the new tag commit with `git ls-remote`.
 jobs:
   check:
+    if: github.ref_type == 'tag' || github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Release ')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -100,6 +105,7 @@ jobs:
   # adds a permission or a tracker. The signed bundle for Google Play is made on the
   # computer (`npm run release`).
   android:
+    if: github.ref_type == 'tag' || github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Release ')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
