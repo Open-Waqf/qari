@@ -227,6 +227,11 @@ Both were tested on held-out audio of every source through the simulated phone p
   against 94.8% at the same stranger-named rate). **AS-norm** with the reciter list as cohort looked promising
   (55 against 51 of 60 real recordings, Mujawwad strangers named 4 against 23) but gave 5 wrong names at normal
   pace where plain cosine has none: to be studied on its own, not adopted.
+- **Trying other speeds for sped-up or slowed-down clips** (December 2026). When the first answer is not a name,
+  read the same sound at 4 other speeds (up to 6% faster or slower) and keep a name only at the limit + 0.05 with
+  a lead of 0.10. Simulated on 217 listens: clips raised 6% named 60% to 90%, slowed 6% 42% to 91%, no wrong name
+  added, strangers named 3.2% to 4.1%. Not kept: one pass of the voice model takes 1.42 s on a moto g75, so the
+  16 extra passes add about 23 s to an unsure answer.
 - **Mujawwad** stays hard in every variant: the right reciter is ranked first in only about 60% of 10-second
   listens. Pauses are not the cause (1.2% of listens are mostly pause). A model trained on recitation or singing
   would be the real fix.
