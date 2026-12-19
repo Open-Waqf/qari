@@ -36,15 +36,28 @@ export class AudioManager {
 
         // Handle hardware plug/unplug (e.g., AirPods connecting)
         navigator.mediaDevices?.addEventListener('devicechange', () => {
-            if (this.isRunning) {
-                // Briefly stop and restart to grab the new default microphone
-                this.stop();
-                setTimeout(() => {
-                    if (this.onDataReceived) this.start(this.onDataReceived);
-                }, 500);
-            }
+            if (!this.isRunning) return;
+            // Briefly close and reopen to grab the new default microphone.
+            // stop() cancels this reopen, so the microphone never opens again after a stop.
+            const onData = this.onDataReceived;
+            this.close();
+            clearTimeout(this.reopenTimer);
+            this.reopenTimer = setTimeout(() => {
+                this.reopenTimer = undefined;
+                if (!onData) return;
+                this.start(onData).catch(() => {
+                    // the new microphone could not be opened: end the listen at once instead of waiting
+                    this.stop();
+                    window.dispatchEvent(new CustomEvent(EVENTS.APP_STATE_CHANGE, {detail: {isActive: false}}));
+                });
+            }, 500);
         });
     }
+
+    /** Pending reopen after a device change. */
+    private reopenTimer: ReturnType<typeof setTimeout> | undefined;
+    /** Goes up at every close: a start() that sees it change while it waits was stopped meanwhile. */
+    private generation = 0;
 
     static getInstance() {
         return this.instance || (this.instance = new AudioManager());
@@ -73,11 +86,15 @@ export class AudioManager {
             return;
         }
 
+        const gen = this.generation;
+        /** stop() was called while this start waited: close what was opened and give up quietly. */
+        const stopped = () => gen !== this.generation;
+
         try {
             // 1. Stream Acquisition
             // No 'sampleRate' constraint: the hardware runs at its own rate (44.1/48 kHz)
             // and the worklet resamples. A constraint fails on some phones.
-            this._stream = await navigator.mediaDevices.getUserMedia({
+            const stream = await navigator.mediaDevices.getUserMedia({
                 audio: {
                     channelCount: 1,
 
@@ -85,10 +102,16 @@ export class AudioManager {
                     ...CLEANING_OFF,
                 }
             });
+            if (stopped()) {
+                stream.getTracks().forEach(t => t.stop());
+                return;
+            }
+            this._stream = stream;
 
-            const track = this._stream.getAudioTracks()[0];
+            const track = stream.getAudioTracks()[0];
             // Some browsers ignore the request above: check, and ask the open microphone again.
             this.micInfo = await ensureRawMic(track);
+            if (stopped()) return; // stop() already closed this stream
             const settings = track.getSettings();
             const trackSr = (settings as any).sampleRate as number | undefined;
 
@@ -106,6 +129,7 @@ export class AudioManager {
                 await this._context.close();
                 this._context = null;
                 this.isModuleLoaded = false;
+                if (stopped()) return;
             }
 
             // 3. Context Creation
@@ -121,11 +145,13 @@ export class AudioManager {
 
             if (this._context.state === "suspended") {
                 await this._context.resume();
+                if (stopped()) return;
             }
 
             // 4. Worklet Injection
             if (!this.isModuleLoaded) {
                 await this._context.audioWorklet.addModule(this.config.workletPath);
+                if (stopped()) return;
                 this.isModuleLoaded = true;
             }
 
@@ -150,12 +176,22 @@ export class AudioManager {
 
             this.isRunning = true;
         } catch (error) {
-            this.stop();
+            if (stopped()) return; // stopped meanwhile: the error does not matter any more
+            this.close();
             throw error;
         }
     }
 
+    /** Closes the microphone for good: also cancels a reopen planned after a device change. */
     stop() {
+        clearTimeout(this.reopenTimer);
+        this.reopenTimer = undefined;
+        this.close();
+    }
+
+    /** Closes the microphone and the audio graph. */
+    private close() {
+        this.generation++;
         if (this.worklet) {
             this.worklet.disconnect();
             this.worklet = null;
