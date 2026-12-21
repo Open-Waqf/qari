@@ -6,6 +6,7 @@ import {i18n} from '../core/i18n';
 import {arabicScript, type Lang, LANG_NAMES, LANGS, langPath} from '../core/langs';
 import {SITE} from '../core/seo';
 import {platform} from '../core/platform-service';
+import {PLAY_URL, showPlayLink} from '../core/play-link';
 import {DEFAULT_LISTEN} from '../voice/listen-session';
 import {audioManager} from '../core/audio-manager';
 import {stillCleaned} from '../core/raw-mic';
@@ -293,6 +294,8 @@ export class QariApp extends LitElement {
                         v${__APP_VERSION__} ·
                         <a id="privacy-link" href=${PRIVACY_URL} target="_blank" rel="noopener">${t.privacy}</a> ·
                         <a id="source-link" href=${SOURCE_URL} target="_blank" rel="noopener">${t.source}</a>
+                        ${showPlayLink() ? html`<span id="play-link-item"> ·
+                            <a id="play-link" href=${PLAY_URL} target="_blank" rel="noopener">${t.getOnPlay}</a></span>` : ''}
                     </p>
                     ${DEBUG ? html`
                         <debug-panel id="debug-panel" .listen=${this.lastListen} .answer=${`${this.phase}: ${v.pillText}`}

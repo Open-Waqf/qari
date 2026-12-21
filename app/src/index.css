@@ -520,6 +520,10 @@ button:focus-visible {
     color: inherit;
     text-underline-offset: 3px;
 }
+/* "Get it on Google Play" moves to the next line as a whole, never split. */
+#play-link {
+    white-space: nowrap;
+}
 
 /* --- SHORTER SCREENS ---
    Measured: the layout needs about 850 px of height. On shorter phones the Listen button was cut off

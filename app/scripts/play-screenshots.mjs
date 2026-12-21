@@ -85,6 +85,8 @@ async function screenshots(browser, lang) {
 
     await page.goto(BASE + (lang === 'en' ? '/' : `/${lang}/`));
     await page.locator('#listen-btn').waitFor();
+    // The website's Google Play link has no place in pictures of the Play app.
+    await page.addStyleTag({content: '#play-link-item { display: none !important; }'});
     await page.evaluate(() => document.fonts.ready);
     await shot('1-home');
 

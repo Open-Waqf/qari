@@ -8,7 +8,9 @@ reciter is in its list. If it is not sure, it says "Not sure" or "Not in my list
 Free, no ads, no account, no server. The sound is analysed on your device and never leaves it.
 
 - Web app (installable, works offline): https://qari.open-waqf.org
-- Android app: built from the same code with Capacitor
+- Android app: [on Google Play](https://play.google.com/store/apps/details?id=org.openwaqf.qari), built from the same
+  code with Capacitor. The web app links to it in its bottom line, except on an iPhone or iPad (no Google Play
+  there) and inside the Android app.
 - Languages: English, Arabic, French, Spanish, Italian, Indonesian, Urdu, Turkish. Urdu is written right to left
   and shows each reciter by his Arabic name, like Arabic. Indonesian, Urdu and Turkish (December 2026) were
   translated without a native speaker's review; corrections are welcome.

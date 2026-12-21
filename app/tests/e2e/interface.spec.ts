@@ -112,3 +112,21 @@ test('the privacy policy and the source code are one tap away, in every language
         await expect(page.locator('#source-link')).toHaveAttribute('href', 'https://github.com/Open-Waqf/qari');
     }
 });
+
+test('the website links to the app on Google Play, but not on an iPhone', async ({browser}) => {
+    const PLAY = 'https://play.google.com/store/apps/details?id=org.openwaqf.qari';
+    const web = await browser.newContext();
+    const page = await web.newPage();
+    await openApp(page, '/');
+    await expect(page.locator('#play-link')).toHaveAttribute('href', PLAY);
+    await web.close();
+
+    const iphone = await browser.newContext({
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+    });
+    const onIphone = await iphone.newPage();
+    await openApp(onIphone, '/');
+    await expect(onIphone.locator('#source-link')).toBeVisible();
+    await expect(onIphone.locator('#play-link')).toHaveCount(0);
+    await iphone.close();
+});
