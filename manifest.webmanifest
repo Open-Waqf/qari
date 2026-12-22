@@ -3,7 +3,7 @@
   "dir": "ltr",
   "name": "Qari Finder",
   "short_name": "Qari Finder",
-  "description": "Hold your phone near a Quran recitation and find out who is reciting. Free, private, works offline: the sound never leaves your device.",
+  "description": "Find a Quran reciter by voice. Hold your phone near a recitation and the app identifies who is reciting. Free, private, offline: the sound never leaves your device.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

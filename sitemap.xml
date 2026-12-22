@@ -1,27 +1,99 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
     <url>
         <loc>https://qari.open-waqf.org/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://qari.open-waqf.org/"/>
+        <xhtml:link rel="alternate" hreflang="ar" href="https://qari.open-waqf.org/ar/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://qari.open-waqf.org/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://qari.open-waqf.org/es/"/>
+        <xhtml:link rel="alternate" hreflang="it" href="https://qari.open-waqf.org/it/"/>
+        <xhtml:link rel="alternate" hreflang="id" href="https://qari.open-waqf.org/id/"/>
+        <xhtml:link rel="alternate" hreflang="ur" href="https://qari.open-waqf.org/ur/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://qari.open-waqf.org/tr/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://qari.open-waqf.org/"/>
     </url>
     <url>
         <loc>https://qari.open-waqf.org/ar/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://qari.open-waqf.org/"/>
+        <xhtml:link rel="alternate" hreflang="ar" href="https://qari.open-waqf.org/ar/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://qari.open-waqf.org/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://qari.open-waqf.org/es/"/>
+        <xhtml:link rel="alternate" hreflang="it" href="https://qari.open-waqf.org/it/"/>
+        <xhtml:link rel="alternate" hreflang="id" href="https://qari.open-waqf.org/id/"/>
+        <xhtml:link rel="alternate" hreflang="ur" href="https://qari.open-waqf.org/ur/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://qari.open-waqf.org/tr/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://qari.open-waqf.org/"/>
     </url>
     <url>
         <loc>https://qari.open-waqf.org/fr/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://qari.open-waqf.org/"/>
+        <xhtml:link rel="alternate" hreflang="ar" href="https://qari.open-waqf.org/ar/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://qari.open-waqf.org/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://qari.open-waqf.org/es/"/>
+        <xhtml:link rel="alternate" hreflang="it" href="https://qari.open-waqf.org/it/"/>
+        <xhtml:link rel="alternate" hreflang="id" href="https://qari.open-waqf.org/id/"/>
+        <xhtml:link rel="alternate" hreflang="ur" href="https://qari.open-waqf.org/ur/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://qari.open-waqf.org/tr/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://qari.open-waqf.org/"/>
     </url>
     <url>
         <loc>https://qari.open-waqf.org/es/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://qari.open-waqf.org/"/>
+        <xhtml:link rel="alternate" hreflang="ar" href="https://qari.open-waqf.org/ar/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://qari.open-waqf.org/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://qari.open-waqf.org/es/"/>
+        <xhtml:link rel="alternate" hreflang="it" href="https://qari.open-waqf.org/it/"/>
+        <xhtml:link rel="alternate" hreflang="id" href="https://qari.open-waqf.org/id/"/>
+        <xhtml:link rel="alternate" hreflang="ur" href="https://qari.open-waqf.org/ur/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://qari.open-waqf.org/tr/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://qari.open-waqf.org/"/>
     </url>
     <url>
         <loc>https://qari.open-waqf.org/it/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://qari.open-waqf.org/"/>
+        <xhtml:link rel="alternate" hreflang="ar" href="https://qari.open-waqf.org/ar/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://qari.open-waqf.org/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://qari.open-waqf.org/es/"/>
+        <xhtml:link rel="alternate" hreflang="it" href="https://qari.open-waqf.org/it/"/>
+        <xhtml:link rel="alternate" hreflang="id" href="https://qari.open-waqf.org/id/"/>
+        <xhtml:link rel="alternate" hreflang="ur" href="https://qari.open-waqf.org/ur/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://qari.open-waqf.org/tr/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://qari.open-waqf.org/"/>
     </url>
     <url>
         <loc>https://qari.open-waqf.org/id/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://qari.open-waqf.org/"/>
+        <xhtml:link rel="alternate" hreflang="ar" href="https://qari.open-waqf.org/ar/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://qari.open-waqf.org/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://qari.open-waqf.org/es/"/>
+        <xhtml:link rel="alternate" hreflang="it" href="https://qari.open-waqf.org/it/"/>
+        <xhtml:link rel="alternate" hreflang="id" href="https://qari.open-waqf.org/id/"/>
+        <xhtml:link rel="alternate" hreflang="ur" href="https://qari.open-waqf.org/ur/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://qari.open-waqf.org/tr/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://qari.open-waqf.org/"/>
     </url>
     <url>
         <loc>https://qari.open-waqf.org/ur/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://qari.open-waqf.org/"/>
+        <xhtml:link rel="alternate" hreflang="ar" href="https://qari.open-waqf.org/ar/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://qari.open-waqf.org/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://qari.open-waqf.org/es/"/>
+        <xhtml:link rel="alternate" hreflang="it" href="https://qari.open-waqf.org/it/"/>
+        <xhtml:link rel="alternate" hreflang="id" href="https://qari.open-waqf.org/id/"/>
+        <xhtml:link rel="alternate" hreflang="ur" href="https://qari.open-waqf.org/ur/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://qari.open-waqf.org/tr/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://qari.open-waqf.org/"/>
     </url>
     <url>
         <loc>https://qari.open-waqf.org/tr/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://qari.open-waqf.org/"/>
+        <xhtml:link rel="alternate" hreflang="ar" href="https://qari.open-waqf.org/ar/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://qari.open-waqf.org/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://qari.open-waqf.org/es/"/>
+        <xhtml:link rel="alternate" hreflang="it" href="https://qari.open-waqf.org/it/"/>
+        <xhtml:link rel="alternate" hreflang="id" href="https://qari.open-waqf.org/id/"/>
+        <xhtml:link rel="alternate" hreflang="ur" href="https://qari.open-waqf.org/ur/"/>
+        <xhtml:link rel="alternate" hreflang="tr" href="https://qari.open-waqf.org/tr/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://qari.open-waqf.org/"/>
     </url>
 </urlset>
