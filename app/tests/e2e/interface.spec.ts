@@ -158,3 +158,34 @@ test('the sitemap lists the eight language pages and links them to each other', 
     }
     expect(xml).toContain('<loc>https://qari.open-waqf.org/</loc>');
 });
+
+// The text under the app: in the page itself, so it is there before any script runs.
+for (const [path, lang, heading, name] of [
+    ['/', 'en', 'Find a Quran reciter by voice', 'Mishary Rashid Alafasy'],
+    ['/ar/', 'ar', 'اعرف اسم القارئ من صوته', 'مشاري راشد العفاسي'],
+    ['/ur/', 'ur', 'آواز سے قرآن کے قاری کو پہچانیں', 'مشاري راشد العفاسي'],
+] as const) {
+    test(`page ${path} carries the text about the app and the 150 reciters, in ${lang}`, async ({request}) => {
+        const html = await (await request.get(path)).text();
+        const about = html.slice(html.indexOf('<section id="about"'), html.indexOf('</section>'));
+        expect(about).toContain(`lang="${lang}"`);
+        expect(about).toContain(`<h2>${heading}</h2>`);
+        expect(about).toContain(name);
+        expect(about.split('<li>').length - 1).toBe(150 + 3); // the reciters and the three steps
+        expect(about).not.toMatch(/\{\w+\}/); // every placeholder was filled
+    });
+}
+
+test('the text shows under the app, and only in the language the app is in', async ({page}) => {
+    await openApp(page, '/');
+    const about = page.locator('#about');
+    await expect(about.getByRole('heading', {level: 2})).toHaveText('Find a Quran reciter by voice');
+    // it starts below the first screen: the app screen itself is as before
+    const top = await about.evaluate(el => el.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
+    // the app switches to Arabic in place; the English text under it goes away
+    await page.locator('#lang-select').selectOption('ar');
+    await expect(about).toBeHidden();
+    await page.reload();
+    await expect(about.getByRole('heading', {level: 2})).toHaveText('اعرف اسم القارئ من صوته');
+});

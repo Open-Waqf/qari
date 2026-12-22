@@ -91,6 +91,10 @@ signed with another key than the Open Waqf upload key.
   `scripts/generate-static.ts` from `index.template.html`. They are not committed.
   Each page carries its own title, description, canonical address, links to the other languages and
   a small block of app data for search engines (name, description, price, Google Play link).
+- Under the app, each page carries a text about the app and the names of all reciters
+  (`scripts/about-text.ts`, written into the page by `generate-static.ts`). It is for the website only:
+  `main.ts` removes it in the Android app, and it is hidden in the installed web app and when the app is
+  switched to another language than the page's. A new language needs its block in `about-text.ts`.
 - The service worker precaches the small files. The voice model (13 MB, weights stored at half precision and
   turned back to full precision when it loads) and the WebAssembly runtime (15 MB) are downloaded once by the voice
   worker, which keeps its own copy. A new model gets a new copy and the old one is deleted.
