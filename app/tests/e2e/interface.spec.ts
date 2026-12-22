@@ -130,3 +130,31 @@ test('the website links to the app on Google Play, but not on an iPhone', async 
     await expect(onIphone.locator('#play-link')).toHaveCount(0);
     await iphone.close();
 });
+
+// What a search engine reads. Each language page says what the app is, in its own language, and the
+// sitemap names every language version of every page.
+for (const [path, lang, name, words] of [
+    ['/', 'en', 'Qari Finder', /Find a Quran reciter by voice/],
+    ['/ar/', 'ar', 'قارئ فايندر', /معرفة اسم القارئ من صوته/],
+    ['/tr/', 'tr', 'Qari Finder', /Kur'an/],
+] as const) {
+    test(`page ${path} tells search engines what the app is, in ${lang}`, async ({request}) => {
+        const html = await (await request.get(path)).text();
+        const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
+        expect(data['@type']).toBe('SoftwareApplication');
+        expect(data.name).toBe(name);
+        expect(data.inLanguage).toBe(lang);
+        expect(data.url).toBe(`https://qari.open-waqf.org${path}`);
+        expect(data.description).toMatch(words);
+        expect(data.installUrl).toContain('id=org.openwaqf.qari');
+    });
+}
+
+test('the sitemap lists the eight language pages and links them to each other', async ({request}) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+    for (const lang of ['ar', 'fr', 'es', 'it', 'id', 'ur', 'tr']) {
+        expect(xml).toContain(`<loc>https://qari.open-waqf.org/${lang}/</loc>`);
+        expect(xml.split(`hreflang="${lang}" href="https://qari.open-waqf.org/${lang}/"`).length - 1).toBe(8);
+    }
+    expect(xml).toContain('<loc>https://qari.open-waqf.org/</loc>');
+});

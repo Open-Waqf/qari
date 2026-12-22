@@ -3,6 +3,7 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {type Lang, LANGS} from '../src/core/langs';
 import {manifestPath, ogImage, seo, SITE} from '../src/core/seo';
+import {PLAY_URL} from '../src/core/play-link';
 
 const root = resolve(process.cwd());
 const template = readFileSync(resolve(root, 'index.template.html'), 'utf-8');
@@ -18,6 +19,26 @@ const hreflang = [
     ...LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE.origin}${seo(l).path}">`),
     `<link rel="alternate" hreflang="x-default" href="${SITE.origin}/">`,
 ].join('\n    ');
+
+// What the app is, as schema.org data in the page's own language. "<" is escaped so no text
+// can close the script tag.
+function jsonLd(lang: Lang) {
+    const s = seo(lang);
+    return JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: s.appName,
+        url: SITE.origin + s.path,
+        description: s.description,
+        inLanguage: lang,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Web, Android',
+        isAccessibleForFree: true,
+        offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'},
+        installUrl: PLAY_URL,
+        publisher: {'@type': 'Organization', name: 'Open Waqf', url: 'https://open-waqf.org/'},
+    }).replace(/</g, '\\u003c');
+}
 
 function renderIndex(lang: Lang) {
     const s = seo(lang);
@@ -35,6 +56,7 @@ function renderIndex(lang: Lang) {
         __TW_TITLE__: esc(s.shortTitle),
         __TW_DESC__: esc(s.description),
         __MANIFEST__: manifestPath(lang),
+        __JSONLD__: jsonLd(lang),
     };
     return Object.entries(values).reduce((out, [k, v]) => out.split(k).join(v), template);
 }
@@ -60,13 +82,19 @@ function renderManifest(lang: Lang) {
     };
 }
 
+// Each page of the sitemap names all its language versions, as the pages themselves do.
+const alternates = [
+    ...LANGS.map(l => `        <xhtml:link rel="alternate" hreflang="${l}" href="${SITE.origin}${seo(l).path}"/>`),
+    `        <xhtml:link rel="alternate" hreflang="x-default" href="${SITE.origin}/"/>`,
+].join('\n');
+
 for (const lang of LANGS) {
     write(lang === 'en' ? 'index.html' : `${lang}/index.html`, renderIndex(lang));
     write(`public${manifestPath(lang)}`, JSON.stringify(renderManifest(lang), null, 2));
 }
 write('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${LANGS.map(l => `    <url>\n        <loc>${SITE.origin}${seo(l).path}</loc>\n    </url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${LANGS.map(l => `    <url>\n        <loc>${SITE.origin}${seo(l).path}</loc>\n${alternates}\n    </url>`).join('\n')}
 </urlset>
 `);
 console.log(`Generated pages and manifests for: ${LANGS.join(', ')}`);

@@ -18,14 +18,14 @@ interface SeoText {
 const TEXT: Record<Lang, SeoText> = {
     en: {
         title: 'Qari Finder: who is reciting the Quran?',
-        description: 'Hold your phone near a Quran recitation and find out who is reciting. Free, private, works offline: the sound never leaves your device.',
+        description: 'Find a Quran reciter by voice. Hold your phone near a recitation and the app identifies who is reciting. Free, private, offline: the sound never leaves your device.',
         shortTitle: 'Qari Finder: who is reciting?',
         appName: 'Qari Finder',
         shortName: 'Qari Finder',
     },
     ar: {
         title: 'قارئ فايندر: من يتلو القرآن؟',
-        description: 'قرّب هاتفك من تلاوة للقرآن واعرف من القارئ. مجاني، خاص، ويعمل بدون إنترنت: الصوت لا يغادر جهازك.',
+        description: 'معرفة اسم القارئ من صوته: قرّب هاتفك من تلاوة للقرآن واعرف من القارئ. مجاني، خاص، ويعمل بدون إنترنت: الصوت لا يغادر جهازك.',
         shortTitle: 'قارئ فايندر: من القارئ؟',
         appName: 'قارئ فايندر',
         shortName: 'قارئ',
