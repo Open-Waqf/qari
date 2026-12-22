@@ -39,7 +39,7 @@ const SOURCE_URL = 'https://github.com/Open-Waqf/qari';
 const PRIVACY_URL = `${SOURCE_URL}/blob/develop/PRIVACY.md`;
 /** The reciter's page on mp3quran.net: free recitations, in Arabic when the app is in Arabic. */
 // mp3quran.net has reciter pages in these app languages (checked December 2026); English and Italian get "eng".
-const MP3QURAN_LANGS: readonly Lang[] = ['ar', 'fr', 'es', 'id', 'ur', 'tr'];
+const MP3QURAN_LANGS: readonly Lang[] = ['ar', 'fr', 'es', 'id', 'ur', 'tr', 'bn', 'fa'];
 const pageUrl = (page: string, lang: Lang) => `https://www.mp3quran.net/${MP3QURAN_LANGS.includes(lang) ? lang : 'eng'}/${page}`;
 /** Debug mode: the page was opened with ?debug=1. Shows the numbers behind each answer (see debug-panel.ts). */
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';

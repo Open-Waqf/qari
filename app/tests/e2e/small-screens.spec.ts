@@ -3,7 +3,7 @@ import {openApp} from './helpers';
 
 // Measured before the fix: the Listen button was cut off by up to 113 px on a 640 px high screen.
 const SCREENS = [{width: 360, height: 640}, {width: 375, height: 667}, {width: 360, height: 720}, {width: 320, height: 568}];
-const LANGS = ['en', 'ar', 'fr', 'es', 'it', 'id', 'ur', 'tr'];
+const LANGS = ['en', 'ar', 'fr', 'es', 'it', 'id', 'ur', 'tr', 'bn', 'fa', 'ms'];
 // The tallest screens: the answers with the longest hints, in every language.
 const ANSWERS = [
     {phase: 'idle'},

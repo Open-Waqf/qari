@@ -28,7 +28,10 @@ const OG = process.argv.includes('--og');
 const OUT = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(os.homedir(), 'Downloads/Apps/qari-release/pictures'));
 const PORT = 5188;
 const BASE = `http://localhost:${PORT}`;
-const LANGS = ['en', 'ar', 'fr', 'es', 'it', 'id', 'ur', 'tr'];
+// The Google Play listing has these eight languages. The website has three more, which only
+// get a link preview picture (--og).
+const STORE_LANGS = ['en', 'ar', 'fr', 'es', 'it', 'id', 'ur', 'tr'];
+const LANGS = OG ? [...STORE_LANGS, 'bn', 'fa', 'ms'] : STORE_LANGS;
 const PHONE = {width: 400, height: 800, scale: 2.7}; // 1080 x 2160, the tallest shape Google Play accepts
 const BANNER = {width: 1024, height: 500};
 const OG_SIZE = {width: 1200, height: 630}; // what link previews (WhatsApp, X, Facebook) expect
@@ -43,6 +46,9 @@ const BANNER_TEXT = {
     id: {title: 'Qari Finder', tagline: 'Siapa yang membaca?', sub: 'Gratis. Tanpa internet. Tidak ada yang keluar dari ponsel Anda.'},
     ur: {title: 'قاری فائنڈر', tagline: 'کون تلاوت کر رہا ہے؟', sub: 'مفت۔ انٹرنیٹ کے بغیر۔ کچھ بھی آپ کے فون سے باہر نہیں جاتا۔'},
     tr: {title: 'Qari Finder', tagline: 'Kim okuyor?', sub: 'Ücretsiz. İnternetsiz. Hiçbir şey telefonunuzdan çıkmaz.'},
+    bn: {title: 'Qari Finder', tagline: 'কে তিলাওয়াত করছেন?', sub: 'বিনামূল্যে। ইন্টারনেট ছাড়া। কিছুই আপনার ফোনের বাইরে যায় না।'},
+    fa: {title: 'قاری فایندر', tagline: 'چه کسی تلاوت می‌کند؟', sub: 'رایگان. بدون اینترنت. چیزی از گوشی شما بیرون نمی‌رود.'},
+    ms: {title: 'Qari Finder', tagline: 'Siapa yang membaca?', sub: 'Percuma. Tanpa internet. Tiada apa-apa keluar dari telefon anda.'},
 };
 
 if (!fs.existsSync(path.join(ROOT, 'dist/index.html'))) {
@@ -138,7 +144,7 @@ async function banner(browser, lang, size = BANNER, file = path.join(OUT, `featu
             h2 { margin: 10px 0 0; font-size: 40px; font-weight: 600; color: #7ab8ff; }
             p { margin: 22px 0 0; font-size: 22px; white-space: nowrap; color: var(--text-dim); }`;
         document.head.append(style);
-    }, {t, rtl: lang === 'ar' || lang === 'ur'});
+    }, {t, rtl: ['ar', 'ur', 'fa'].includes(lang)});
     await page.evaluate(() => document.fonts.ready);
     await page.locator('.banner img').evaluate(img => img.decode());
     await page.screenshot(file.endsWith('.jpg') ? {path: file, type: 'jpeg', quality: 88} : {path: file});

@@ -9,6 +9,9 @@ app/it/
 app/id/
 app/ur/
 app/tr/
+app/bn/
+app/fa/
+app/ms/
 app/public/manifest*.webmanifest
 app/public/sitemap.xml
 app/test-results/

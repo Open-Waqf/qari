@@ -37,7 +37,8 @@ test('in Arabic the page is the Arabic one, and the shared link is the Arabic ap
 });
 
 test('"Hear more" opens the page in the app language when mp3quran.net has one, else the English page', async ({page}) => {
-    for (const [lang, href] of [['tr', 'https://www.mp3quran.net/tr/yasser'], ['ur', 'https://www.mp3quran.net/ur/yasser'], ['it', 'https://www.mp3quran.net/eng/yasser']]) {
+    for (const [lang, href] of [['tr', 'https://www.mp3quran.net/tr/yasser'], ['ur', 'https://www.mp3quran.net/ur/yasser'], ['it', 'https://www.mp3quran.net/eng/yasser'],
+        ['bn', 'https://www.mp3quran.net/bn/yasser'], ['ms', 'https://www.mp3quran.net/eng/yasser']]) {
         await openApp(page, '/', lang);
         await page.locator('#listen-btn').click();
         await expect(page.locator('#hear-more')).toHaveAttribute('href', href, {timeout: 90_000});

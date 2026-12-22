@@ -20,6 +20,9 @@ for (const [path, lang, dir, listen] of [
     ['/id/', 'id', 'ltr', 'Dengarkan'],
     ['/ur/', 'ur', 'rtl', 'سنیں'],
     ['/tr/', 'tr', 'ltr', 'Dinle'],
+    ['/bn/', 'bn', 'ltr', 'শুনুন'],
+    ['/fa/', 'fa', 'rtl', 'گوش بده'],
+    ['/ms/', 'ms', 'ltr', 'Dengar'],
 ] as const) {
     test(`page ${path} opens in ${lang}`, async ({browser}) => {
         // "/" follows the browser language; a language page wins over the browser language
@@ -150,11 +153,11 @@ for (const [path, lang, name, words] of [
     });
 }
 
-test('the sitemap lists the eight language pages and links them to each other', async ({request}) => {
+test('the sitemap lists the eleven language pages and links them to each other', async ({request}) => {
     const xml = await (await request.get('/sitemap.xml')).text();
-    for (const lang of ['ar', 'fr', 'es', 'it', 'id', 'ur', 'tr']) {
+    for (const lang of ['ar', 'fr', 'es', 'it', 'id', 'ur', 'tr', 'bn', 'fa', 'ms']) {
         expect(xml).toContain(`<loc>https://qari.open-waqf.org/${lang}/</loc>`);
-        expect(xml.split(`hreflang="${lang}" href="https://qari.open-waqf.org/${lang}/"`).length - 1).toBe(8);
+        expect(xml.split(`hreflang="${lang}" href="https://qari.open-waqf.org/${lang}/"`).length - 1).toBe(11);
     }
     expect(xml).toContain('<loc>https://qari.open-waqf.org/</loc>');
 });
@@ -164,6 +167,8 @@ for (const [path, lang, heading, name] of [
     ['/', 'en', 'Find a Quran reciter by voice', 'Mishary Rashid Alafasy'],
     ['/ar/', 'ar', 'اعرف اسم القارئ من صوته', 'مشاري راشد العفاسي'],
     ['/ur/', 'ur', 'آواز سے قرآن کے قاری کو پہچانیں', 'مشاري راشد العفاسي'],
+    ['/fa/', 'fa', 'قاری قرآن را از صدایش بشناسید', 'مشاري راشد العفاسي'],
+    ['/bn/', 'bn', 'কণ্ঠ শুনে কুরআনের কারি খুঁজে নিন', 'Mishary Rashid Alafasy'],
 ] as const) {
     test(`page ${path} carries the text about the app and the 150 reciters, in ${lang}`, async ({request}) => {
         const html = await (await request.get(path)).text();

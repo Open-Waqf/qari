@@ -7,7 +7,7 @@ import {VitePWA} from 'vite-plugin-pwa';
 import pkg from './package.json' with {type: 'json'};
 import ortPkg from './node_modules/onnxruntime-web/package.json' with {type: 'json'};
 
-const LANG_PAGES = ['ar', 'fr', 'es', 'it', 'id', 'ur', 'tr'];
+const LANG_PAGES = ['ar', 'fr', 'es', 'it', 'id', 'ur', 'tr', 'bn', 'fa', 'ms'];
 // Names the on-device copy of the voice model and its runtime; a new model or runtime gives a new name.
 const modelHash = createHash('sha256').update(readFileSync(resolve(import.meta.dirname, 'public/models/voice.onnx'))).digest('hex').slice(0, 12);
 
