@@ -23,19 +23,35 @@ async function removeServiceWorkers() {
 // choice, or the browser language on "/"), the website goes to that language's page, so the address
 // and the text under the app match what the visitor reads. The Android app has one page only.
 const pageLang = langFromPath(location.pathname);
-if (platform.isWeb && pageLang && pageLang !== i18n.currentLang) {
-    location.replace(langPath(i18n.currentLang) + location.search + location.hash);
-}
+const moving = platform.isWeb && !!pageLang && pageLang !== i18n.currentLang;
+if (moving) location.replace(langPath(i18n.currentLang) + location.search + location.hash);
 
-// The text under the app is for the website. The Android app does not carry it, and a page shows it
-// only while the app is in that page's language (it hides when the visitor picks another one in the
-// settings, until the next visit opens that language's page).
+// The text under the app is for the website. The Android app does not carry it. When the visitor
+// picks another language in the settings, the text of that language's page takes its place (the
+// pages are kept on the device with the app, so this works offline). If it cannot be read, the
+// text hides: better no text than a text in another language than the app.
 const about = document.getElementById('about');
 if (about && platform.isNative) about.remove();
-else if (about) {
-    const match = () => { about.hidden = about.lang !== i18n.currentLang; };
+else if (about && !moving) {
+    const match = async () => {
+        const lang = i18n.currentLang;
+        about.hidden = about.lang !== lang;
+        if (!about.hidden) return;
+        try {
+            const res = await fetch(langPath(lang));
+            if (!res.ok) return;
+            const other = new DOMParser().parseFromString(await res.text(), 'text/html').getElementById('about');
+            // the visitor may have picked yet another language while this one was loading
+            if (!other || other.lang !== lang || i18n.currentLang !== lang) return;
+            about.innerHTML = other.innerHTML;
+            about.lang = lang;
+            about.hidden = false;
+        } catch {
+            // stays hidden
+        }
+    };
     window.addEventListener(EVENTS.LANG_CHANGE, match);
-    match();
+    void match();
 }
 
 if (platform.isWeb) {

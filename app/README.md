@@ -93,8 +93,9 @@ signed with another key than the Open Waqf upload key.
   a small block of app data for search engines (name, description, price, Google Play link).
 - Under the app, each page carries a text about the app and the names of all reciters
   (`scripts/about-text.ts`, written into the page by `generate-static.ts`). It is for the website only:
-  `main.ts` removes it in the Android app, and it is hidden in the installed web app and when the app is
-  switched to another language than the page's. A new language needs its block in `about-text.ts`.
+  `main.ts` removes it in the Android app, and it is hidden in the installed web app. When the visitor
+  picks another language in the settings, `main.ts` reads the text from that language's page and shows
+  it in place. A new language needs its block in `about-text.ts`.
 - On the website the address follows the app language. The app opens in the saved language, else the
   language of the page, else the browser language (`src/core/i18n.ts`). When that is not the page's
   language (Arabic saved and a link to `/fr/`, or a French browser on `/`), `main.ts` goes to that

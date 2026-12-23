@@ -213,16 +213,27 @@ test('the main address goes to the page of the browser language', async ({browse
     await context.close();
 });
 
-test('the text shows under the app, and only in the language the app is in', async ({page}) => {
+test('the text under the app follows the language picked in the settings', async ({page}) => {
     await openApp(page, '/');
     const about = page.locator('#about');
     await expect(about.getByRole('heading', {level: 2})).toHaveText('Find a Quran reciter by voice');
     // it starts below the first screen: the app screen itself is as before
     const top = await about.evaluate(el => el.getBoundingClientRect().top);
     expect(top).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
-    // the app switches to Arabic in place; the English text under it goes away
+    // the app switches to Arabic in place, and the text under it becomes the Arabic one, with no reload
+    await page.evaluate(() => { (window as any).__same = true; });
     await page.locator('#lang-select').selectOption('ar');
-    await expect(about).toBeHidden();
-    await page.reload();
     await expect(about.getByRole('heading', {level: 2})).toHaveText('اعرف اسم القارئ من صوته');
+    await expect(about).toHaveAttribute('lang', 'ar');
+    await expect(about).toBeVisible();
+    expect(await about.locator('li').count()).toBe(150 + 3);
+    expect(await page.evaluate(() => (window as any).__same)).toBe(true);
+    // and back to English
+    await page.locator('#lang-select').selectOption('en');
+    await expect(about.getByRole('heading', {level: 2})).toHaveText('Find a Quran reciter by voice');
+    // a text that cannot be read hides: never a text in another language than the app
+    await page.route('**/fr/', route => route.abort());
+    await page.locator('#lang-select').selectOption('fr');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(about).toBeHidden();
 });
