@@ -181,6 +181,38 @@ for (const [path, lang, heading, name] of [
     });
 }
 
+// Leaving a page while it loads makes Firefox log the fonts it stopped fetching. Not a fault of the page.
+const withoutStoppedFonts = (errors: string[]) => errors.filter(e => !e.includes('downloadable font: download failed'));
+
+test('a saved language moves the visitor to that language\'s page, where the text shows', async ({page}) => {
+    // chose Arabic before, then follows a link to the French page
+    const errors = await openApp(page, '/fr/?debug=1#top', 'ar');
+    await expect(page).toHaveURL(/\/ar\/\?debug=1#top$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+    await expect(page.locator('#about').getByRole('heading', {level: 2})).toHaveText('اعرف اسم القارئ من صوته');
+    // a page in the saved language stays where it is
+    await page.goto('/ar/');
+    await expect(page).toHaveURL(/\/ar\/$/);
+    expect(withoutStoppedFonts(errors)).toEqual([]);
+});
+
+test('the main address goes to the page of the browser language', async ({browser}) => {
+    const context = await browser.newContext({locale: 'fr-FR'});
+    const page = await context.newPage();
+    const errors = await openApp(page, '/');
+    await expect(page).toHaveURL(/\/fr\/$/);
+    await expect(page.locator('#about').getByRole('heading', {level: 2})).toBeVisible();
+    await expect(page.locator('#about')).toHaveAttribute('lang', 'fr');
+    // English chosen in the settings wins over the browser language from then on
+    await page.locator('#lang-select').selectOption('en');
+    await page.goto('/');
+    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page.locator('#about')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('#about')).toBeVisible();
+    expect(withoutStoppedFonts(errors)).toEqual([]);
+    await context.close();
+});
+
 test('the text shows under the app, and only in the language the app is in', async ({page}) => {
     await openApp(page, '/');
     const about = page.locator('#about');

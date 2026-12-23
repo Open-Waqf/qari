@@ -1,7 +1,8 @@
 import './index.css';
 import './components/qari-app';
 import {EVENTS} from './core/events';
-import {i18n} from './core/i18n';
+import {i18n, langFromPath} from './core/i18n';
+import {langPath} from './core/langs';
 import {platform} from './core/platform-service';
 import {registerSW} from 'virtual:pwa-register';
 
@@ -18,8 +19,17 @@ async function removeServiceWorkers() {
     }
 }
 
+// Each language has its own page. When the app opens in another language than the page's (a saved
+// choice, or the browser language on "/"), the website goes to that language's page, so the address
+// and the text under the app match what the visitor reads. The Android app has one page only.
+const pageLang = langFromPath(location.pathname);
+if (platform.isWeb && pageLang && pageLang !== i18n.currentLang) {
+    location.replace(langPath(i18n.currentLang) + location.search + location.hash);
+}
+
 // The text under the app is for the website. The Android app does not carry it, and a page shows it
-// only while the app is in that page's language ("/" follows the browser language).
+// only while the app is in that page's language (it hides when the visitor picks another one in the
+// settings, until the next visit opens that language's page).
 const about = document.getElementById('about');
 if (about && platform.isNative) about.remove();
 else if (about) {

@@ -95,6 +95,10 @@ signed with another key than the Open Waqf upload key.
   (`scripts/about-text.ts`, written into the page by `generate-static.ts`). It is for the website only:
   `main.ts` removes it in the Android app, and it is hidden in the installed web app and when the app is
   switched to another language than the page's. A new language needs its block in `about-text.ts`.
+- On the website the address follows the app language. The app opens in the saved language, else the
+  language of the page, else the browser language (`src/core/i18n.ts`). When that is not the page's
+  language (Arabic saved and a link to `/fr/`, or a French browser on `/`), `main.ts` goes to that
+  language's page, so the visitor gets the address and the text in their language.
 - A new language: add it to `src/core/langs.ts`, `src/core/i18n.ts`, `src/core/seo.ts`,
   `scripts/about-text.ts`, `LANG_PAGES` in `vite.config.ts`, the banner texts in `scripts/play-screenshots.mjs`
   (then `npm run play:screenshots -- --og` for its preview picture), `.gitignore` and the language lists in the
