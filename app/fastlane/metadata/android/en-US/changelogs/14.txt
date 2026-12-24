@@ -1,0 +1,6 @@
+• New answer "The sound is too loud" when the microphone is overloaded.
+• Clearer answer: "I do not recognise this voice" instead of "Not in my list".
+• Fewer wrong names for slow recitation (Mujawwad).
+• Fix: Stop also works while the app is getting ready.
+• If the microphone was refused, the app says how to allow it.
+• Smaller download. Fixed title in Arabic and Urdu.
