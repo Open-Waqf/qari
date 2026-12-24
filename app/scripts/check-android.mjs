@@ -9,6 +9,7 @@
  *   1. permissions: only the ones listed below. Never INTERNET, so the app could not send
  *      anything even if a library tried. A library update that adds a permission fails here.
  *   2. trackers: no analytics or crash-reporting library inside.
+ *   3. size: none of the website-only pictures inside.
  * GitHub runs it on every push (.github/workflows/deploy.yml, job "android").
  */
 import {spawnSync} from 'node:child_process';
@@ -95,6 +96,18 @@ if (!tool) {
     if (pkg !== APP_ID) problems.push(`package is ${pkg}, expected ${APP_ID} (is this the release build?)`);
 }
 
+// Website-only pictures (browser icons, iPhone start screens, link previews) must not travel in the app:
+// build.gradle leaves them out (ignoreAssetsPattern). They were 4 MB of a 27 MB download.
+const WEB_ONLY = /^assets\/public\/(pwa\/|og-image)/;
+const webOnly = [];
+unzipSync(new Uint8Array(fs.readFileSync(APK)), {
+    filter: (f) => {
+        if (WEB_ONLY.test(f.name)) webOnly.push(f.name);
+        return false;
+    },
+});
+if (webOnly.length) problems.push(`${webOnly.length} website-only picture(s) inside, for example ${webOnly[0]}`);
+
 const files = unzipSync(new Uint8Array(fs.readFileSync(APK)), {filter: (f) => f.name.endsWith('.dex')});
 const dex = Object.values(files)
     .map((b) => Buffer.from(b).toString('latin1'))
@@ -113,5 +126,5 @@ if (problems.length) {
     process.exit(1);
 }
 console.log(
-    `✓ ${path.basename(APK)}: no INTERNET, only the expected permissions, no trackers in ${Object.keys(files).length} code file(s).`,
+    `✓ ${path.basename(APK)}: no INTERNET, only the expected permissions, no website-only pictures, no trackers in ${Object.keys(files).length} code file(s).`,
 );
