@@ -149,7 +149,7 @@ export class QariApp extends LitElement {
                 return;
             }
             const t = this.t, name = (err as { name?: string })?.name;
-            if (name === 'NotAllowedError' || name === 'SecurityError') [this.errorMsg, this.errorHint] = [t.micDenied, ''];
+            if (name === 'NotAllowedError' || name === 'SecurityError') [this.errorMsg, this.errorHint] = [t.micDenied, t.micDeniedHint];
             else if (err instanceof DownloadFailed) [this.errorMsg, this.errorHint] = [t.downloadFailed, t.downloadFailedHint];
             else if (err instanceof NoAudio || name === 'NotFoundError' || name === 'NotReadableError') [this.errorMsg, this.errorHint] = [t.noAudio, t.noAudioHint];
             else [this.errorMsg, this.errorHint] = [t.errorGeneric, ''];

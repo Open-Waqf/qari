@@ -65,7 +65,7 @@ signed with another key than the Open Waqf upload key.
 |-----------------------------------------|-------------------------------------------------------------------------|
 | `src/voice/fbank.ts`                    | Audio features (Kaldi fbank, 80 bins), same numbers as the Python tools |
 | `src/voice/embedder.ts`                 | Runs the voice model                                                    |
-| `src/voice/voiceprints.ts`              | The reciter list and the rule: a name, "Maybe", "Not sure" or "Not in my list" |
+| `src/voice/voiceprints.ts`              | The reciter list and the rule: a name, "Maybe", "Not sure" or "I do not recognise this voice" |
 | `src/voice/listen-session.ts`           | One 10-second listen                                                    |
 | `src/voice/voice-worker.ts`             | Runs the model off the main thread; keeps the big files on the device   |
 | `src/voice/voice-engine.ts`             | What the interface calls: `load()`, `listen()`, `cancel()`              |

@@ -1,7 +1,7 @@
 Who is reciting? Hold your phone near a Quran recitation, tap Listen, and in about 10 seconds Qari Finder tells you the name of the reciter.
 
 HONEST ANSWERS
-Qari Finder knows 150 reciters. It gives a name only when it is sure. If the voice is not one it knows well enough, it says "Not in my list" instead of guessing. You can see the full list of reciters in the app and search it in Arabic or Latin letters.
+Qari Finder knows 150 reciters. It gives a name only when it is sure. If the voice is not one it knows well enough, it says "I do not recognise this voice" instead of guessing. You can see the full list of reciters in the app and search it in Arabic or Latin letters.
 
 PRIVATE BY DESIGN
 • The sound is analysed on your phone. It never leaves it.
@@ -15,7 +15,7 @@ SIMPLE
 • Free and open source, a gift to the community.
 
 GOOD TO KNOW
-• It works best close to the sound (about 30 cm). Farther away, it more often answers "Not in my list".
+• It works best close to the sound (about 30 cm). Farther away, it more often answers "I do not recognise this voice".
 • It was tested with studio recitations. Live prayers with echo and a crowd are harder.
 • A reciter who is not in the list cannot be named. More reciters will be added.
 

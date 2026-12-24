@@ -10,9 +10,9 @@ test('says "I do not hear a recitation"', async ({page}) => {
     await expect(page.locator('#hint')).toContainText('Move closer');
 });
 
-test('never says "Not in my list" for silence', async ({page}) => {
+test('never says "I do not recognise this voice" for silence', async ({page}) => {
     await openApp(page, '/', 'en');
     await page.locator('#listen-btn').click();
     await expect(page.locator('#listen-btn')).toHaveText(/Listen again/, {timeout: 90_000});
-    await expect(page.locator('#listen-ring')).not.toContainText('Not in my list');
+    await expect(page.locator('#listen-ring')).not.toContainText('I do not recognise this voice');
 });

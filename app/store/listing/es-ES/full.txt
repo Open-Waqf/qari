@@ -1,7 +1,7 @@
 ¿Quién recita? Acerca tu teléfono a una recitación del Corán, toca Escuchar, y en unos 10 segundos Qari Finder te dice el nombre del recitador.
 
 RESPUESTAS HONESTAS
-Qari Finder conoce a 150 recitadores. Solo da un nombre cuando está seguro. Si la voz no es de un recitador que conoce lo suficiente, responde «No está en mi lista» en lugar de adivinar. La lista completa de recitadores está en la aplicación, con búsqueda en letras árabes o latinas.
+Qari Finder conoce a 150 recitadores. Solo da un nombre cuando está seguro. Si la voz no es de un recitador que conoce lo suficiente, responde «No reconozco esta voz» en lugar de adivinar. La lista completa de recitadores está en la aplicación, con búsqueda en letras árabes o latinas.
 
 PRIVADO POR DISEÑO
 • El sonido se analiza en tu teléfono. Nunca sale de él.
@@ -15,7 +15,7 @@ SENCILLO
 • Gratis y de código abierto, un regalo para la comunidad.
 
 CONVIENE SABER
-• Funciona mejor cerca del sonido (unos 30 cm). Desde más lejos responde más a menudo «No está en mi lista».
+• Funciona mejor cerca del sonido (unos 30 cm). Desde más lejos responde más a menudo «No reconozco esta voz».
 • Se probó con recitaciones de estudio. Las oraciones en directo, con eco y mucha gente, son más difíciles.
 • Un recitador que no está en la lista no puede ser nombrado. Se añadirán más recitadores.
 

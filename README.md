@@ -3,7 +3,7 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 Hold your phone near a Quran recitation. In 10 seconds or less Qari Finder tells you who is reciting, if the
-reciter is in its list. If it is not sure, it says "Not sure" or "Not in my list" instead of guessing.
+reciter is in its list. If it is not sure, it says "Not sure" or "I do not recognise this voice" instead of guessing.
 
 Free, no ads, no account, no server. The sound is analysed on your device and never leaves it.
 
@@ -38,7 +38,7 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
    (`app/public/models/voiceprints.json`).
 5. The app names the best reciter only if its score is 0.60 or more AND it is at least 0.05 ahead of the second
    reciter. Otherwise, a best score of 0.50 or more gets "Not sure, move closer and try again", and anything lower
-   gets "Not in my list". The 94 reciters added in bulk in December 2026 need 0.66 instead of 0.60 (`limit` in
+   gets "I do not recognise this voice". The 94 reciters added in bulk in December 2026 need 0.66 instead of 0.60 (`limit` in
    the voiceprints file): with 150 voices in the list instead of 56, a voice the app does not know is more
    often close to one of them (see "How good is it"). Abdullah Al-Juhani needs 0.66 too: room noise reaches 0.62
    against his voiceprint (step 3). So does Abdul Basit Abdus Samad: slow recitation by another reciter sounds
@@ -138,7 +138,7 @@ Known limits, stated plainly:
   list, the more often a stranger is close to one.
 - A wrong name is rare but not impossible: none at normal pace in the larger test, about 3 in 100 for Mujawwad.
 - Slow, melodic recitation (Mujawwad) is the weak spot. The voice model was trained on speech, and on long sung
-  vowels it hears the style more than the person. The app says so when it answers "Not in my list".
+  vowels it hears the style more than the person. The app says so when it answers "I do not recognise this voice".
 - The 94 reciters added in December 2026 have no real phone recordings in the tests. On their held-out audio
   through the simulated phone path they were named in 95 of 100 listens; on a real phone expect fewer, because they
   need a score of 0.66 instead of 0.60. Most of them have a single recording, tested on other surahs of that same
