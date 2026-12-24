@@ -1,0 +1,64 @@
+<en-GB>
+• New answer "The sound is too loud" when the microphone is overloaded.
+• Clearer answer: "I do not recognise this voice" instead of "Not in my list".
+• Fewer wrong names for slow recitation (Mujawwad).
+• Fix: Stop also works while the app is getting ready.
+• If the microphone was refused, the app says how to allow it.
+• Smaller download. Fixed title in Arabic and Urdu.
+</en-GB>
+<ar>
+• إجابة جديدة «الصوت مرتفع جدًا» عندما يكون الصوت أقوى مما يتحمله الميكروفون.
+• إجابة أوضح: «لم أتعرّف على هذا الصوت» بدلاً من «ليس في قائمتي».
+• أسماء خاطئة أقل في التلاوة المجوّدة البطيئة.
+• إصلاح: زر الإيقاف يعمل أيضاً أثناء تجهيز التطبيق.
+• إذا رُفض الميكروفون، يشرح التطبيق كيف تسمح به.
+• تنزيل أصغر. إصلاح العنوان بالعربية والأردية.
+</ar>
+<es-ES>
+• Nueva respuesta «El sonido está demasiado alto» cuando el micrófono se satura.
+• Respuesta más clara: «No reconozco esta voz» en lugar de «No está en mi lista».
+• Menos nombres equivocados en la recitación lenta (Mujawwad).
+• Corrección: Detener también funciona mientras la aplicación se prepara.
+• Si se rechazó el micrófono, la aplicación explica cómo permitirlo.
+• Descarga más pequeña. Título corregido en árabe y urdu.
+</es-ES>
+<fr-FR>
+• Nouvelle réponse « Le son est trop fort » quand le micro sature.
+• Réponse plus claire : « Je ne reconnais pas cette voix » au lieu de « Pas dans ma liste ».
+• Moins de noms erronés pour la récitation lente (Mujawwad).
+• Correction : Arrêter fonctionne aussi pendant que l'application se prépare.
+• Si le micro a été refusé, l'application explique comment l'autoriser.
+• Téléchargement plus léger. Titre corrigé en arabe et en ourdou.
+</fr-FR>
+<it-IT>
+• Nuova risposta «Il suono è troppo forte» quando il microfono è saturo.
+• Risposta più chiara: «Non riconosco questa voce» invece di «Non è nella mia lista».
+• Meno nomi sbagliati nella recitazione lenta (Mujawwad).
+• Correzione: Ferma funziona anche mentre l'app si prepara.
+• Se il microfono è stato negato, l'app spiega come consentirlo.
+• Download più piccolo. Titolo corretto in arabo e urdu.
+</it-IT>
+<id>
+• Jawaban baru "Suaranya terlalu keras" saat mikrofon kelebihan suara.
+• Jawaban lebih jelas: "Saya tidak mengenali suara ini", bukan "Tidak ada di daftar saya".
+• Lebih sedikit nama yang salah untuk bacaan lambat (mujawwad).
+• Perbaikan: Berhenti juga berfungsi saat aplikasi sedang bersiap.
+• Jika mikrofon ditolak, aplikasi menjelaskan cara mengizinkannya.
+• Unduhan lebih kecil. Judul bahasa Arab dan Urdu diperbaiki.
+</id>
+<ur>
+• نیا جواب "آواز بہت تیز ہے" جب مائیکروفون پر آواز حد سے زیادہ ہو۔
+• زیادہ واضح جواب: "میری فہرست میں نہیں" کی جگہ "میں یہ آواز نہیں پہچانتا"۔
+• آہستہ تلاوت (مجوّد) میں غلط نام کم۔
+• درستی: ایپ کے تیار ہونے کے دوران بھی روکنا کام کرتا ہے۔
+• اگر مائیکروفون کی اجازت نہ دی گئی ہو تو ایپ بتاتی ہے کہ اجازت کیسے دیں۔
+• ڈاؤن لوڈ چھوٹا۔ عربی اور اردو عنوان درست کیا گیا۔
+</ur>
+<tr-TR>
+• Mikrofon aşırı yüklendiğinde yeni yanıt: "Ses çok yüksek".
+• Daha açık yanıt: "Listemde yok" yerine "Bu sesi tanımıyorum".
+• Yavaş tilavette (mücevved) daha az yanlış isim.
+• Düzeltme: Durdur, uygulama hazırlanırken de çalışır.
+• Mikrofon reddedildiyse uygulama nasıl izin verileceğini söyler.
+• Daha küçük indirme. Arapça ve Urduca başlık düzeltildi.
+</tr-TR>
