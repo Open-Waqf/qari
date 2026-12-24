@@ -81,6 +81,15 @@ test('the language picker switches the language and remembers it', async ({page}
     expect(await page.evaluate(() => localStorage.getItem('lang'))).toBe('ar');
 });
 
+test('the tab title follows the language picked, without loading the page again', async ({page}) => {
+    await openApp(page, '/', 'en');
+    await expect(page).toHaveTitle('Qari Finder: who is reciting the Quran?');
+    await page.locator('#lang-select').selectOption('ar');
+    await expect(page).toHaveTitle('قارئ فايندر: من يتلو القرآن؟');
+    await page.locator('#lang-select').selectOption('fr');
+    await expect(page).toHaveTitle('Qari Finder : qui récite le Coran ?');
+});
+
 test('the reciter list shows every reciter the app knows', async ({page}) => {
     await openApp(page, '/', 'en');
     await expect(page.locator('#reciters-btn')).toContainText('(150)');

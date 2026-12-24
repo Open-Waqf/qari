@@ -1,5 +1,6 @@
 import {EVENTS} from './events';
 import {type Lang, langDir, langPath, LANGS} from './langs';
+import {seo} from './seo';
 
 const en = {
     appTitle: 'Qari',
@@ -717,6 +718,8 @@ class I18nManager {
     private apply() {
         document.documentElement.lang = this.currentLang;
         document.documentElement.dir = langDir(this.currentLang);
+        // the tab title too: each language page has its own, and a switch in the page must not keep the old one
+        document.title = seo(this.currentLang).title;
         window.dispatchEvent(new CustomEvent(EVENTS.LANG_CHANGE));
     }
 
