@@ -114,19 +114,31 @@ class VoiceEngine {
 
     /** Listens once (at most about 10 s, less when the voice is clearly recognised). onProgress gets 0..1 while the microphone is open. */
     async listen(onProgress: (p: number) => void): Promise<ListenResult> {
-        await this.load();
         this.cancel();
+        // Stop can come while the voice model is still loading (a first visit on a slow connection): it must count.
+        // Before December 2026 the cancel only existed once the model was there, so the microphone opened anyway.
+        let stoppedEarly = false;
+        const stopEarly = () => stoppedEarly = true;
+        this.cancelCurrent = stopEarly;
+        try {
+            await this.load();
+        } finally {
+            if (this.cancelCurrent === stopEarly) this.cancelCurrent = null;
+        }
+        if (stoppedEarly) throw new ListenCancelled();
         const session = new ListenSession(chunk => this.call('embed', chunk), this.voiceprints!);
         let cancelled = false;
         let micRate = 0;
         let noSound: ReturnType<typeof setTimeout> | undefined;
         let limit: ReturnType<typeof setTimeout> | undefined;
+        let cancelThis: (() => void) | undefined;
         const result = new Promise<ListenResult>((resolve, reject) => {
             const fail = (e: Error) => {
                 cancelled = true;
                 reject(e);
             };
-            this.cancelCurrent = () => fail(new ListenCancelled());
+            cancelThis = () => fail(new ListenCancelled());
+            this.cancelCurrent = cancelThis;
             limit = setTimeout(() => fail(new NoAudio('the listen took too long')), LISTEN_LIMIT_MS);
             // a clear match before the 10 s: stop listening and answer now
             void session.early.then(r => {
@@ -157,7 +169,7 @@ class VoiceEngine {
         } finally {
             clearTimeout(noSound);
             clearTimeout(limit);
-            this.cancelCurrent = null;
+            if (this.cancelCurrent === cancelThis) this.cancelCurrent = null;
             audioManager.stop();
         }
     }

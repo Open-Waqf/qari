@@ -59,3 +59,41 @@ test('if the new microphone cannot be opened, the listen ends at once', async ({
     await expect(page.locator('#listen-ring')).toContainText('Ready', {timeout: 5000});
     expect(await openMics(page)).toBe(0);
 });
+
+// Before the fix, Stop did nothing while the voice model was still loading: the screen said "Ready", and the
+// microphone opened by itself as soon as the model was there, for a whole listen nobody had asked for.
+test('Stop while the voice model is still loading: the microphone never opens', async ({page}) => {
+    await watchMics(page);
+    // hold the voice model back, like a first visit on a slow connection
+    await page.route('**/models/voice.onnx', async route => {
+        await new Promise(r => setTimeout(r, 4000));
+        await route.continue();
+    });
+    await openApp(page, '/', 'en');
+    await page.locator('#listen-btn').click();
+    await expect(page.locator('#listen-ring')).toContainText('Getting ready');
+    await page.locator('#stop-btn').click();
+    await expect(page.locator('#listen-ring')).toContainText('Ready');
+    await page.waitForTimeout(9000); // the model arrives and loads meanwhile
+    expect(await page.evaluate(() => (window as any).__mics.length)).toBe(0);
+    await expect(page.locator('#listen-ring')).toContainText('Ready');
+    // and the next listen works as usual
+    await page.locator('#listen-btn').click();
+    await expect(page.locator('#listen-ring')).toContainText('Mishary', {timeout: 90_000});
+    expect(await openMics(page)).toBe(0);
+});
+
+test('leaving the app while the voice model is still loading: the microphone never opens', async ({page}) => {
+    await watchMics(page);
+    await page.route('**/models/voice.onnx', async route => {
+        await new Promise(r => setTimeout(r, 4000));
+        await route.continue();
+    });
+    await openApp(page, '/', 'en');
+    await page.locator('#listen-btn').click();
+    await expect(page.locator('#listen-ring')).toContainText('Getting ready');
+    // the app goes to the background (the event the page gets when the tab is hidden or the phone app is left)
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('app-state-change', {detail: {isActive: false}})));
+    await page.waitForTimeout(9000);
+    expect(await page.evaluate(() => (window as any).__mics.length)).toBe(0);
+});
