@@ -161,6 +161,27 @@ raw recording, 48 made-up noises: white, pink, brown, hum, fan) and one simulate
 - The three recordings in `app/tests/fixtures/laptop` come from this work: a recitation over room noise, the room
   alone, and a recitation with the microphone at 100%.
 
+## Abdul Basit and slow recitation (December 2026)
+
+Slow recitation has a favourite reciter too. In the held-out test, 8 of the 10 wrong names (clean and phone path
+together) were "Abdul Basit Abdus Samad", given to Mujawwad listens of Al-Minshawi and At-Tablawi. At normal
+pace no single reciter stands out: when the true reciter is taken out of the list, the names given are spread
+(Ad-Dossari 22, Al-Ghamdi 20, Al-Minshawi 20, Alafasy 20 of 9991 phone-path listens).
+
+He now has `"limit": 0.66`, like Al-Juhani. Measured on the held-out phone path, before and after:
+
+- Mujawwad (137 listens): wrong names 3.6% to 2.9% (5 to 4), a reciter taken out of the list still named 19.7%
+  to 6.6%, named right 57.7% to 56.2%.
+- Normal pace (9991 listens): 95.6% right, 0 wrong, 3.3% still named, all unchanged.
+- Abdul Basit himself: named right 17 to 15 of his 47 phone-path listens. He was already the weakest listed
+  reciter: his two Murattal recordings on mp3quran are 11 kHz files, and his Mujawwad one was held back by
+  `batch.py vet` (1 wrong name, 7 right names taken from Al-Minshawi and others).
+- The 62 real phone recordings (`evaluate.py`): 53 right and 0 wrong both; a removed reciter still named 2 to 1.
+
+The sample is small: 137 slow listens of 3 recordings. The held-out numbers were read from the cached chunk
+embeddings (`tools/.cache/heldout`), because the mp3quran test audio is no longer on disk and `heldout.py`
+stops without it; the same code, with only that file check skipped, gives the published numbers to the digit.
+
 ## Openings by another voice (mp3quran)
 
 Many mp3quran files open with a few seconds that are not the reciter: a basmalah read by someone else, a jingle.

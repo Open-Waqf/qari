@@ -41,7 +41,8 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
    gets "Not in my list". The 94 reciters added in bulk in December 2026 need 0.66 instead of 0.60 (`limit` in
    the voiceprints file): with 150 voices in the list instead of 56, a voice the app does not know is more
    often close to one of them (see "How good is it"). Abdullah Al-Juhani needs 0.66 too: room noise reaches 0.62
-   against his voiceprint (step 3).
+   against his voiceprint (step 3). So does Abdul Basit Abdus Samad: slow recitation by another reciter sounds
+   most like his voiceprint, and he received most of the wrong names of the larger test.
 6. A "Not sure" whose best reciter is at least 0.10 ahead of the second shows that name as a guess: "Maybe, not
    sure", in amber, never as "Reciter found". The list of reciters heard this session shows it in amber with
    "Maybe"; found names are green. A later sure answer for the same reciter turns it green, a later guess never
@@ -78,7 +79,7 @@ with 56 reciters and again with 150 (December 2026): the same table both times.
 
 Of the 9 listens without a name, 5 showed the right reciter as a "maybe". When the true reciter is removed from the
 list first (so the right answer is no name), the app still gave a name in 1 of 62 cases with 56 reciters and in
-2 of 62 with 150.
+2 of 62 with 150 (1 of 62 since Abdul Basit needs a score of 0.66).
 
 These numbers are a test in this repository (`app/tests/unit/phone-recordings.test.ts`). The build fails if a
 change makes them worse.
@@ -101,7 +102,7 @@ simulated phone path: about 10100 listens of 10 seconds. It shows what 62 clips 
 | Recitation                                  | Named right | Named wrong | Reciter removed from the list, still named |
 |---------------------------------------------|-------------|-------------|--------------------------------------------|
 | Normal pace (Murattal), 9991 listens        | 95.6%       | 0%          | 3.3%                                       |
-| Slow and melodic (Mujawwad, 3 recordings)   | 58%         | 3.6%        | 20%                                        |
+| Slow and melodic (Mujawwad, 3 recordings)   | 56%         | 2.9%        | 6.6%                                       |
 
 Measured with 150 reciters (December 2026). With the 56 reciters before, the same test gave 94.8% / 0% / 3.0% at
 normal pace, and with 47 reciters 91.1% / 0% / 4.7%. Every reciter added must pass this test without making the
@@ -135,7 +136,7 @@ Known limits, stated plainly:
 - A "maybe" name is a guess. For a reciter who is not in the list it showed someone else's name in about 2 of 100
   listens of the larger test (0 of the 62 real recordings with 150 reciters, 2 with 56). The more reciters in the
   list, the more often a stranger is close to one.
-- A wrong name is rare but not impossible: none at normal pace in the larger test, about 4 in 100 for Mujawwad.
+- A wrong name is rare but not impossible: none at normal pace in the larger test, about 3 in 100 for Mujawwad.
 - Slow, melodic recitation (Mujawwad) is the weak spot. The voice model was trained on speech, and on long sung
   vowels it hears the style more than the person. The app says so when it answers "Not in my list".
 - The 94 reciters added in December 2026 have no real phone recordings in the tests. On their held-out audio
