@@ -53,9 +53,8 @@ android {
         // Both builds are shrunk by R8, which removes unused library code. "Qari Finder Dev" loses
         // the same code as the app that ships, so a plugin broken by shrinking shows up on
         // the phone. Only the release also renames and optimizes what is left.
-        // TURNED ON IN DEC 2026 AND NOT TESTED ON A PHONE YET. Before the next release:
-        // install "Qari Finder Dev", try every native feature by hand, and measure cold start.
-        // If a plugin breaks, add a keep rule to proguard-rules.pro. Then delete these 3 lines.
+        // Tested on a phone on 2026-12-19 and 2026-12-24 (Capacitor 9): microphone, share menu, "Hear more",
+        // back button, cold start about 0.7 s. If a plugin breaks one day, add a keep rule to proguard-rules.pro.
         debug {
             applicationIdSuffix ".dev"
             versionNameSuffix "-dev"
