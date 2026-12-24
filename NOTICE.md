@@ -43,3 +43,12 @@ The recitations belong to their reciters. They are not covered by this project's
 
 The first version of this app used a classifier whose design came from
 [manhuw](https://github.com/musa11971/manhuw) (GPL-3.0). That code is no longer in the repository.
+
+## Name and logo
+
+The licence covers the code. It does not give you the right to use the names
+"Open Waqf" and "Qari Finder", or their logos, for your own version.
+If you publish a changed version where the licence allows it, give it another
+name and another icon, and do not suggest that Open Waqf made or approved it.
+
+You may use the names to talk about the apps or to link to them.
