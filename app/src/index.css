@@ -295,6 +295,12 @@ button:focus-visible {
     display: none;
 }
 
+/* Hidden until the list is read, but its place is kept: the Listen button must not move when it appears. */
+#reciters-btn[hidden] {
+    display: flex;
+    visibility: hidden;
+}
+
 .secondary-btn.tall {
     margin-top: 0;
     padding: 18px 32px;

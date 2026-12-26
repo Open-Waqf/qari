@@ -256,3 +256,22 @@ test('while the app is still loading, the text under it stays below the first sc
     const top = await about.evaluate(el => el.getBoundingClientRect().top);
     expect(top).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
 });
+
+test('the Listen button does not move when the reciter list arrives', async ({page}) => {
+    let send = () => {};
+    const held = new Promise<void>(r => send = r);
+    await page.route('**/models/voiceprints.json', async route => {
+        await held;
+        await route.continue();
+    });
+    await page.addInitScript(() => localStorage.setItem('qari_has_onboarded', 'true'));
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('#listen-btn')).toBeVisible();
+    await expect(page.locator('#reciters-btn')).toBeHidden();
+    const before = await page.locator('#listen-btn').boundingBox();
+    send();
+    await expect(page.locator('#reciters-btn')).toContainText('150');
+    await expect(page.locator('#reciters-btn')).toBeVisible();
+    expect(await page.locator('#listen-btn').boundingBox()).toEqual(before);
+});
