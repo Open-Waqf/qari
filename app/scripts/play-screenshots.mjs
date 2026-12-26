@@ -7,7 +7,7 @@
  *   npm run play:screenshots -- --og                     -> the link preview pictures in public/
  *                                                           (og-image.jpg for English, og-image-<lang>.jpg)
  *
- * Writes, for each language (en, ar, fr, es, it, id, ur, tr):
+ * Writes, for each language (en, ar, fr, es, it, id, ur, tr, bn, fa, ms):
  *   screenshots/<lang>-1-home.png, -2-listening.png, -3-found.png, -4-reciters.png   1080 x 2160
  *   feature-graphic-<lang>.png                                                       1024 x 500
  * and once: icon-512.png (the store icon).
@@ -28,10 +28,8 @@ const OG = process.argv.includes('--og');
 const OUT = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(os.homedir(), 'Downloads/Apps/qari-release/pictures'));
 const PORT = 5188;
 const BASE = `http://localhost:${PORT}`;
-// The Google Play listing has these eight languages. The website has three more, which only
-// get a link preview picture (--og).
-const STORE_LANGS = ['en', 'ar', 'fr', 'es', 'it', 'id', 'ur', 'tr'];
-const LANGS = OG ? [...STORE_LANGS, 'bn', 'fa', 'ms'] : STORE_LANGS;
+// The Google Play listing and the website have the same languages.
+const LANGS = ['en', 'ar', 'fr', 'es', 'it', 'id', 'ur', 'tr', 'bn', 'fa', 'ms'];
 const PHONE = {width: 400, height: 800, scale: 2.7}; // 1080 x 2160, the tallest shape Google Play accepts
 const BANNER = {width: 1024, height: 500};
 const OG_SIZE = {width: 1200, height: 630}; // what link previews (WhatsApp, X, Facebook) expect
@@ -91,8 +89,8 @@ async function screenshots(browser, lang) {
 
     await page.goto(BASE + (lang === 'en' ? '/' : `/${lang}/`));
     await page.locator('#listen-btn').waitFor();
-    // The website's Google Play link has no place in pictures of the Play app.
-    await page.addStyleTag({content: '#play-link-item { display: none !important; }'});
+    // The website's Google Play link has no place in pictures of the Play app, and the version number would soon be old.
+    await page.addStyleTag({content: '#play-link-item, #version { display: none !important; }'});
     await page.evaluate(() => document.fonts.ready);
     await shot('1-home');
 
@@ -147,6 +145,18 @@ async function banner(browser, lang, size = BANNER, file = path.join(OUT, `featu
     }, {t, rtl: ['ar', 'ur', 'fa'].includes(lang)});
     await page.evaluate(() => document.fonts.ready);
     await page.locator('.banner img').evaluate(img => img.decode());
+    // A long translation gets smaller letters instead of running off the picture.
+    await page.locator('.banner p').evaluate(p => {
+        const edge = 40;
+        const fits = () => {
+            const r = document.createRange();
+            r.selectNodeContents(p);
+            const b = r.getBoundingClientRect();
+            return b.left >= edge && b.right <= innerWidth - edge;
+        };
+        for (let size = 22; size > 14 && !fits(); size--) p.style.fontSize = `${size - 1}px`;
+        if (!fits()) throw new Error(`The banner text is too long: ${p.textContent}`);
+    });
     await page.screenshot(file.endsWith('.jpg') ? {path: file, type: 'jpeg', quality: 88} : {path: file});
     await context.close();
 }

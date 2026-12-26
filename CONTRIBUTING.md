@@ -44,7 +44,7 @@ the laptop plays test clips, the phone records them, `make_fixtures.py` cuts the
 
 - Every fix comes with a test that fails without the fix.
 - The app sends nothing to any server. A browser test checks it.
-- The eight languages stay complete (`app/src/core/i18n.ts`); TypeScript refuses a missing text.
+- The eleven languages stay complete (`app/src/core/i18n.ts`); TypeScript refuses a missing text.
 - Run `npm run check` in `app/` before a pull request. GitHub runs the same command.
 - Branch from `develop`. Commit messages: one short line, `type: what changed`.
 

@@ -291,7 +291,7 @@ export class QariApp extends LitElement {
                                    .rows=${this.found.map(e => ({name: this.nameOf(e.reciter), certainty: e.certainty}))}></match-history>
 
                     <p class="version-line">
-                        v${__APP_VERSION__} ·
+                        <span id="version">v${__APP_VERSION__} ·</span>
                         <a id="privacy-link" href=${PRIVACY_URL} target="_blank" rel="noopener">${t.privacy}</a> ·
                         <a id="source-link" href=${SOURCE_URL} target="_blank" rel="noopener">${t.source}</a>
                         ${showPlayLink() ? html`<span id="play-link-item"> ·

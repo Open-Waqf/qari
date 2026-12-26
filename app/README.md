@@ -83,7 +83,7 @@ signed with another key than the Open Waqf upload key.
 | `tests/fixtures/phone-raw/`             | Six of them raw at 48 kHz: they pass through the converter in the tests |
 | `tests/fixtures/laptop/`                | Three laptop listens: voice over room noise, the room alone, too loud   |
 | `store/listing/<language>/`             | Google Play texts (title, short, full), the layout `listing.mjs` reads  |
-| `store/release-notes/<version>.txt`     | Google Play "What's new" in eight languages, for `draft-release.mjs`    |
+| `store/release-notes/<version>.txt`     | Google Play "What's new" in eleven languages, for `draft-release.mjs`   |
 
 ## Things to know
 
@@ -111,8 +111,7 @@ signed with another key than the Open Waqf upload key.
 - A new language: add it to `src/core/langs.ts`, `src/core/i18n.ts`, `src/core/seo.ts`,
   `scripts/about-text.ts`, `LANG_PAGES` in `vite.config.ts`, the banner texts in `scripts/play-screenshots.mjs`
   (then `npm run play:screenshots -- --og` for its preview picture), `.gitignore` and the language lists in the
-  tests. Bengali, Persian and Malay are on the website and in the app, but the Google Play listing has only the
-  first eight languages.
+  tests. The Google Play listing has the same eleven languages (`store/listing/`; Bengali is `bn-BD` there).
 - The service worker precaches the small files. The voice model (13 MB, weights stored at half precision and
   turned back to full precision when it loads) and the WebAssembly runtime (15 MB) are downloaded once by the voice
   worker, which keeps its own copy. A new model gets a new copy and the old one is deleted.

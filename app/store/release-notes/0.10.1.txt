@@ -1,0 +1,66 @@
+<en-GB>
+• Fix: website text no longer shows for a moment when the app opens.
+• Abdul Basit Abdus Samad (Murattal) is recognised much more often.
+• Uses less battery while the app is open and not listening.
+• Take your time to answer the microphone question.
+</en-GB>
+<ar>
+• إصلاح: لم يعد نص الموقع يظهر للحظة عند فتح التطبيق.
+• التعرّف على عبد الباسط عبد الصمد (المرتل) أصبح أفضل بكثير.
+• استهلاك أقل للبطارية عندما يكون التطبيق مفتوحاً ولا يستمع.
+• خذ وقتك في الإجابة عن سؤال إذن الميكروفون.
+</ar>
+<es-ES>
+• Corrección: el texto del sitio web ya no aparece un instante al abrir la aplicación.
+• Abdul Basit Abdus Samad (Murattal) se reconoce mucho más a menudo.
+• Gasta menos batería cuando está abierta y no escucha.
+• Tómate tu tiempo para responder a la pregunta del micrófono.
+</es-ES>
+<fr-FR>
+• Correction : le texte du site n'apparaît plus un instant à l'ouverture.
+• Abdul Basit Abdus Samad (Murattal) est reconnu bien plus souvent.
+• Moins de batterie utilisée quand l'application est ouverte sans écouter.
+• Prenez votre temps pour répondre à la question du micro.
+</fr-FR>
+<it-IT>
+• Correzione: il testo del sito non appare più per un istante all'apertura.
+• Abdul Basit Abdus Samad (Murattal) viene riconosciuto molto più spesso.
+• Meno batteria quando l'app è aperta e non ascolta.
+• Prenditi il tempo per rispondere alla domanda sul microfono.
+</it-IT>
+<id>
+• Perbaikan: teks situs web tidak lagi muncul sekejap saat aplikasi dibuka.
+• Abdul Basit Abdus Samad (Murattal) jauh lebih sering dikenali.
+• Lebih hemat baterai saat aplikasi terbuka tetapi tidak mendengarkan.
+• Tidak perlu terburu-buru menjawab pertanyaan izin mikrofon.
+</id>
+<ur>
+• درستی: ایپ کھولنے پر ویب سائٹ کا متن اب لمحہ بھر کے لیے نظر نہیں آتا۔
+• عبد الباسط عبد الصمد (مرتل) کی پہچان اب کہیں بہتر ہے۔
+• جب ایپ کھلی ہو اور سن نہ رہی ہو تو بیٹری کم خرچ ہوتی ہے۔
+• مائیکروفون کی اجازت کے سوال کا جواب آرام سے دیں۔
+</ur>
+<tr-TR>
+• Düzeltme: uygulama açılırken web sitesinin metni artık bir an görünmüyor.
+• Abdul Basit Abdus Samad (Murattal) çok daha sık tanınıyor.
+• Uygulama açıkken ve dinlemiyorken daha az pil kullanır.
+• Mikrofon izni sorusunu acele etmeden yanıtlayabilirsiniz.
+</tr-TR>
+<bn-BD>
+• সংশোধন: অ্যাপ খোলার সময় ওয়েবসাইটের লেখা আর এক মুহূর্তের জন্য দেখা যায় না।
+• আব্দুল বাসিত আব্দুস সামাদকে (মুরাত্তাল) এখন অনেক বেশি চেনা যায়।
+• অ্যাপ খোলা থাকলে কিন্তু না শুনলে ব্যাটারি কম খরচ হয়।
+• মাইক্রোফোনের অনুমতির প্রশ্নের উত্তর ধীরেসুস্থে দিন।
+</bn-BD>
+<fa>
+• اصلاح: هنگام باز شدن برنامه، متن وب‌سایت دیگر برای لحظه‌ای دیده نمی‌شود.
+• عبدالباسط عبدالصمد (مرتل) بسیار بیشتر شناخته می‌شود.
+• وقتی برنامه باز است و گوش نمی‌دهد، باتری کمتری مصرف می‌کند.
+• برای پاسخ به پرسش اجازهٔ میکروفون عجله نکنید.
+</fa>
+<ms>
+• Pembetulan: teks laman web tidak lagi muncul seketika apabila aplikasi dibuka.
+• Abdul Basit Abdus Samad (Murattal) jauh lebih kerap dikenali.
+• Kurang bateri digunakan apabila aplikasi dibuka tetapi tidak mendengar.
+• Ambil masa anda untuk menjawab soalan kebenaran mikrofon.
+</ms>
