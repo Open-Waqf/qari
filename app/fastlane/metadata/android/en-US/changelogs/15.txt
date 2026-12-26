@@ -1,0 +1,4 @@
+• Fix: website text no longer shows for a moment when the app opens.
+• Abdul Basit Abdus Samad (Murattal) is recognised much more often.
+• Uses less battery while the app is open and not listening.
+• Take your time to answer the microphone question.
