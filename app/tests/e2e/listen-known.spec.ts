@@ -48,3 +48,29 @@ test('a first visit shows the download progress and says it happens once', async
     // then the listen goes on as usual
     await expect(page.locator('#listen-ring')).toContainText('Mishary', {timeout: 90_000});
 });
+
+test('at rest the app asks for no animation frames, before and after a listen', async ({page}) => {
+    await page.addInitScript(() => {
+        const w = window as any, real = window.requestAnimationFrame.bind(window);
+        w.__frames = 0;
+        window.requestAnimationFrame = cb => {
+            w.__frames++;
+            return real(cb);
+        };
+    });
+    const frames = async () => {
+        const count = () => page.evaluate(() => (window as any).__frames);
+        const before = await count();
+        await page.waitForTimeout(1000);
+        return await count() - before;
+    };
+    await openApp(page, '/', 'en');
+    await page.waitForTimeout(1000);
+    expect(await frames()).toBeLessThan(5);
+    await page.locator('#listen-btn').click();
+    await expect(page.locator('#listen-ring')).toContainText('seconds left', {timeout: 60_000});
+    expect(await frames()).toBeGreaterThan(5); // the glow follows the sound
+    await expect(page.locator('#listen-btn')).toBeVisible({timeout: 90_000});
+    await page.waitForTimeout(1000);
+    expect(await frames()).toBeLessThan(5);
+});

@@ -1,9 +1,12 @@
-import {css, html, LitElement} from 'lit';
-import {customElement} from 'lit/decorators.js';
+import {css, html, LitElement, type PropertyValues} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
 import {audioManager} from '../../core/audio-manager';
 
 @customElement('halo-visualizer')
 export class HaloVisualizer extends LitElement {
+    /** True during a listen. The glow asks for new frames only then: at rest it costs the battery nothing. */
+    @property({type: Boolean}) active = false;
+
     private canvas!: HTMLCanvasElement;
     private ctx!: CanvasRenderingContext2D;
     private resizeObserver!: ResizeObserver;
@@ -41,8 +44,10 @@ export class HaloVisualizer extends LitElement {
             }
         });
         this.resizeObserver.observe(this);
+    }
 
-        this.loop();
+    updated(changed: PropertyValues<this>) {
+        if (changed.has('active') && this.active && !this.looping) this.loop();
     }
 
     disconnectedCallback() {
@@ -51,14 +56,16 @@ export class HaloVisualizer extends LitElement {
     }
 
     private drawn = false;
+    private looping = false;
 
     loop = () => {
-        if (!this.isConnected) return;
-        requestAnimationFrame(this.loop);
+        // one last turn after the listen wipes the glow
+        this.looping = this.isConnected && this.active;
+        if (this.looping) requestAnimationFrame(this.loop);
 
-        const analyser = audioManager.isRunning ? audioManager.analyser : null;
+        const analyser = this.looping && audioManager.isRunning ? audioManager.analyser : null;
         if (this.w === 0 || this.h === 0 || !analyser) {
-            // microphone closed: wipe the last glow once, then do nothing
+            // microphone closed: wipe the last glow once
             if (this.drawn) this.ctx.clearRect(0, 0, this.w, this.h);
             this.drawn = false;
             return;

@@ -248,7 +248,7 @@ export class QariApp extends LitElement {
                 <main class="stage">
                     <div class="orb-container">
                         <div class="halo-layer">
-                            <halo-visualizer></halo-visualizer>
+                            <halo-visualizer .active=${this.busy}></halo-visualizer>
                         </div>
                         <div class="ring-layer">
                             <listen-ring id="listen-ring" .mode=${v.ring} .progress=${this.progress}

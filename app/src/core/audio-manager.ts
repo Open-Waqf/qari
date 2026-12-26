@@ -79,7 +79,8 @@ export class AudioManager {
         return this._context;
     }
 
-    async start(onDataReceived: (data: Float32Array) => void) {
+    /** `onOpen` is called once the microphone is open, after the user answered the permission question. */
+    async start(onDataReceived: (data: Float32Array) => void, onOpen?: () => void) {
         this.onDataReceived = onDataReceived;
 
         if (this.isRunning) {
@@ -107,6 +108,7 @@ export class AudioManager {
                 return;
             }
             this._stream = stream;
+            onOpen?.();
 
             const track = stream.getAudioTracks()[0];
             // Some browsers ignore the request above: check, and ask the open microphone again.

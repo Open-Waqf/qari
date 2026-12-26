@@ -13,10 +13,11 @@ const mic = vi.hoisted(() => ({
 vi.mock('../../src/core/audio-manager', () => ({
     audioManager: {
         // like the real one: the promise ends when the user answers the permission question
-        start: (onData: (chunk: Float32Array) => void) => new Promise<void>(resolve => {
+        start: (onData: (chunk: Float32Array) => void, onOpen?: () => void) => new Promise<void>(resolve => {
             mic.allow = () => {
                 mic.open = true;
                 mic.feed = onData;
+                onOpen?.();
                 resolve();
             };
         }),
@@ -107,6 +108,20 @@ describe('voice engine', () => {
         mic.allow!();
         await vi.advanceTimersByTimeAsync(5100);
         expect(await caught).toBeInstanceOf(NoAudio);
+        expect(mic.open).toBe(false);
+    });
+
+    it('waits for the user to answer the permission question, however long it takes', async () => {
+        vi.useFakeTimers();
+        ready();
+        const listen = voiceEngine.listen(() => undefined);
+        const caught = listen.catch(e => e);
+        await vi.advanceTimersByTimeAsync(60_000); // before the fix the listen ended here, after 45 s
+        mic.allow!();
+        await vi.advanceTimersByTimeAsync(0);
+        for (let i = 0; i < 40 && mic.feed; i++) mic.feed(new Float32Array(4096).map((_, j) => 0.1 * Math.sin(j / 5) * Math.max(0, Math.sin(j / 1000))));
+        await vi.advanceTimersByTimeAsync(0);
+        expect((await caught).match?.id).toBe('a');
         expect(mic.open).toBe(false);
     });
 

@@ -18,7 +18,7 @@ export class NoAudio extends Error {
 
 /** No sound at all this long after the microphone opened: something else holds it. */
 const NO_AUDIO_MS = 5000;
-/** A listen takes about 10 s plus the model work; past this, give up instead of waiting forever. */
+/** A listen takes about 10 s plus the model work; this long after the microphone opened, give up instead of waiting forever. */
 const LISTEN_LIMIT_MS = 45000;
 
 /** Loads the model and the reciter list once, then runs listens: microphone in, a name or "not in my list" out. */
@@ -139,7 +139,6 @@ class VoiceEngine {
             };
             cancelThis = () => fail(new ListenCancelled());
             this.cancelCurrent = cancelThis;
-            limit = setTimeout(() => fail(new NoAudio('the listen took too long')), LISTEN_LIMIT_MS);
             // a clear match before the 10 s: stop listening and answer now
             void session.early.then(r => {
                 if (cancelled || session.isFull) return;
@@ -156,6 +155,9 @@ class VoiceEngine {
                 if (!full) return;
                 audioManager.stop(); // the microphone closes as soon as 10 s are heard, before the model finishes
                 session.finish().then(resolve, reject);
+            }, () => {
+                // from here on, not before: the time the user takes to answer the permission question does not count
+                if (!cancelled) limit = setTimeout(() => fail(new NoAudio('the listen took too long')), LISTEN_LIMIT_MS);
             }).then(() => {
                 // stopped while the permission question was still open: close the microphone that just opened
                 if (cancelled) return audioManager.stop();
