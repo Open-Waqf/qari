@@ -63,6 +63,10 @@ body {
     -webkit-user-select: none;
 }
 
+/* The app keeps its full screen while its code is still loading. Without this the page starts empty
+   and the text under the app shows at the top for a moment. */
+#app { min-height: 100dvh; }
+
 /* --- THE MAIN LAYOUT (Flex Column) --- */
 .app-layout {
     display: flex;

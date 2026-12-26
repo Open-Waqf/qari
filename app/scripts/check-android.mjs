@@ -106,6 +106,13 @@ unzipSync(new Uint8Array(fs.readFileSync(APK)), {
         return false;
     },
 });
+// The text under the website must not travel either: it showed for a moment at each start of 0.10.0.
+// scripts/strip-website-text.mjs takes it out when Capacitor copies the files.
+const page = unzipSync(new Uint8Array(fs.readFileSync(APK)), {filter: (f) => f.name === 'assets/public/index.html'})[
+    'assets/public/index.html'
+];
+if (!page) problems.push('the start page (assets/public/index.html) is missing');
+else if (Buffer.from(page).toString('utf8').includes('id="about"')) problems.push('the website text is inside the start page');
 if (webOnly.length) problems.push(`${webOnly.length} website-only picture(s) inside, for example ${webOnly[0]}`);
 
 const files = unzipSync(new Uint8Array(fs.readFileSync(APK)), {filter: (f) => f.name.endsWith('.dex')});
@@ -126,5 +133,5 @@ if (problems.length) {
     process.exit(1);
 }
 console.log(
-    `✓ ${path.basename(APK)}: no INTERNET, only the expected permissions, no website-only pictures, no trackers in ${Object.keys(files).length} code file(s).`,
+    `✓ ${path.basename(APK)}: no INTERNET, only the expected permissions, no website-only pictures or text, no trackers in ${Object.keys(files).length} code file(s).`,
 );

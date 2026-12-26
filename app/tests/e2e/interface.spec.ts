@@ -246,3 +246,13 @@ test('the text under the app follows the language picked in the settings', async
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await expect(about).toBeHidden();
 });
+
+test('while the app is still loading, the text under it stays below the first screen', async ({page}) => {
+    // the app's code never arrives: this is the page as it looks before the app starts
+    await page.route('**/assets/main-*.js', () => undefined);
+    await page.goto('/', {waitUntil: 'commit'});
+    const about = page.locator('#about');
+    await expect(about.getByRole('heading', {level: 2})).toHaveText('Find a Quran reciter by voice');
+    const top = await about.evaluate(el => el.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
+});
