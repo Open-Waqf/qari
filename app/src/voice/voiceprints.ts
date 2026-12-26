@@ -21,13 +21,16 @@ export interface VoiceprintFile {
     /** Optional: how far the best reciter must be ahead of the second (default DEFAULT_LEAD). */
     lead?: number;
     reciters: Reciter[];
-    prints: { r: number; src: string; phone: boolean }[];
+    /** `limit`: the score this voiceprint needs to name its reciter, in place of the reciter's own limit. */
+    prints: { r: number; src: string; phone: boolean; limit?: number }[];
     data: string; // base64 of float32 little-endian [prints x dim], each row unit length
 }
 
 export interface Candidate {
     reciter: Reciter;
     score: number;
+    /** The score needed to be named: the limit of his closest voiceprint, or his own, or the list's threshold. */
+    limit: number;
 }
 
 /**
@@ -62,6 +65,7 @@ export class Voiceprints {
     readonly lead: number;
     readonly dim: number;
     private readonly owner: Int32Array;
+    private readonly limits: number[];
     private readonly data: Float32Array;
 
     constructor(file: VoiceprintFile) {
@@ -76,30 +80,30 @@ export class Voiceprints {
         this.lead = file.lead ?? DEFAULT_LEAD;
         this.dim = file.dim;
         this.owner = Int32Array.from(file.prints, p => p.r);
-    }
-
-    /** The score this reciter needs to be named: his own limit, or the list's threshold. */
-    limitOf(reciter: Reciter): number {
-        return Math.max(this.threshold, reciter.limit ?? 0);
+        this.limits = file.prints.map(p => Math.max(this.threshold, p.limit ?? this.reciters[p.r].limit ?? 0));
     }
 
     /** @param embedding unit-length voice embedding of what was heard */
     decide(embedding: Float32Array, exclude?: string): Decision {
         const best = new Float32Array(this.reciters.length).fill(-2);
+        const limit = new Array<number>(this.reciters.length).fill(this.threshold);
         for (let p = 0; p < this.owner.length; p++) {
             let s = 0;
             const off = p * this.dim;
             for (let i = 0; i < this.dim; i++) s += this.data[off + i] * embedding[i];
-            if (s > best[this.owner[p]]) best[this.owner[p]] = s;
+            if (s > best[this.owner[p]]) {
+                best[this.owner[p]] = s;
+                limit[this.owner[p]] = this.limits[p];
+            }
         }
         const ranked = this.reciters
-            .map((reciter, i) => ({reciter, score: best[i]}))
+            .map((reciter, i) => ({reciter, score: best[i], limit: limit[i]}))
             .filter(c => c.reciter.id !== exclude)
             .sort((a, b) => b.score - a.score)
             .slice(0, 3);
         const top = ranked[0]?.score ?? -2;
         const ahead = ranked.length < 2 || top - ranked[1].score >= this.lead;
-        const match = ranked.length && top >= this.limitOf(ranked[0].reciter) && ahead ? ranked[0].reciter : null;
+        const match = ranked.length && top >= ranked[0].limit && ahead ? ranked[0].reciter : null;
         const unsure = !match && top >= UNSURE_FLOOR;
         const farAhead = ranked.length < 2 || top - ranked[1].score >= MAYBE_LEAD;
         return {match, unsure, maybe: unsure && farAhead ? ranked[0].reciter : null, ranked};

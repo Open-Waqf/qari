@@ -61,7 +61,7 @@ export class DebugPanel extends LitElement {
         const l = this.listen;
         if (!l) return 'debug mode: listen once to see the numbers';
         const r = l.result, top = r.ranked[0]?.score ?? 0, second = r.ranked[1]?.score ?? 0;
-        const limit = Math.max(this.threshold, r.ranked[0]?.reciter.limit ?? 0); // the best reciter's own limit, if he has one
+        const limit = r.ranked[0]?.limit ?? this.threshold; // the best reciter's own limit, if he has one
         return [
             `answer: ${this.answer}`,
             ...r.ranked.map((c, i) => `${i + 1}. ${c.reciter.id} ${c.score.toFixed(3)}`),

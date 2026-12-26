@@ -16,7 +16,8 @@ owner = np.array([p["r"] for p in vp["prints"]])
 ids = [r["id"] for r in vp["reciters"]]
 T = vp["threshold"]
 LEAD = vp.get("lead", 0.05)  # same default as app/src/voice/voiceprints.ts
-LIMIT = {r["id"]: r.get("limit", T) for r in vp["reciters"]}  # a reciter can need a higher score than the list's
+# a reciter can need a higher score than the list's, and one of his voiceprints can have its own limit
+LIMIT = np.array([p.get("limit", vp["reciters"][p["r"]].get("limit", T)) for p in vp["prints"]])
 UNSURE_FLOOR, MAYBE_LEAD = 0.5, 0.1  # as in app/src/voice/voiceprints.ts: a near miss this far ahead is shown as "maybe"
 EARLY_SCORE, EARLY_LEAD = 0.70, 0.15  # as in app/src/voice/listen-session.ts: a name before the 10 s are over
 model = VoiceModel()
@@ -27,7 +28,8 @@ def decide(e, drop=None):
     s = V @ e
     best = sorted(((s[owner == i].max(), ids[i]) for i in range(len(ids)) if ids[i] != drop), reverse=True)
     score, ahead = float(best[0][0]), float(best[0][0] - best[1][0])
-    named = score >= LIMIT[best[0][1]] and ahead >= LEAD
+    limit = LIMIT[np.where(owner == ids.index(best[0][1]), s, -2).argmax()]
+    named = score >= limit and ahead >= LEAD
     return best[0][1], named, (not named and score >= UNSURE_FLOOR and ahead >= MAYBE_LEAD), score
 
 
@@ -37,7 +39,7 @@ def early(chunks, truth):
         s = V @ unit_mean(chunks[:k])
         per = np.array([s[owner == i].max() for i in range(len(ids))])
         first, second = np.sort(per)[::-1][:2]
-        if first >= max(LIMIT[ids[int(per.argmax())]], EARLY_SCORE) and first - second >= EARLY_LEAD:
+        if first >= max(LIMIT[int(s.argmax())], EARLY_SCORE) and first - second >= EARLY_LEAD:
             return 2 + 2 * k, ids[int(per.argmax())] == truth
     return 10, None
 

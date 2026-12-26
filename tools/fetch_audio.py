@@ -2,12 +2,13 @@
 - manhuw: git clone of github.com/musa11971/manhuw (GPL-3.0)
 - everyayah: per-ayah mp3 files from everyayah.com, surah 36 (enrol) and surah 18:1-10 (test only)
 - mp3quran: the first minutes of surahs 36, 50, 67 (enrol) and 18, 19, 55 (test only) from mp3quran.net
+- quranicaudio: the same surahs from quranicaudio.com
 Usage: python fetch_audio.py"""
 import subprocess
 import urllib.request
 
-from qari_voice import (CACHE, ENROL_SURAH, MP3QURAN_SECONDS, MP3QURAN_SURAHS, MP3QURAN_URL, TEST_SURAH, mp3quran_dir,
-                        reciters)
+from qari_voice import (CACHE, ENROL_SURAH, MP3QURAN_SECONDS, MP3QURAN_SURAHS, SURAH_SITES, TEST_SURAH, reciters,
+                        surah_dir, surah_site)
 
 
 # A file sampled below 16 kHz holds no sound up to 8 kHz. Measured December 2026: an 11 kHz file of a reciter
@@ -15,10 +16,11 @@ from qari_voice import (CACHE, ENROL_SURAH, MP3QURAN_SECONDS, MP3QURAN_SURAHS, M
 MIN_SOURCE_RATE = 16000
 
 
-def fetch_mp3quran(source):
+def fetch_surahs(source):
     """Keeps only the start of each surah file (a little more than is used), without re-encoding.
     Returns the lowest sample rate of the six files; raises CalledProcessError when a file cannot be fetched."""
-    d = mp3quran_dir(source)
+    site = surah_site(source)
+    d = surah_dir(source)
     d.mkdir(parents=True, exist_ok=True)
     lowest = 10 ** 9
     for surah, part in [(n, part) for part in ("enrol", "test") for n in MP3QURAN_SURAHS[part]]:
@@ -27,7 +29,7 @@ def fetch_mp3quran(source):
             tmp = f.with_suffix(".part.mp3")
             try:
                 subprocess.run(["ffmpeg", "-v", "fatal", "-y", "-t", str(MP3QURAN_SECONDS[part] + 20), "-i",
-                                MP3QURAN_URL.format(source["mp3quran"], surah), "-map", "0:a:0", "-c", "copy", str(tmp)], check=True)
+                                SURAH_SITES[site].format(source[site], surah), "-map", "0:a:0", "-c", "copy", str(tmp)], check=True)
                 tmp.rename(f)
             finally:
                 tmp.unlink(missing_ok=True)
@@ -44,12 +46,13 @@ def main():
     wanted = [f"{ENROL_SURAH}{a:03d}" for a in range(1, 16)] + [f"{TEST_SURAH}{a:03d}" for a in range(1, 11)]
     for r in reciters():
         for s in r["sources"]:
-            if "mp3quran" in s:
-                rate = fetch_mp3quran(s)
+            if surah_site(s):
+                name = s[surah_site(s)]
+                rate = fetch_surahs(s)
                 if rate < MIN_SOURCE_RATE:
-                    raise SystemExit(f"{s['mp3quran']} is sampled at {rate} Hz: nothing above {rate // 2} Hz, too narrow "
+                    raise SystemExit(f"{name} is sampled at {rate} Hz: nothing above {rate // 2} Hz, too narrow "
                                      f"for the voice model (it needs sound up to 8 kHz). Use another recording.")
-                print("ok", s["mp3quran"])
+                print("ok", name)
             if "everyayah" not in s:
                 continue
             d = CACHE / "everyayah" / s["everyayah"]

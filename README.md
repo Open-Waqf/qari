@@ -42,7 +42,8 @@ Free, no ads, no account, no server. The sound is analysed on your device and ne
    the voiceprints file): with 150 voices in the list instead of 56, a voice the app does not know is more
    often close to one of them (see "How good is it"). Abdullah Al-Juhani needs 0.66 too: room noise reaches 0.62
    against his voiceprint (step 3). So does Abdul Basit Abdus Samad: slow recitation by another reciter sounds
-   most like his voiceprint, and he received most of the wrong names of the larger test.
+   most like his voiceprint, and he received most of the wrong names of the larger test. His Murattal voiceprint
+   made from three surahs needs only 0.60: other voices are not close to it.
 6. A "Not sure" whose best reciter is at least 0.10 ahead of the second shows that name as a guess: "Maybe, not
    sure", in amber, never as "Reciter found". The list of reciters heard this session shows it in amber with
    "Maybe"; found names are green. A later sure answer for the same reciter turns it green, a later guess never
@@ -74,10 +75,10 @@ with 56 reciters and again with 150 (December 2026): the same table both times.
 
 | Phone position | Named right | Named wrong | No name for a reciter in the list |
 |----------------|-------------|-------------|-----------------------------------|
-| 30 cm          | 28 of 31    | 0 of 31     | 3 of 31                           |
+| 30 cm          | 29 of 31    | 0 of 31     | 2 of 31                           |
 | 2 m            | 25 of 31    | 0 of 31     | 6 of 31                           |
 
-Of the 9 listens without a name, 5 showed the right reciter as a "maybe". When the true reciter is removed from the
+Of the 8 listens without a name, 5 showed the right reciter as a "maybe". When the true reciter is removed from the
 list first (so the right answer is no name), the app still gave a name in 1 of 62 cases with 56 reciters and in
 2 of 62 with 150 (1 of 62 since Abdul Basit needs a score of 0.66).
 
@@ -97,11 +98,11 @@ No wrong name in any cell. A 44.1 kHz microphone gives the same counts as a 48 k
 are a test (`app/tests/unit/phone-raw.test.ts`); five of them got no name with the old converter.
 
 A second, larger test (`tools/heldout.py`) uses audio of every reciter that made no voiceprint, passed through a
-simulated phone path: about 10100 listens of 10 seconds. It shows what 62 clips cannot:
+simulated phone path: about 10200 listens of 10 seconds. It shows what 62 clips cannot:
 
 | Recitation                                  | Named right | Named wrong | Reciter removed from the list, still named |
 |---------------------------------------------|-------------|-------------|--------------------------------------------|
-| Normal pace (Murattal), 9991 listens        | 95.6%       | 0%          | 3.3%                                       |
+| Normal pace (Murattal), 10051 listens       | 95.8%       | 0% (1)      | 3.3%                                       |
 | Slow and melodic (Mujawwad, 3 recordings)   | 56%         | 2.9%        | 6.6%                                       |
 
 Measured with 150 reciters (December 2026). With the 56 reciters before, the same test gave 94.8% / 0% / 3.0% at
@@ -117,7 +118,8 @@ bulk need 0.66: it brings this back to 3.1%, and they are named right in 95.4% o
 this simulation.
 
 Reciters added from mp3quran.net get their voiceprint from three surahs (36, 50, 67) and are tested on three
-others (18, 19, 55): a voice can change from one surah to another. On 10 reciters, a voiceprint from one surah
+others (18, 19, 55): a voice can change from one surah to another. Abdul Basit's Murattal comes the same way from
+quranicaudio.com, because mp3quran.net only has it at 11 kHz. On 10 reciters, a voiceprint from one surah
 named 460 of 600 listens of other surahs, a voiceprint from three surahs 573 of 600.
 
 The "maybe" guess of step 6 was measured in December 2026 on 186 real recordings (the two tables above):

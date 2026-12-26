@@ -93,6 +93,17 @@ describe('Voiceprints.decide', () => {
         f.reciters[1].limit = 0.66;
         expect(new Voiceprints(f).decide(Float32Array.of(0, 0.7, 0)).match).toBeNull();
     });
+    it('a voiceprint with its own limit uses that one, the reciter\'s other voiceprints keep his', () => {
+        const f = file();
+        f.reciters[1].limit = 0.66;
+        const row = f.prints.findIndex(p => p.r === 1);
+        f.prints[row].limit = 0.6;
+        expect(new Voiceprints(f).decide(Float32Array.of(0, 0.63, 0)).match?.id).toBe('b');
+        f.prints[row].limit = 0.5; // never under the list's threshold
+        expect(new Voiceprints(f).decide(Float32Array.of(0, 0.55, 0)).match).toBeNull();
+        delete f.prints[row].limit;
+        expect(new Voiceprints(f).decide(Float32Array.of(0, 0.63, 0)).match).toBeNull();
+    });
     it('unitMean returns a unit vector', () => {
         const m = unitMean([Float32Array.of(1, 0, 0), Float32Array.of(0, 1, 0)]);
         expect(Math.hypot(...m)).toBeCloseTo(1, 5);

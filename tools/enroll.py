@@ -4,6 +4,7 @@ For every source of every reciter: one voiceprint from the clean audio and one f
 passed through the simulated phone path. To add a reciter: add an entry to reciters.json, run
 fetch_audio.py, run this, run heldout.py, evaluate.py and the app tests. No model training is involved.
 A reciter's optional "limit" (the score he needs to be named, when higher than the list's) is copied as it is.
+A source can carry its own "limit" too: it then counts for the voiceprints of that source instead of the reciter's.
 
 Voiceprints already in the file are kept as they are, number for number: adding a reciter never changes the
 others. Run with --all after changing the recipe (chunks, surahs, phone path) or the model, or with
@@ -43,7 +44,7 @@ for i, r in enumerate(rs):
             print(f"{r['id']:26s} {name:52s} {chunks} chunks", flush=True)
         for is_phone in (False, True):
             vectors.append(pair[int(is_phone)])
-            prints.append({"r": i, "src": name, "phone": is_phone})
+            prints.append({"r": i, "src": name, "phone": is_phone, **({"limit": s["limit"]} if "limit" in s else {})})
 data = np.stack(vectors).astype("<f4")
 out = {"version": 1, "model": MODEL, "dim": int(data.shape[1]), "threshold": THRESHOLD, "lead": LEAD,
        "reciters": [{"id": r["id"], "en": r["en"], "ar": r["ar"], **{k: r[k] for k in ("page", "limit") if k in r}} for r in rs], "prints": prints,

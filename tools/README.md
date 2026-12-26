@@ -182,6 +182,30 @@ The sample is small: 137 slow listens of 3 recordings. The held-out numbers were
 embeddings (`tools/.cache/heldout`), because the mp3quran test audio is no longer on disk and `heldout.py`
 stops without it; the same code, with only that file check skipped, gives the published numbers to the digit.
 
+### His Murattal, from three surahs (26 December 2026)
+
+The Murattal voiceprint of the list came from one surah (everyayah, surah 36), and mp3quran.net has his Murattal
+only at 11 kHz. quranicaudio.com has it at 44.1 kHz with one file per surah, so it got the recipe of the mp3quran
+sources: surahs 36, 50 and 67 make the voiceprint, 18, 19 and 55 test it. It was added; nothing was removed.
+
+A source can carry its own `"limit"`: this one has 0.60, his other voiceprints keep 0.66. `enroll.py` writes it on
+the voiceprints of that source, and the app, `heldout.py` and `evaluate.py` use the limit of the closest voiceprint.
+
+Before and after:
+
+- Abdul Basit, the 47 phone-path listens of before: named right 15 to 28. His 60 new ones (surahs 18, 19, 55):
+  0 to 55. One of the 60 is named Karim Mansouri; the old voiceprints gave the same wrong name.
+- All others on the phone path: no change. On clean audio, two listens of about 10000 lost something: Karim
+  Mansouri a name, Salah Al-Budair a "maybe" (Abdul Basit is now close behind them).
+- Wrong names on the listens of before: 0 at normal pace and 7 in Mujawwad, unchanged. A reciter taken out of the
+  list is named as often as before (3.3% at normal pace, 6.6% in Mujawwad).
+- The 62 real phone recordings: 53 to 54 right, 0 wrong. His Murattal at 30 cm is named; at 2 m it goes from 0.43 to
+  0.55, a right "maybe".
+- One limit of 0.60 for all his voiceprints would name a removed Mujawwad reciter in 19.7% of listens, not 6.6%.
+
+The recording is the same one as everyayah's as far as the voiceprints tell (0.87 alike), so this does not say how
+well another recording of his would be named. His Mujawwad is still weak.
+
 ## Openings by another voice (mp3quran)
 
 Many mp3quran files open with a few seconds that are not the reciter: a basmalah read by someone else, a jingle.

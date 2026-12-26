@@ -20,6 +20,9 @@ ENROL_SURAH, TEST_SURAH = "036", "018"        # surah 36 enrols, surah 18 is onl
 # others test, because a voice can change from one surah to another (measured December 2026 on 10 reciters:
 # a voiceprint from one surah named 460 of 600 listens of other surahs, from three surahs 573 of 600).
 MP3QURAN_URL = "https://cdn.mp3quran.net/audio/{}/{}.mp3"
+# quranicaudio.com is built the same way and gets the same recipe. Used when mp3quran.net has no usable recording.
+QURANICAUDIO_URL = "https://download.quranicaudio.com/quran/{}/{}.mp3"
+SURAH_SITES = {"mp3quran": MP3QURAN_URL, "quranicaudio": QURANICAUDIO_URL}
 MP3QURAN_SURAHS = {"enrol": ["036", "050", "067"], "test": ["018", "019", "055"]}
 MP3QURAN_SECONDS = {"enrol": 240, "test": 200}
 
@@ -36,29 +39,35 @@ def load(path_or_args):
     return np.frombuffer(r.stdout, dtype=np.float32).copy()
 
 
+def surah_site(source):
+    """"mp3quran" or "quranicaudio" for a source with one file per surah, else None."""
+    return next((k for k in SURAH_SITES if k in source), None)
+
+
 def source_files(source, part):
     """Audio files of one source. part='enrol' or 'test' (test audio is never enrolled)."""
     if "manhuw" in source:
         files = sorted((CACHE / "manhuw/audio" / source["manhuw"]).glob("*.mp3"))
         return files[:-1] if part == "enrol" else files[-1:]
-    if "mp3quran" in source:
-        return [f for f in (mp3quran_dir(source) / f"{n}.mp3" for n in MP3QURAN_SURAHS[part]) if f.exists()]
+    if surah_site(source):
+        return [f for f in (surah_dir(source) / f"{n}.mp3" for n in MP3QURAN_SURAHS[part]) if f.exists()]
     surah = ENROL_SURAH if part == "enrol" else TEST_SURAH
     return sorted((CACHE / "everyayah" / source["everyayah"]).glob(f"{surah}*.mp3"))
 
 
-def mp3quran_dir(source):
-    """Cache folder of an mp3quran source such as "maher/r1" (reciter code / recording)."""
-    return CACHE / "mp3quran" / source["mp3quran"].replace("/", "_")
+def surah_dir(source):
+    """Cache folder of an mp3quran source such as "maher/r1" (reciter code / recording), or of a quranicaudio one."""
+    site = surah_site(source)
+    return CACHE / site / source[site].replace("/", "_")
 
 
 def source_segments(source, part):
-    """The audio of one part of a source, as the stretches that belong together: one per surah for mp3quran,
+    """The audio of one part of a source, as the stretches that belong together: one per surah for mp3quran and quranicaudio,
     one per file for manhuw, a single one for everyayah (its per-ayah files follow each other)."""
     files = source_files(source, part)
-    if "mp3quran" in source:
+    if surah_site(source):
         if len(files) != len(MP3QURAN_SURAHS[part]):
-            raise SystemExit(f"audio missing for mp3quran:{source['mp3quran']}; run fetch_audio.py")
+            raise SystemExit(f"audio missing for {source_name(source)}; run fetch_audio.py")
         return [load(["-t", str(MP3QURAN_SECONDS[part]), "-i", str(f)]) for f in files]
     if "manhuw" in source:
         return [load(f) for f in files]
@@ -71,11 +80,13 @@ def clip_name(source):
         return "mh_" + source["manhuw"]
     if "mp3quran" in source:
         return "mq_" + source["mp3quran"].replace("/", "_")
+    if "quranicaudio" in source:
+        return "qa_" + source["quranicaudio"].replace("/", "_")
     return source["everyayah"].replace("/", "_")
 
 
 def source_name(source):
-    kind = next(k for k in ("manhuw", "everyayah", "mp3quran") if k in source)
+    kind = next(k for k in ("manhuw", "everyayah", *SURAH_SITES) if k in source)
     return f"{kind}:{source[kind]}"
 
 
@@ -197,10 +208,10 @@ def enrol_vectors(source):
     if f.exists():
         z = np.load(f)
         return z["vectors"], int(z["chunks"])
-    # manhuw: 12 chunks from each file; everyayah: 30 from its one stretch; mp3quran: 30 from each surah
+    # manhuw: 12 chunks from each file; everyayah: 30 from its one stretch; mp3quran and quranicaudio: 30 from each surah
     per = ENROL_PER_FILE if "manhuw" in source else 30
     segments = source_segments(source, "enrol")
-    if "mp3quran" in source:
+    if surah_site(source):
         segments = [a[opening_end(a):] for a in segments]
     chunks = [c for a in segments for c in spaced_chunks(a, ENROL_CHUNK_S, per)][:ENROL_PER_SOURCE]
     if not chunks:

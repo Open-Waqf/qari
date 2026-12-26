@@ -18,7 +18,8 @@ The recitations belong to their reciters. They are not covered by this project's
   - the audio collection of [manhuw](https://github.com/musa11971/manhuw) by musa11971 (repository under GPL-3.0),
   - per-verse files from [everyayah.com](https://everyayah.com),
   - per-surah files from [mp3quran.net](https://mp3quran.net), whose policy allows any visitor or developer to copy
-    its material.
+    its material,
+  - per-surah files from [quranicaudio.com](https://quranicaudio.com) (one reciter).
 - **Test recordings** (`app/tests/fixtures/phone/`) are 10-second excerpts of those recitations, played on a
   loudspeaker and recorded with a phone microphone. They are in the repository only to test the app. If you hold
   rights on a recitation and want an excerpt removed, open an issue.

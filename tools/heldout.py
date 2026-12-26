@@ -23,7 +23,8 @@ V = np.frombuffer(base64.b64decode(vp["data"]), dtype="<f4").reshape(-1, vp["dim
 owner = np.array([p["r"] for p in vp["prints"]])
 ids = [r["id"] for r in vp["reciters"]]
 T, LEAD = vp["threshold"], vp.get("lead", 0.05)
-LIMIT = {r["id"]: r.get("limit", T) for r in vp["reciters"]}  # a reciter can need a higher score than the list's
+# a reciter can need a higher score than the list's, and one of his voiceprints can have its own limit
+LIMIT = np.array([p.get("limit", vp["reciters"][p["r"]].get("limit", T)) for p in vp["prints"]])
 only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else []
 
 
@@ -31,7 +32,8 @@ def decide(e, drop=None):
     s = V @ e
     best = sorted(((s[owner == i].max(), ids[i]) for i in range(len(ids)) if ids[i] != drop), reverse=True)
     score, ahead = float(best[0][0]), float(best[0][0] - best[1][0])
-    named = score >= LIMIT[best[0][1]] and ahead >= LEAD
+    limit = LIMIT[np.where(owner == ids.index(best[0][1]), s, -2).argmax()]
+    named = score >= limit and ahead >= LEAD
     return best[0][1], score, named, (not named and score >= UNSURE_FLOOR and ahead >= MAYBE_LEAD)
 
 

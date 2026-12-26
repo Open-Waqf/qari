@@ -29,5 +29,8 @@ describe('reciter pages on mp3quran.net', () => {
         expect(shipped.reciters.slice(0, 56).filter((r: any) => r.limit !== undefined).map((r: any) => [r.id, r.limit]))
             .toEqual([['abdulbasit_abdulsamad', 0.66], ['abdullah_al_juhani', 0.66]]);
         expect(shipped.reciters.slice(56).every((r: any) => r.limit === 0.66)).toBe(true);
+        // Abdul Basit's Murattal voiceprint from three surahs needs only the list's 0.60: strangers do not sound like it.
+        expect(shipped.prints.filter((p: any) => p.limit !== undefined).map((p: any) => [shipped.reciters[p.r].id, p.src, p.limit]))
+            .toEqual(Array(2).fill(['abdulbasit_abdulsamad', 'quranicaudio:abdul_basit_murattal', 0.6]));
     });
 });

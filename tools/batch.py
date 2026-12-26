@@ -27,7 +27,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 import numpy as np
 
-from fetch_audio import MIN_SOURCE_RATE, fetch_mp3quran
+from fetch_audio import MIN_SOURCE_RATE, fetch_surahs
 from qari_voice import (CACHE, FIXTURES, MP3QURAN_SURAHS, SR, TOOLS, VOICEPRINTS_PATH, enrol_vectors, listens, load,
                         reciters, source_name, test_embeddings, unit_mean, voice_model)
 
@@ -135,7 +135,7 @@ def all_recordings():
 # ---------------------------------------------------------------- fetch
 def fetch_one(source):
     try:
-        rate = fetch_mp3quran(source)
+        rate = fetch_surahs(source)
         return "ok" if rate >= MIN_SOURCE_RATE else f"narrow file ({rate} Hz)"
     except subprocess.CalledProcessError:
         return "audio missing"
