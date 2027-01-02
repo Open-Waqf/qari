@@ -43,7 +43,7 @@ export default defineConfig({
             includeAssets: [
                 'pwa/favicon.ico',
                 'pwa/apple-icon-180.png',
-                'pwa/masked-icon.png',
+                'pwa/masked-icon.svg',
                 'og-image.jpg',
             ],
             manifest: false,
