@@ -29,10 +29,7 @@ Node 24 (`.nvmrc`). A JDK 21 and the Android SDK for the Android commands; the s
 
 ## Run on a phone
 
-1. On the phone: Settings, About phone, tap "Build number" 7 times. Then Developer options, turn on
-   "USB debugging".
-2. Plug in the cable and tap "Allow" on the phone.
-3. `npm run android:run`.
+Turn on USB debugging on the phone, plug it in, then run `npm run android:run`.
 
 The test app has its own id (`org.openwaqf.qari.dev`) and name, so it installs next to the Play Store app and
 never touches its data.

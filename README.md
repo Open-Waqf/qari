@@ -70,7 +70,7 @@ what makes far recordings work.
 ## How good is it
 
 Measured on 62 real recordings (`app/tests/fixtures/phone`): a laptop loudspeaker playing studio recitations, a
-moto g75 recording with its raw microphone, one room. None of this audio was used to make voiceprints. Measured
+Android phone recording with its raw microphone, one room. None of this audio was used to make voiceprints. Measured
 with 56 reciters and again with 150 (December 2026): the same table both times.
 
 | Phone position | Named right | Named wrong | No name for a reciter in the list |

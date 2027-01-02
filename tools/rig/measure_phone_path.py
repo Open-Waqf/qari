@@ -27,7 +27,7 @@ for c in json.load(open(root / "playlist.json")):
     ratios.append(r / np.median(r[10:120]))
 smooth = lambda v: np.convolve(v, np.ones(5) / 5, mode="same")
 gain, noise = smooth(np.median(ratios, 0)), smooth(np.median(noises, 0))
-out = {"note": "Measured with one phone (moto g75) 30 cm from laptop speakers, raw mic. Curves only, no audio.",
+out = {"note": "Measured with one Android phone 30 cm from laptop speakers, raw mic. Curves only, no audio.",
        "freq_hz": [round(float(f), 2) for f in np.fft.rfftfreq(N, 1 / SR)],
        "gain": [round(float(g), 5) for g in gain],
        "noise_gain": [round(float(g / noise.max()), 5) for g in noise],

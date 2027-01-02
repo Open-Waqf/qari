@@ -50,7 +50,7 @@ Also needed: `ffmpeg` (and `ffplay` for the recording rig).
   prints it; `app/tests/unit/phone-recordings.test.ts` enforces it.
 - The 0.60 limit was set on clean audio only, with each test reciter removed from the list in turn (the right
   answer is then no name). It was not tuned on the phone recordings.
-- The phone recordings are the final check: 31 clips at 30 cm and 31 at 2 m, moto g75, laptop loudspeaker.
+- The phone recordings are the final check: 31 clips at 30 cm and 31 at 2 m, one Android phone, laptop loudspeaker.
   `evaluate.py` prints the result; `app/tests/unit/phone-recordings.test.ts` enforces it.
 - The app's TypeScript features are checked against this Python code with `golden.json`
   (`app/tests/unit/fbank.test.ts`).
@@ -135,8 +135,8 @@ raw recording, 48 made-up noises: white, pink, brown, hum, fan) and one simulate
   0.62; the 5 that would get a name with no check all get his. His everyayah recording is itself as steady as noise
   (loud/soft 1.9 on the clean file). He now has `"limit": 0.66`: no noise listen is named even with no check. Listens
   of that recording score 0.56 to 0.73 for him here, so those between 0.60 and 0.66 become "maybe". Without that recording noise tops at
-  0.59 (Abdul Basit), but his mp3quran voiceprint does not recognise it (0.54): not done. Checked by ear on
-  2026-12-19 (surah 18 of both recordings, headset): the same reciter in both; the everyayah recording is clear and is not a
+  0.59 (Abdul Basit), but his mp3quran voiceprint does not recognise it (0.54): not done. Checked by ear
+  (surah 18 of both recordings, headset): the same reciter in both; the everyayah recording is clear and is not a
   live prayer, but has faint odd sounds; the mp3quran file opens with a basmalah read by someone else.
   On the held-out audio the limit changes one thing: a Mujawwad listen of Muhammad Al-Tablawi is no longer named
   Al-Juhani (Mujawwad wrong names 4.4% to 3.6% of 137 phone-path listens). The 62 phone recordings: no change.
@@ -182,7 +182,7 @@ The sample is small: 137 slow listens of 3 recordings. The held-out numbers were
 embeddings (`tools/.cache/heldout`), because the mp3quran test audio is no longer on disk and `heldout.py`
 stops without it; the same code, with only that file check skipped, gives the published numbers to the digit.
 
-### His Murattal, from three surahs (26 December 2026)
+### His Murattal, from three surahs (December 2026)
 
 The Murattal voiceprint of the list came from one surah (everyayah, surah 36), and mp3quran.net has his Murattal
 only at 11 kHz. quranicaudio.com has it at 44.1 kHz with one file per surah, so it got the recipe of the mp3quran
@@ -219,7 +219,7 @@ reciter (0.4 or more). If he reads the basmalah himself, nothing is skipped. `py
 three real files (Al-Juhani: 6 s skipped twice; Al-Minshawi: nothing skipped).
 
 The 442 voiceprints in the app were made before and are kept as they are. Making the 159 mp3quran ones again
-with the rule was measured on 2026-12-19 (`python enroll.py --remake mp3quran`): 99 changed (cosine 0.983 to
+with the rule was measured in December 2026 (`python enroll.py --remake mp3quran`): 99 changed (cosine 0.983 to
 0.999, median 0.993; skipping the opening also moves where the other pieces fall), 60 came out identical. No gain:
 held-out phone path right names 9635 to 9631 of 10128, wrong names 5 to 6 (a new Mujawwad one, Abdul Basit named
 Al-Husary), right "maybe" 132 to 130; real phone recordings 53 right and 0 wrong both, a removed reciter still
@@ -298,7 +298,7 @@ Both were tested on held-out audio of every source through the simulated phone p
 - **Trying other speeds for sped-up or slowed-down clips** (December 2026). When the first answer is not a name,
   read the same sound at 4 other speeds (up to 6% faster or slower) and keep a name only at the limit + 0.05 with
   a lead of 0.10. Simulated on 217 listens: clips raised 6% named 60% to 90%, slowed 6% 42% to 91%, no wrong name
-  added, strangers named 3.2% to 4.1%. Not kept: one pass of the voice model takes 1.42 s on a moto g75, so the
+  added, strangers named 3.2% to 4.1%. Not kept: one pass of the voice model takes 1.42 s on a mid-range Android phone, so the
   16 extra passes add about 23 s to an unsure answer.
 - **Mujawwad** stays hard in every variant: the right reciter is ranked first in only about 60% of 10-second
   listens. Pauses are not the cause (1.2% of listens are mostly pause). A model trained on recitation or singing
